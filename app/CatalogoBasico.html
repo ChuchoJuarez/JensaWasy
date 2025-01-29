@@ -1,0 +1,52 @@
+﻿<div class="row">
+    <div class="col-md-7">
+        <div class="table-responsive">
+            <table id="tblinfo" class="table table-bordered table-striped">
+                <thead id="encabezadoreporte"></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="row">
+            <div class="col-md-4">
+                <div class="input-group input-group-sm mb-2">
+                    <div class="input-group-prepend">
+                        <div class="input-group-text">ID</div>
+                    </div>
+                    <input type="text" disabled="disabled" class="form-control" id="txtid" value="" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="input-group input-group-sm mb-2">
+                    <div class="input-group-prepend">
+                        <div class="input-group-text">Nombre</div>
+                    </div>
+                    <input type="text" class="form-control" id="txtnombre"  required="required" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="input-group input-group-sm mb-2">
+                    <div class="input-group-prepend">
+                        <div class="input-group-text">Descripcion</div>
+                    </div>
+                    <textarea id="txtdescripcion"></textarea>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12">
+                <div class="float-right">
+                    <button type="button" class="btn btn-success" onclick="Guardar()"><span class="fa fa-save" ></span> Guardar</button>
+                    <button type="button" class="btn btn-primary" onclick="Limpiar()"><span class="fa fa-plus" ></span> Nuevo</button>
+                    <button type="button" class="btn btn-danger" onclick="Eliminar()"><span class="fa fa-times" ></span> Eliminar</button>
+                </div>
+               
+            </div>
+        </div>
+    </div>
+</div>

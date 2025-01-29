@@ -1,0 +1,111 @@
+﻿<div class="modal fade" id="modaltomarfotos" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modaltomarfotos" aria-hidden="true">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row p-1">
+                    <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                        <h5 class="modal-title" id="modaltomarfotosLabel"></h5>
+                        <h5 class="modal-title" id="modaltomarfotosPartida"></h5>
+                    </div>
+                </div>
+                
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row p-1">
+                    <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                        <div class="container" id="divselectdispositivos">
+                            <audio id="clickcamara" src="../../assets/libs/camara/beep1.mp3" preload="auto" style="display: none"></audio>
+                            <select id="selectdispositivos" class="custom-select"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row p-1">
+                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                        <label class="control-label labelSmall"><span class="item">Especificar tipo documento:</span></label>
+
+                        <select class="custom-select" style="width: 100%;" id="txtDocumento" onchange="asignaDoc()" name="txtDocumento">
+                            <option value="D001" selected>FOTO MERCANCIA</option>
+                            <option value="D037">FOTO DAÑOS</option>
+                            <option value="D039">FOTO SALIDA</option>
+                            <option value="D029">FOTO CARGA</option>
+                            <option value="D075">FOTO DESCARGA</option>
+                            <option value="D082">GUIA</option>
+
+                        </select>
+                    </div>
+                </div>
+                <div class="row p-1" id="verVideo">
+                    <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                            <video id="video" style="width: 100%;height:300px;" class="p-1"></video>
+                            <div class="d-flex justify-content-center player-buttons">
+                                <button id="captura" class="btn btn-outline-warning btn-circle btn-lg" type="button">
+                                    <span class="fa fa-camera"></span>
+                                </button>
+                            </div>
+                    </div>
+                </div>
+                <div class='row p-1'>
+                    <div class="col-12 d-flex justify-content-center" style="padding: 0pt">
+                        <div class="row">
+                            <div class="col">
+                                <span class="badge badge-primary text-primary" style="font-size: medium;">Totales <span class="badge badge-primary text-primary" id="spamcuentafotos">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row p-1">
+                    <div class="col-md-12 d-flex justify-content-center" style="padding: 2pt">
+                        <input type="hidden" id="txtcontrolid" />
+                        <input type="hidden" id="txtFactura" />
+                        <input type="hidden" id="txtReferenciaid" value="0" />
+                        <label class="custom-file-upload">
+                            <input type="file" id='filesgaleria' multiple />
+                            <span class="fa fa-folder"></span> Cargar Archivo/Foto Desde Galeria
+                        </label>
+                    </div>                  
+                </div>
+                <canvas id="canvas" style="display: none;"></canvas>
+                <div class="card card-body">
+                    <div class="row p-2" id="listaFotox">
+                        <h5>Fotos Capturadas</h5>
+                        <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                            <div class="row" id="listpics"></div>
+                        </div>
+                    </div>
+                    <div class="row p-2">
+                        <h5>Fotos/Archivos Desde Galeria</h5>
+                        <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                            <div class="row" id="listfiles"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <canvas id="canvastato" style="display: none;">
+                </canvas>
+                <img style="display:none" id="imgtato" />
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal fade" id="ModalVistaPRevia" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="ModalVistaPRevia" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Archivos Cargados de <b id="lblModalVistaPRevia"></b></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="container" id="VisorFile">
+
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+   
+</div>

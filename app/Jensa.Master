@@ -1,0 +1,434 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Jensa.master.cs" Inherits="TrazabilidadJansa.app.Jensa" %>
+
+<!DOCTYPE html>
+
+<html>
+<head runat="server">
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport" />
+    <meta content="no-cache" http-equiv="Pragma" />
+    <meta content="-1" http-equiv="Expires" />
+    <meta content="no-store" http-equiv="cache-control" />
+    <meta http-equiv="Content-Type" content="text/html;charset=UTF-8">
+    <title>Jensa Tracking</title>
+    <!-- #include file="css.html" -->
+    <asp:ContentPlaceHolder ID="head" runat="server">
+    </asp:ContentPlaceHolder>
+</head>
+<body class="hold-transition sidebar-collapse">
+    <!-- Site wrapper -->
+    <div class="wrapper">
+        <!-- Navbar -->
+        <nav class="main-header navbar navbar-expand navbar-white navbar-light navcall">
+            <!-- Left navbar links -->
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-bold" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+                </li>
+                <li class="navbar-nav">
+                    <a class="navbar-brand" href="#">
+                        <img src="../assets/img/Logo.png" alt="Company Logo"
+                            class="" style="width: 30px; height: 30px;">
+                    </a>
+                </li>
+                <li class="nav-item breadcrumb-item active">
+                    <a href="#" class="nav-link text-white fw-bold trn" id="pagename"></a>
+                </li>
+
+            </ul>
+
+            <!-- Right navbar links -->
+            <ul class="navbar-nav ml-auto">
+                <!-- Messages Dropdown Menu -->
+                <li class="nav-item ">
+                    <label>
+                        Ex.Rate &nbsp;<span class="badge badge-light" id="ventalbl">9</span>
+                    </label>
+                    &nbsp;
+                </li>
+                <li class="nav-item dropdown">
+                    <div class="dropdown">
+                        <a class="rounded dropdown-toggle me-3 text-center text-white fw-bold" data-bs-toggle="dropdown" aria-expanded="false" href="#">
+                            <img class="rounded dropdown-toggle me-3"
+                                style="height: 25px; width: 25px" src="../assets/img/account.png" />
+                            <span><strong id="lbluser" class="text-white fw-bold"></strong></span>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><span class="	fas fa-user-cog"></span>&nbsp;<span class="trn" data-trn-key="spn_perfil">Perfil</span> </a></li>
+                            <li>
+                                <hr class="dropdown-divider">
+                            </li>
+                            <li>
+                                <form runat="server" class="dropdown-item">
+                                    <button type="submit" value="0" name="btnLogOut"
+                                        id="btnLogOut" class="btn btn-link text-dark">
+                                        <i class="fa fa-sign-out-alt"></i>&nbsp; <span class="trn" data-trn-key="spn_logout">Cerrar Sesion</span>
+                                    </button>
+                                </form>
+                                <%--<a class="dropdown-item" href="javascript:void(0);"><span class="	fas fa-sign-out-alt"></span>&nbsp;<span class="trn" data-trn-key="spn_logout">Cerrar sesion</span> </a>--%>
+
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+
+                <li class="nav-item ">
+                    <label style="cursor: pointer" onclick="VerCamarasPuentes()">&nbsp;&nbsp;U.S. & Mexico Bridge Cameras&nbsp;<span class="fas fa-video text-white"></span></label>
+                </li>
+
+                <li class="nav-item" style="display: none">
+                    <span class="badge "><a class="text-white fw-bold" href="javascript:CambiarIdioma('en');" role="button" id="atrans">
+                        <img src="../assets/img/usa.png" width="20" height="20" alt="es" />
+                        Eng 
+                    </a></span>
+                </li>
+                <!-- Notifications Dropdown Menu -->
+
+                <%-- <li class="nav-item">
+                    <a class="nav-link text-white fw-bold" data-widget="fullscreen" href="#" role="button">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </a>
+                </li>--%>
+            </ul>
+            <br />
+            <ul class="navbar-nav ml-auto">
+                <li class="nav-item ">
+                    <i class="far fa-calendar-alt"></i>&nbsp;
+                    <label id="monfecha"></label>
+                </li>
+            </ul>
+        </nav>
+        <!-- /.navbar -->
+
+        <!-- Main Sidebar Container -->
+        <aside class="main-sidebar sidebar-dark bg-week elevation-4">
+            <!-- Brand Logo -->
+
+            <a href="#" class="brand-link text-center align-items-center">
+                <img src="../assets/img/Logo.png" alt="Company Logo"
+                    class="" style="width: 55px; height: 55px;">
+                <span class="brand-text font-weight-light text-light"></span>
+            </a>
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Sidebar user (optional) -->
+                <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+                    <div class="image">
+                        <img class="img-circle elevation-2"
+                            style="height: 25px; width: 25px" src="../assets/img/account.png" />
+                    </div>
+                    <div class="info">
+                        <a href="#" class="d-block" id="lbluser2"></a>
+                    </div>
+                </div>
+
+                <!-- SidebarSearch Form -->
+                <div class="form-inline">
+                    <div class="input-group" data-widget="sidebar-search">
+                        <input class="form-control" type="search" aria-label="Search">
+                        <div class="input-group-append">
+                            <button class="btn btn-sidebar bg-primary text-white fw-bold">
+                                <i class="fas fa-search fa-fw"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sidebar Menu -->
+                <nav class="mt-2">
+                    <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                        <li class="nav-item">
+                            <a href="../app/home.aspx" class="nav-link" aria-current="true">
+                                <span class="fas fa-home fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_ini">Home</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="../app/dashboard.aspx" class="nav-link" aria-current="true">
+                                <span class="fas fa-chart-pie fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_dashboard">Dashboard</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="../app/Llegadas.aspx" class="nav-link" aria-current="true">
+                                <span class="fas fas fa-file-alt fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_indi">Get Pass</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="../app/reportes.aspx" class="nav-link" aria-current="true">
+                                <span class="	fas fa-file-excel fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_reports">Reports</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-warehouse fs-3"></i>&nbsp;
+                                <p>
+                                    <span class="trn" data-trn-key="spn_cats">Wms-Tx</span>
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="../app/Entrada.aspx" class="nav-link">
+                                        <i class="fas fas fa-pallet nav-icon"></i>
+                                        <p><span class="trn" data-trn-key="spn_users">Entry</span></p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="fas fa-clipboard-list nav-icon"></i>
+                                        <p><span class="trn" data-trn-key="spn_clt">Pick List</span></p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="fas fas fa-clipboard-check nav-icon"></i>
+                                        <p><span class="trn" data-trn-key="spn_clt">Loading Order</span></p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="fas fas fa-boxes nav-icon"></i>
+                                        <p><span class="trn" data-trn-key="spn_clt">Inventory</span></p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="#" class="nav-link">
+                                        <i class="fas fas fa-shipping-fast nav-icon"></i>
+                                        <p><span class="trn" data-trn-key="spn_clt">Dispacth</span></p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link">
+                                <i class="nav-icon fas fa-cogs fs-3"></i>&nbsp;
+                                <p>
+                                    <span class="trn" data-trn-key="spn_cats">Catalogs</span>
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                <li class="nav-item">
+                                    <a href="../app/usuarios.aspx" class="nav-link">
+                                        <i class="fas fa-address-card nav-icon"></i>
+                                        <p><span class="trn" data-trn-key="spn_users">Users</span></p>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a href="../app/ConfigCliente.aspx" class="nav-link">
+                                        <i class="fas fa-address-card nav-icon"></i>
+                                        <p><span class="trn" data-trn-key="spn_clt">Customer Configs</span></p>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+                <!-- /.sidebar-menu -->
+            </div>
+            <!-- /.sidebar -->
+        </aside>
+
+        <!-- Content Wrapper. Contains page content -->
+        <div class="content-wrapper">
+            <!-- Content Header (Page header) -->
+            <%--            <section class="content-header">
+                <div class="container-fluid">
+                    <div class="row mb-2">
+                        <div class="col-sm-6">
+                          
+                        </div>
+                        <div class="col-sm-6">
+                        </div>
+                    </div>
+                </div>
+                <!-- /.container-fluid -->
+            </section>--%>
+
+            <!-- Main content -->
+            <section class="content">
+                <div class="container-fluid">
+                    <div class="row">
+                        <div class="col-md-12 col-sm-12 col-xs-12 col-xl-12 col-lg-12">
+                            <!-- Default box -->
+                            <div class="card-body">
+                                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                                </asp:ContentPlaceHolder>
+                                <!-- </div> -->
+                                <!-- /.card -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            <!-- /.content -->
+        </div>
+        <!-- /.content-wrapper -->
+
+        <footer class="main-footer footercall">
+            <div class="float-right d-none d-sm-block">
+                <b>Version</b> &nbsp;<small id="txtversion">---</small>
+            </div>
+            <strong>Copyright &copy; 2024 &nbsp;<span style="text-align: center" id="comanylbl"></span>&nbsp;<a href="#" class="text-white fw-bold">SIJA</a>.</strong>&nbsp;<span class="trn" data-trn-key="spn_copyr">All rights reserved</span>.
+        </footer>
+
+        <!-- Control Sidebar -->
+        <aside class="control-sidebar control-sidebar-dark">
+            <!-- Control sidebar content goes here -->
+        </aside>
+        <!-- /.control-sidebar -->
+    </div>
+
+
+    <div id="contencamara"></div>
+    <div class="modal" tabindex="-1" id="cargandomodal">
+        <div class="modal-dialog modal-sm">
+            <div class="text-center">
+                <div class="spinner-border" style="width: 8rem; height: 8rem;" role="status"><span class="visually-hidden">Loading...</span></div>
+            </div>
+        </div>
+    </div>
+    <div class="toast-container position-fixed top-0 end-0 p-3 ">
+        <div id="liveToast" class="toast border" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header " id="encabezadomsj">
+                <span id="iconnot"></span>&nbsp;
+                    <strong class="me-auto" id="encabezadotaast"></strong>
+                <button type="button" class="btn-close" data-dismiss="toast" aria-label="Close"></button>
+            </div>
+            <div class="toast-body" id="messajetast">
+            </div>
+        </div>
+    </div>
+    <div id="panelReporteador"></div>
+    <div class="modal fade" tabindex="-1" id='modalfirma'>
+        <div class="modal-dialog modal-md">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Signature</h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="container" id='divmodalbody'>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success" onclick="FirmarCard()"><span class="fas fa-signature"></span>&nbsp;Firmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="modal fade" id="ModalVistaPRevia" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="ModalVistaPRevia" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><b id="lblModalVistaPRevia"></b></h5>
+                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="container" id="VisorFile">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-warning" onclick="EdicionData()" d="btnaccionedicion"><span class="fas fa-refresh"></span>&nbsp;<span id="leyendabtn"></span></button>
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <div class="modal fade" id="ModalCamaras">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title">U.S. & Mexico Bridge Cameras</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-center">
+                            <h3>
+                                <img src="../assets/img/usa.png" width="20" height="20" alt="es" />&nbsp; U.S Side</h3>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('1A')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">I</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('2A')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">II</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('3A')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">III</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('4A')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">IV</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-center">
+                            <h3>
+                                <img src="../assets/img/mex.png" width="20" height="20" alt="es" />&nbsp;MX. Side</h3>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('1')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">I</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('2')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">II</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('3')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">III</h5>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                            <div class="card text-center" onclick="VerPuente('4')" style="cursor: pointer">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title text-center">IV</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <%--  <div class="row p-1">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-center">
+                            <iframe id="frameCamaras"  style="height: 250px; width: 345px"></iframe>
+                        </div>
+                    </div>--%>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- #include file="scripts.html" -->
+    <asp:ContentPlaceHolder ID="Scripts" runat="server">
+    </asp:ContentPlaceHolder>
+</body>
+</html>

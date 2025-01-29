@@ -1,0 +1,80 @@
+﻿<div class="modal fade" id="modaltomarfotos" data-backdrop="static" data-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="modaltomarfotos" aria-hidden="true">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="row p-1">
+                    <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                        <h5 class="modal-title" id="modaltomarfotosLabel"></h5>
+                        <h5 class="modal-title" id="modaltomarfotosPartida"></h5>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="row p-1">
+                    <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                        <div class="container" id="divselectdispositivos" style="display:none">
+                            <audio id="clickcamara" src="../assets/libs/camara/beep1.mp3" preload="auto" style="display: none"></audio>
+                            <select id="selectdispositivos" class="custom-select"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row p-1" id="verVideo">
+                    <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                        <video id="video" style="width: 100%;height:300px;" class="p-1"></video>
+                        <div class="d-flex justify-content-center player-buttons">
+                            <button id="captura" class="btn btn-outline-warning btn-circle btn-lg" type="button">
+                                <span class="fa fa-camera"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row p-1" id="verGaleria" style="display:none">
+                    <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                      <img style="width: 100%;height:300px;" class="p-1" id="fotogaleria" />
+                    </div>
+                </div>
+                <!--<div class='row p-1'>
+        <div class="col-12 d-flex justify-content-center" style="padding: 0pt">
+            <div class="row">
+                <div class="col">
+                    <span class="badge badge-primary text-primary" style="font-size: medium;">Total <span class="badge badge-primary text-primary" id="spamcuentafotos">0</span></span>
+                </div>
+            </div>
+        </div>
+    </div>-->
+                <div class="row p-1">
+                    <div class="col-md-12 d-flex justify-content-center" style="padding: 2pt">
+                        <input type="hidden" id="txtcontrolid" />
+                        <input type="hidden" id="txtReferenciaid" />
+                        <label class="custom-file-upload">
+                            <input type="file" id='filesgaleria' multiple />
+                            <span class="fa fa-folder"></span> Subir desde a galeria
+                        </label>
+                    </div>
+                </div>
+                <canvas id="canvas" style="display: none;"></canvas>
+                <div class="card card-body" style="display:none ">
+                    <div class="row p-2">
+                        <h5>Fotos</h5>
+                        <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                            <div class="row" id="listpics"></div>
+                        </div>
+                    </div>
+                    <div class="row p-2">
+                        <h5>Galeria</h5>
+                        <div class="col-12 col-sm-12 col-md-s col-lg-12 col-xl-12">
+                            <div class="row" id="listfiles"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <canvas id="canvastato" style="display: none;">
+                </canvas>
+                <img style="display:none" id="imgtato" />
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
