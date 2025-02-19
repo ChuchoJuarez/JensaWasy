@@ -27,7 +27,7 @@ namespace TrazabilidadJansa.clases
             PdfPTable table = new PdfPTable(1);
             table.TotalWidth = 100;
             PdfPCell cell = new PdfPCell();
-            cell = new PdfPCell(new Paragraph("WMS PASS", FontFactory.GetFont(FontFactory.HELVETICA, 12, Font.BOLD)));
+            cell = new PdfPCell(new Paragraph("GATE PASS", FontFactory.GetFont(FontFactory.HELVETICA, 12, Font.BOLD)));
             cell.Border = 0;
             cell.HorizontalAlignment = Element.ALIGN_CENTER;
             table.AddCell(cell);
@@ -49,7 +49,7 @@ namespace TrazabilidadJansa.clases
 
 
             cell.HorizontalAlignment = Element.ALIGN_RIGHT;
-            valor = "Entry Number: " + dt.Rows[0]["NumOperacion"].ToString();
+            valor = "Pass Number: " + dt.Rows[0]["NumOperacion"].ToString();
             cell = new PdfPCell(new Paragraph(valor, FontFactory.GetFont(FontFactory.HELVETICA, 12, Font.BOLD)));
             cell.Border = 0;
             cell.Colspan = 2;

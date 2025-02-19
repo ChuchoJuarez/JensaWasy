@@ -5,7 +5,7 @@
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="row p-2">
         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-center">
-            <h3 class=" trn" data-trn-key="instruccion_reg">Welcome, register your data for give a pass</h3>
+            <h3 class=" trn" data-trn-key="instruccion_reg"><b class="text-primary h3">Gate pass</b> <br />Control yard</h3>
         </div>
         <%-- <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2 float-right">
                       <button id="btnCancel" type="button" class="btn btn-sm btn-danger" onclick="SweetToast()"><span class="fa fa-ban"></span>

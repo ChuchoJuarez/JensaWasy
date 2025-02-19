@@ -31,7 +31,7 @@ $(document).ready(function () {
 
     if (Sesion) {
         datosSesion = JSON.parse(localStorage.session);
-         buscaCia();
+        buscaCia();
         ahusuario = datosSesion.Nombre;
         $('#lbluser').html(ahusuario /*+ " | "*/);
         $('#lbluser2').html(ahusuario /*+ " | "*/);
@@ -45,10 +45,10 @@ $(document).ready(function () {
     $('#sidebarCollapse').on('click', function () {
         $('#sidebar').toggleClass('active');
     });
-    GetTipoCambioAPI();  
+    GetTipoCambioAPI();
     QueFechaEs();
 
-        
+
 });
 
 function buscaCia() {
@@ -57,13 +57,6 @@ function buscaCia() {
             var result = JSON.parse(result);
             if (result[0].Exito === "1") {
                 $('#comanylbl').html(result[0].Descripcion);
-               /* $(document).keydown(function (e) {
-                    var code = (e.keyCode ? e.keyCode : e.which);
-                    if (code == 13) {
-                        login();
-                    }
-                });*/
-
                 $("#txtUsername").focus();
                 $('#btnlogion').on('click', function () {
                     login();
@@ -91,17 +84,30 @@ function QueFechaEs() {
     var d = new Date();
     //var t = d.toLocaleTimeString();
     var f = d.toLocaleDateString("en-US", options);
-    document.getElementById("monfecha").innerHTML = f +" ";
+    document.getElementById("monfecha").innerHTML = f + " ";
     //document.getElementById("monhora").innerHTML = t + " ";
 }
-function SetVersion() {
-    DataResultsV = AjaxCallSinMSJ('POST', '../services/Jensa.asmx/GetVersionModulo', "{" +
-        " 'Modulo': 'VersionAPP'}", false);
-    if (DataResultsV) {
-        if (DataResultsV[0].Exito == "1") {
-            $('#txtversion').html(DataResultsV[0].Descripcion);
-        }
+async function SetVersion() {
+
+    try {
+        var data = { Modulo: 'VersionAPP' };
+        consumirAjax("POST", "../services/Jensa.asmx/GetVersionModulo", JSON.stringify(data), (result) => {
+            var result = JSON.parse(result);
+            if (result[0].Exito === "1") {
+                $('#txtversion').html(result[0].Descripcion);
+            }
+            return
+        });
+
+
     }
+    catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+    return;
 }
 function LogOut() {
     DataResults = AjaxCall("POST", "../services/Jensa.asmx/LogOut");
@@ -122,12 +128,12 @@ function VerCamarasPuentes() {
 }
 function VerPuente(Opcion) {
     var UriPuente = '';
-   // $("#frameCamaras").attr('src', UriPuente);
+    // $("#frameCamaras").attr('src', UriPuente);
     switch (Opcion) {
         case '1':
             UriPuente = "https://www.openlaredo.com/bridge/BridgeWebCamStills/bridge1MEX.jpg"
             break;
-        case '1A':          
+        case '1A':
             UriPuente = "https://www.openlaredo.com/bridge/BridgeWebCamStills/bridge1US.jpg"
             break;
         case '2':
@@ -154,15 +160,15 @@ function VerPuente(Opcion) {
     //$("#frameCamaras").attr('src', UriPuente);
 }
 function ZoomElemet(ID, Tipo, Nombrepersona, IReg) {
-    $("#lblModalVistaPRevia").html(Tipo+" De "+Nombrepersona);
+    $("#lblModalVistaPRevia").html(Tipo + " De " + Nombrepersona);
     $("#VisorFile").html('');
     $("#idreg").val(IReg);
-    var Imgb = $("#"+ ID).attr('src');
+    var Imgb = $("#" + ID).attr('src');
     var Comp = "<img src='" + Imgb + "' class='d-block w-100' alt='...'>";
     $("#VisorFile").html(Comp);
-    if (Tipo=="Foto") {
+    if (Tipo == "Foto") {
         $("#leyendabtn").html("Actualizar Foto");
-    } else if (Tipo=="Firma") {
+    } else if (Tipo == "Firma") {
         $("#leyendabtn").html("Actualizar Firma");
     } else {
         $("#leyendabtn").html("Actualizar Huella");
@@ -177,9 +183,9 @@ function EdicionData() {
         $('#ModalVistaPRevia').modal('hide');
         LanzarFirma();
     } else {
-       
+
     }
-  
+
 }
 function TraduceHd(Palabra, idioma) {
     console.log(Palabra);

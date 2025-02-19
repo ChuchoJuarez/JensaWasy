@@ -7,7 +7,6 @@ var vISF = 0;
 var vInbonde = 0;
 var vCros = 0;
 var vInvoice = 0;
-var DataSearch = undefined;
 $(document).ready(function () {
 
     $('#pagename').html('Welcome');
@@ -15,27 +14,6 @@ $(document).ready(function () {
     IniciaFechas();
     CargarListado(1);
 
-    /*var tabEl = document.querySelector('button[data-bs-toggle="tab"]')
-    tabEl.addEventListener('shown.bs.tab', function (event) {
-        event.target // newly activated tab
-        event.relatedTarget // previous active tab
-        alert(event.target);
-    })*/
-    //$(document).on('shown.bs.tab', 'button[data-bs-toggle="tab"]', function (e) {
-    //    switch (e.target.name) {
-    //        case "Apertura":
-    //            CargarListado(1);
-    //            break;
-    //        case "Inbond":
-    //            CargarListado(2);
-    //            break;
-    //        case "Otros":
-    //            CargarListado(0);
-    //            break;
-    //        default:
-    //            break;
-    //    }
-    //})
     $("#docsfiles").on('change', function (e) {
         var files = $('#docsfiles')[0].files;
         $("#idfilename").html(files[0].name);
@@ -139,30 +117,19 @@ function CargarListado(Tipo) {
     });
 
     var data = { datos: dat };
-    CargarTablaGenericaV4Fx(JSON.stringify(data), tabla,
+    CargarTablaGenericaV4FxMonitor(JSON.stringify(data), tabla,
         '../services/Jensa.asmx/ReporteInicialDs', ConfigTblColumns,
         false, true, false, encabezado, 1, nodofx);
-    if (DataSearch != undefined) {
-        CargarGrafica();
-        CargarCards();
-        CargarGraficaEspacio();
-    }
+    
     const rows = document.querySelectorAll('td');
     rows.forEach((row) => {
         if (row.innerHTML.toUpperCase().includes('ACCEPTED')) {
-            //  const parent = row.parentNode;
-            // console.log(row.innerHTML);
             row.style.backgroundColor = '#9FF781';
         }
     });
 
-    /*
-    
-    PostData, Tabla, Url, Configuracion,
-Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", ordens = 1, fxnodo
-    */
 }
-function CargarGraficaEspacio() {
+function CargarGraficaEspacio(DataSearch) {
 
     if (myChartPie != undefined) {
         myChartPie.destroy();
@@ -192,7 +159,7 @@ function CargarGraficaEspacio() {
         }
     });
 }
-function CargarGrafica() {
+function CargarGrafica(DataSearch) {
     if (myChart != undefined) {
         myChart.destroy();
     }
@@ -281,7 +248,7 @@ function CargarGrafica() {
 
 }
 
-function CargarCards() {
+function CargarCards(DataSearch) {
     //console.log(DataSearch);
     vPrefile = 0;
     vInbond = 0;

@@ -41,21 +41,22 @@ namespace TrazabilidadJansa.clases
                 if (SesionAc)
                 {
                     TableRespuesta = SQLDBConn.DevolverTabla("Exec Sp_LoginAcc" +
-                                       " '" + parametros.StrUsuarioName + "', '" + parametros.StrPassword + "', '"+parametros.StrCompanycode+"'");
+                                       " '" + parametros.StrUsuarioName + "', '" + parametros.StrPassword + "', '" + parametros.StrCompanycode + "'");
                 }
                 else
                 {
                     TableRespuesta = SQLDBConn.DevolverTabla("Exec Sp_Login" +
-                   " '" + parametros.StrUsuarioName + "', '" + parametros.StrPassword + "', '"+parametros.StrCompanycode+"'");
+                   " '" + parametros.StrUsuarioName + "', '" + parametros.StrPassword + "', '" + parametros.StrCompanycode + "'");
                 }
 
             }
-            catch (Exception ex) {
+            catch (Exception ex)
+            {
                 TableRespuesta.Rows.Add("0", ex.Message);
             }
             return TableRespuesta;
         }
-         
+
         public static execpcion RegistraCliente(string datos)
         {
             execpcion Resultado = new execpcion();
@@ -126,10 +127,28 @@ namespace TrazabilidadJansa.clases
             }
             return Resultado;
         }
-        public static string GetLastOperationNum(string Prefijo)
+        public static string GetLastOperationNum(string Prefijo, string Opcion = "Llegada")
         {
             SQLDBConn.Crearconexion("ConectJensa");
-            string Query = "select isnull(RIGHT(NumOperacion,3),'') as Consecutivo from Llegadas_registro where NumOperacion like '" + Prefijo + "%'  order by id desc";
+            string Query = "";
+            switch (Opcion)
+            {
+                case "Entrada":
+                    Query = "select isnull(RIGHT(control,3),'') as Consecutivo from Entrada where control like '" + Prefijo + "%'  order by id desc";
+                    break;
+                case "Salida":
+                    Query = "select isnull(RIGHT(no_control,3),'') as Consecutivo from Salida where no_control like '" + Prefijo + "%'  order by id desc";
+                    break;
+                case "Picking":
+                    Query = "select isnull(RIGHT(no_control,3),'') as Consecutivo from Salida where no_control like '" + Prefijo + "%'  order by id desc";
+                    break;
+                case "Oc":                  
+                    Query = "select isnull(RIGHT(Folio,3),'') as Consecutivo from OrdenesDeCarga where Folio like '" + Prefijo + "%'  order by id desc";
+                    break;
+                default:
+                    Query = "select isnull(RIGHT(NumOperacion,3),'') as Consecutivo from Llegadas_registro where NumOperacion like '" + Prefijo + "%'  order by id desc";
+                    break;
+            }
 
             string last = SQLDBConn.DevolverValor(Query);
             int Siguiente;
@@ -147,6 +166,7 @@ namespace TrazabilidadJansa.clases
                 Consecutivo = Siguiente.ToString();
             return Consecutivo;
         }
+
 
         public static DataTable DataReporte(string Opcion)
         {

@@ -59,8 +59,9 @@ case isnull(convert(varchar(10),Em.RelDateTime,101),'') when '' then '' else 'AC
 --isnull(Crm.StatusMsg,'---') as 'Entry Summary Response',
 isnull(em.TotalPayable,'') as 'Total Aumont Duties',
 convert(varchar(10),Em.PmtDate,101) as 'Payment Date (Duty)',
-datediff(day,em.PmtDate, GETDATE() )  as 'Process Payment Duty',
-datediff(day,em.RelDateTime,isnull(em.AcceptedDate,GETDATE())) as 'Process Payment and Closed',
+--datediff(day,em.PmtDate, GETDATE() )  as 'Process Payment Duty',
+datediff(day,em.RelDateTime,em.PmtDate )  as 'Process Payment Duty',
+datediff(day,em.RelDateTime,isnull(au.PmtDate,GETDATE())) as 'Process Payment and Closed',
 im.Name as 'Importer',
 Em.CustomerRef as 'Cust Reference',	
 Tr.Code as 'Carrier SCAC',
@@ -99,7 +100,8 @@ datediff(day,em.RelDateTime,
 case 
 when Left(isnull(Fac.[Date],'0001-01-01'), 4) = '0001' then  GETDATE() 
 else Fac.[Date] end
-) as 'Process Billed'
+) as 'Process Billed',
+convert(varchar(10),au.PmtDate,101) as 'Statement Date'
 from Embarques Em
 left join Importadores Im on Em.ImporterIdJ = Im.Idj
 left join Clientes Cl on Em.CustomerIdJ = Cl.Idj
@@ -111,6 +113,8 @@ left join EntrySummResp Erm on Em.EntryNo = Erm.EntryNo
 left join CargoRelResp Crm on Em.EntryNo = Crm.EntryNo
 left join Facturas Fac on em.InvoiceID=FAC.ID
 left join FilesCliente Fcl on Cl.[Key]=Fcl.KeyCLiente and Fcl.TipoFile=1
+left join PayEntries py on em.entryno = py.entryno
+left join ACHDebitAuthResp au on py.ACHDebitAuthRespID = au.id
 where convert(date,em.EntryDate)  between @FechaF and @FechaT
 and em.Id  = (select top 1 id from Embarques where EntryNo= Em.EntryNo order by id desc)
 order by 'Date'

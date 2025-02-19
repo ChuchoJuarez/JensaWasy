@@ -33,7 +33,7 @@ namespace TrazabilidadJansa.clases
                         using (SqlCommand scmd = sCommand)
                         {
                             scmd.Connection = connection;
-                            //scmd.CommandTimeout = 480; 
+                            scmd.CommandTimeout = 480; 
                             scmd.CommandText = AUX.CMD;
                             scmd.CommandType = AUX.GETCMDT();
                             using (var da = new SqlDataAdapter(scmd))
@@ -75,7 +75,7 @@ namespace TrazabilidadJansa.clases
                             scmd.Connection = connection;
                             scmd.CommandText = AUX.CMD;
                             scmd.CommandType = AUX.GETCMDT();
-                            //scmd.CommandTimeout = 480; // 8 minutos || NOTA: Valor anterior - 4 minutos de espera maxima por defcto son 30 segundos 
+                            scmd.CommandTimeout = 480; 
                             using (var da = new SqlDataAdapter(scmd))
                             {
                                 try
@@ -125,7 +125,7 @@ namespace TrazabilidadJansa.clases
                             scmd.Connection = connection;
                             scmd.CommandText = AUX.CMD;
                             scmd.CommandType = AUX.GETCMDT();
-                            scmd.CommandTimeout = 480; // 8 minutos || NOTA: Valor anterior - 4 minutos de espera maxima por defcto son 30 segundos 
+                            scmd.CommandTimeout = 480; 
                             try
                             {
                                 rows = scmd.ExecuteNonQuery();
@@ -164,8 +164,7 @@ namespace TrazabilidadJansa.clases
                     scmd.Connection = connection;
                     scmd.CommandText = AUX.CMD;
                     scmd.CommandType = AUX.GETCMDT();
-                    scmd.CommandTimeout = 480;//IIf(sCommand.CommandTimeout > 480, sCommand.CommandTimeout, 480);
-                    // 8 minutos || NOTA: Valor anterior - 4 minutos de espera maxima por defcto son 30 segundos 
+                    scmd.CommandTimeout = 480;
                     try
                     {
                         switch (type)
@@ -267,7 +266,7 @@ namespace TrazabilidadJansa.clases
                         scmd.Connection = connection;
                         scmd.CommandText = AUX.CMD;
                         scmd.CommandType = AUX.GETCMDT();
-                        //scmd.CommandTimeout = 480; // 8 minutos || NOTA: Valor anterior - 4 minutos de espera maxima por defcto son 30 segundos 
+                        scmd.CommandTimeout = 480; 
                         using (DataTable dt = new DataTable())
                         {
                             try

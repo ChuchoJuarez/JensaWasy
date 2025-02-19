@@ -91,7 +91,9 @@
       <HintPath>..\Week\Week\libs\PdfSharp.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.DynamicData" />
-    <Reference Include="System.Web.Entity" />
+    <Reference Include="System.Web.Entity">
+      <Private>True</Private>
+    </Reference>
     <Reference Include="System.Web.ApplicationServices" />
     <Reference Include="System.ComponentModel.DataAnnotations" />
     <Reference Include="System" />
@@ -148,6 +150,7 @@
     <Content Include="assets\js\default.js" />
     <Content Include="assets\js\dashboard.js" />
     <Content Include="assets\js\home.js" />
+    <Content Include="assets\js\entrada.js" />
     <Content Include="assets\js\llegadas.js" />
     <Content Include="assets\js\monitortickets.js" />
     <Content Include="assets\js\productos.js" />
@@ -1989,18 +1992,33 @@
     <Content Include="libs\MySql.Data.dll" />
     <Content Include="libs\Newtonsoft.Json.dll" />
     <Content Include="libs\PdfSharp.dll" />
+    <Content Include="libs\System.Web.Entity.Design.dll" />
+    <Content Include="libs\System.Web.Entity.Design.xml" />
+    <Content Include="libs\System.Web.Entity.dll" />
+    <Content Include="libs\System.Web.Entity.xml" />
     <Content Include="libs\WinSCPnet.dll" />
     <Content Include="services\Jensa.asmx" />
+    <Content Include="sql\SPS_DataByGetPass.sql" />
     <Content Include="sql\SPS_MonitorEmbarquesGraf.sql" />
     <Content Include="sql\SPS_MonitorEmbarques.sql" />
+    <Content Include="sql\SPS_DataEntradaByControl.sql" />
     <Content Include="sql\SPS_TblFilesCliente.sql" />
     <Content Include="sql\SPS_InfoBasicallegada.sql" />
     <Content Include="sql\SPS_TblUsuariosCliente.sql" />
+    <Content Include="sql\SpI_EntradaPckList.sql" />
+    <Content Include="sql\spD_PackEntry.sql" />
+    <Content Include="sql\spD_Detentry.sql" />
     <Content Include="sql\SP_I_LlegadaDocumento.sql" />
     <Content Include="sql\SP_I_LlegadaGuia.sql" />
+    <Content Include="sql\SP_UI_InventarioSalida.sql" />
+    <Content Include="sql\SP_UI_Inventario.sql" />
+    <Content Include="sql\SP_UI_OrdenCarga.sql" />
+    <Content Include="sql\SP_UI_Pallets.sql" />
+    <Content Include="sql\SP_UI_Salida.sql" />
     <Content Include="sql\SP_UI_FilesRb.sql" />
     <Content Include="sql\SP_UI_FilesClientes.sql" />
     <Content Include="sql\SP_I_Llegada.sql" />
+    <Content Include="sql\SP_UI_Entrada.sql" />
     <Content Include="sql\SP_UI_UsuariosCliente.sql" />
     <Content Include="sql\SP_UI_Usuarios.sql" />
     <Content Include="sql\SPS_TblUsuarios.sql" />
@@ -2076,6 +2094,7 @@
     <Compile Include="clases\SQLDBConn.cs" />
     <Compile Include="clases\Utilerias.cs" />
     <Compile Include="clases\UtileriasJJ.cs" />
+    <Compile Include="clases\Wms.cs" />
     <Compile Include="default.aspx.cs">
       <DependentUpon>default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

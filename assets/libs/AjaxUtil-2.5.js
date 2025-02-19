@@ -53,6 +53,10 @@ function habilitatooltipsv5() {
         return new bootstrap.Tooltip(tooltipTriggerEl)
     })
 }
+function DateSqlISO(DateSql) {
+    const fecha = new Date(parseFloat(DateSql.replace('/', '').split('(')[1].split(')')[0]));
+    return fecha.toISOString().split('T')[0];;
+}
 function solonumeroscss() {
     $(".solonumeros").keydown(function (e) {
         if ($.inArray(e.keyCode, [46, 8, 9, 27, 13, 110, 190]) !== -1 ||
@@ -259,10 +263,13 @@ function MensajeToast(encabezado, body, icon) {
         timer: 3000,
         toast: true,
         icon: icon,
-        timerProgressBar: true,
+        timerProgressBar: false,
         position: 'top-right',
         showCancelButton: false,
-        showConfirmButton: false
+        showConfirmButton: false,
+        customClass: {
+            popup: 'colored-toast',
+        },
     })
 }
 const removeAccents = (str) => {
@@ -667,6 +674,12 @@ function AjaxCallSinMSJ(Type, URL, DATA, Msj, Wjson, CompleteR = false, Asc = fa
         dataType: "json",
         async: Asc,
         cache: false,
+        beforeSend: function () {
+            showLoader();
+        },
+        complete: function () {
+            hideLoader();
+        },
         success: function (dat) {
 
             if (Wjson) {
@@ -703,10 +716,13 @@ function AjaxCallSinMSJ(Type, URL, DATA, Msj, Wjson, CompleteR = false, Asc = fa
         error: function (XMLHttpRequest, textStatus, errorThrown) {
             console.log("Error" + textStatus);
             MensajeToast(errorThrown, "Error" + textStatus, "error");
+            hideLoader();
         }
     });
     if (datareturn.length > 0) {
+        hideLoader();
         return datareturn;
+
     }
 }
 function SerH(Type, URL, DATA) {
@@ -910,7 +926,7 @@ function ComboSelectAvanceV2(combo, placeolder, url, datas) {
     $("#" + combo).val("-1").trigger("change");
 }
 function ComboSelectAvanceV4(combo, placeolder, valplceholder, url, catalogo, valor, texto, campo, validacion,
-    padre = '', agrupado = '', ands='') {
+    padre = '', agrupado = '', ands = '') {
     FillComboHtmlv3(combo, url, catalogo, valor, texto, campo, validacion, agrupado, ands)
     //console.log('inicializa ' + combo);
     var sel = $("#" + combo).select2({
@@ -927,7 +943,6 @@ function ComboSelectAvanceV4(combo, placeolder, valplceholder, url, catalogo, va
     });
     //console.log(padre.length);
     if (padre.length > 0) {
-        console.log(padre);
         sel.dropdownParent = $('#' + padre);
     }
 
@@ -1542,6 +1557,15 @@ function CargarTablaGenericaV4(PostData, Tabla, Url, Configuracion, Seleccion, A
         }
     }
 }
+function showLoader() {
+    $("#cargandod").css("display", "");
+}
+
+function hideLoader() {
+    setTimeout(function () {
+        $("#cargandod").css("display", "none");
+    }, 1000);
+}
 function CargarTablaGenericaV4Fx(PostData, Tabla, Url, Configuracion,
     Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", ordens = 1, fxnodo) {
 
@@ -1555,170 +1579,177 @@ function CargarTablaGenericaV4Fx(PostData, Tabla, Url, Configuracion,
             selector: 'td:first-child'
         }]
     }
-    DataResults = AjaxCallSinMSJ('POST', Url, PostData, false, false);
-    if (DataResults) {
-        if (DataResults.length > 0) {
-            DataSearch = undefined;
-            var col = [];
-            var keys = Object.keys(data);
-            encabezado = "<tr>";
-            for (var i = 0; i < keys.length; i++) {
-                var key = keys[i];
-                if (i == 0) {
-                    var keys2 = Object.keys(data[key]);
-                    for (var j = 0; j < keys2.length; j++) {
-                        var key2 = keys2[j];
-                        var colname = { 'data': key2 };
-                        encabezado += "<th>" + key2 + "</th>"
-                        col.push(colname)
+    consumirAjax("POST", Url, PostData, (result) => {
+        var DataResults = JSON.parse(result);
+        if (DataResults) {
+            if (DataResults.length > 0) {
+                DataSearch = undefined;
+                var col = [];
+                var keys = Object.keys(DataResults);
+                encabezado = "<tr>";
+                for (var i = 0; i < keys.length; i++) {
+                    var key = keys[i];
+                    if (i == 0) {
+                        var keys2 = Object.keys(DataResults[key]);
+                        for (var j = 0; j < keys2.length; j++) {
+                            var key2 = keys2[j];
+                            var colname = { 'data': key2 };
+                            encabezado += "<th>" + key2 + "</th>"
+                            col.push(colname)
+                        }
                     }
                 }
-            }
-            encabezado += "</tr>";
+                encabezado += "</tr>";
 
-            $('#' + encabe).html(encabezado);
-            datatableVariable = $('#' + Tabla).DataTable({
-                responsive: false,
-                destroy: true,
-                dom: 'Bftlip',
-                columns: col,
-                data: DataResults,
-                pageLength: 5,
-                //ordering: true,              
-                autoWidth: true,
-                order: [[ordens, 'desc']],
-                cache: false,
-                //fixedColumns: fxnodo,
-                lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
-                buttons: [
-                    {
-                        extend: 'copyHtml5',
-                        text: '<span class="fa fa-clone"></span>',
-                        titleAttr: 'Copy',
-                        className: "Copy",
-                    },
-                    {
-                        extend: 'excelHtml5',
-                        text: '<span class="fas fa-file-excel"></span>',
-                        titleAttr: "Export to Excel",
-                        message: "Export to Excel",
-                        title: "JensaReport",
-                        className: "btn-success",
-                    },
-                    {
-                        extend: 'pdfHtml5',
-                        text: '<span class="fas fa-file-pdf"></span>',
-                        titleAttr: "Export to PDF",
-                        message: "Export to PDF",
-                        title: "JensaReport",
-                        className: "btn-danger",
-                        orientation: 'landscape',
-                        pageSize: 'A10'
-                    },
-                ],
-                columnDefs: Configuracion,
-                select: dataselection,
-                scrollCollapse: true,
-                scrollX: true,
-                scrollY: true,
-                fixedHeader: true,
-                rowCallback: function (row, data, index) {
-                  //  console.log(index);
-                    if (parseInt(data['Process Due/Pre-File']) <= 5) {
-                        $(row).find('td:eq(11)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    } else if (parseInt(data['Process Due/Pre-File']) > 5 && parseInt(data['Process Due/Pre-File']) < 9) {
-                        $(row).find('td:eq(11)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    } else {
-                        $(row).find('td:eq(11)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    }
-                    if (parseInt(data['Process Payment and Closed']) <= 3) {
-                        $(row).find('td:eq(25)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    } else if (parseInt(data['Process Payment and Closed']) > 3 && parseInt(data['Process Payment and Closed']) < 8) {
-                        $(row).find('td:eq(25)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    } else {
-                        $(row).find('td:eq(25)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    }
-                    if (parseInt(data['Process Billed']) <= 1) {
-                        $(row).find('td:eq(48)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    } else if (parseInt(data['Process Billed']) == 2) {
-                        $(row).find('td:eq(48)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    } else {
-                        $(row).find('td:eq(48)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    }
+                $('#' + encabe).html(encabezado);
+                datatableVariable = $('#' + Tabla).DataTable({
+                    responsive: false,
+                    destroy: true,
+                    dom: 'Bftlip',
+                    columns: col,
+                    data: DataResults,
+                    pageLength: 5,
+                    //ordering: true,              
+                    autoWidth: true,
+                    order: [[ordens, 'desc']],
+                    cache: false,
+                    //fixedColumns: fxnodo,
+                    lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
+                    buttons: [
+                        {
+                            extend: 'copyHtml5',
+                            text: '<span class="fa fa-clone"></span>',
+                            titleAttr: 'Copy',
+                            className: "Copy",
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<span class="fas fa-file-excel"></span>',
+                            titleAttr: "Export to Excel",
+                            message: "Export to Excel",
+                            title: "JensaReport",
+                            className: "btn-success",
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: '<span class="fas fa-file-pdf"></span>',
+                            titleAttr: "Export to PDF",
+                            message: "Export to PDF",
+                            title: "JensaReport",
+                            className: "btn-danger",
+                            orientation: 'landscape',
+                            pageSize: 'A10'
+                        },
+                    ],
+                    columnDefs: Configuracion,
+                    select: dataselection,
+                    scrollCollapse: true,
+                    scrollX: true,
+                    scrollY: true,
+                    fixedHeader: true,
+                    rowCallback: function (row, data, index) {
+                        //  console.log(index);
+                        if (data['Statement Date'] == null) {
+                            if (parseInt(data['Process Due/Pre-File']) <= 5) {
+                                $(row).find('td:eq(11)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else if (parseInt(data['Process Due/Pre-File']) > 5 && parseInt(data['Process Due/Pre-File']) < 9) {
+                                $(row).find('td:eq(11)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(11)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+                            if (parseInt(data['Process Payment and Closed']) <= 3) {
+                                $(row).find('td:eq(25)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else if (parseInt(data['Process Payment and Closed']) > 3 && parseInt(data['Process Payment and Closed']) < 8) {
+                                $(row).find('td:eq(25)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(25)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+                            if (parseInt(data['Process Billed']) <= 1) {
+                                $(row).find('td:eq(48)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else if (parseInt(data['Process Billed']) == 2) {
+                                $(row).find('td:eq(48)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(48)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
 
-                    if (parseInt(data['Process Payment Duty']) == 3) {
-                        $(row).find('td:eq(24)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    }else {
-                        $(row).find('td:eq(24)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
-                    }
-                },
-                // scrollY: 300
-            });
-            datatableVariable.columns.adjust().draw();
-            if (Anidada) {
-                $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
-                    var tr = $(this).closest('tr');
-                    var row = datatableVariable.row(tr);
-
-                    if (row.child.isShown()) {
-                        // This row is already open - close it
-                        row.child.hide();
-                        tr.removeClass('shown');
-                    } else {
-                        // Open this row
-                        row.child(formathtml(row.data())).show();
-                        if (Funcs) {
-                            // IniciarTablaCove(row.data());
+                            if (parseInt(data['Process Payment Duty']) == 3) {
+                                $(row).find('td:eq(24)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(24)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
                         }
-                        tr.addClass('shown');
 
-                    }
+                    },
+                    // scrollY: 300
                 });
+                datatableVariable.columns.adjust().draw();
+                if (Anidada) {
+                    $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
+                        var tr = $(this).closest('tr');
+                        var row = datatableVariable.row(tr);
 
-                // Handle click on "Expand All" button
-                $('#btn-show-all-children').on('click', function () {
-                    // Enumerate all rows
-                    datatableVariable.rows().every(function () {
-                        // If row has details collapsed
-                        if (!this.child.isShown()) {
+                        if (row.child.isShown()) {
+                            // This row is already open - close it
+                            row.child.hide();
+                            tr.removeClass('shown');
+                        } else {
                             // Open this row
-                            this.child(formathtml(this.data())).show();
-                            $(this.node()).addClass('shown');
-                        }
-                    });
-                });
+                            row.child(formathtml(row.data())).show();
+                            if (Funcs) {
+                                // IniciarTablaCove(row.data());
+                            }
+                            tr.addClass('shown');
 
-                // Handle click on "Collapse All" button
-                $('#btn-hide-all-children').on('click', function () {
-                    // Enumerate all rows
-                    datatableVariable.rows().every(function () {
-                        // If row has details expanded
-                        if (this.child.isShown()) {
-                            // Collapse row details
-                            this.child.hide();
-                            $(this.node()).removeClass('shown');
                         }
                     });
-                });
+
+                    // Handle click on "Expand All" button
+                    $('#btn-show-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details collapsed
+                            if (!this.child.isShown()) {
+                                // Open this row
+                                this.child(formathtml(this.data())).show();
+                                $(this.node()).addClass('shown');
+                            }
+                        });
+                    });
+
+                    // Handle click on "Collapse All" button
+                    $('#btn-hide-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details expanded
+                            if (this.child.isShown()) {
+                                // Collapse row details
+                                this.child.hide();
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+                    });
+                }
+                if (Seleccion) {
+                    $('#' + Tabla + ' tbody').on('click', 'tr', function () {
+                        datas = [];
+                        if ($(this).hasClass('selected')) {
+                            $(this).removeClass('selected');
+                        }
+                        else {
+                            datas.push(datatableVariable.row($(this)).data());
+                            datatableVariable.$('tr.selected').removeClass('selected');
+                            $(this).addClass('selected');
+                            //console.log(datas);
+                            SetData(datatableVariable.row(this).data());
+                        }
+                    });
+                }
+                DataSearch = DataResults;
             }
-            if (Seleccion) {
-                $('#' + Tabla + ' tbody').on('click', 'tr', function () {
-                    datas = [];
-                    if ($(this).hasClass('selected')) {
-                        $(this).removeClass('selected');
-                    }
-                    else {
-                        datas.push(datatableVariable.row($(this)).data());
-                        datatableVariable.$('tr.selected').removeClass('selected');
-                        $(this).addClass('selected');
-                        //console.log(datas);
-                        SetData(datatableVariable.row(this).data());
-                    }
-                });
-            }
-            DataSearch = DataResults;
         }
-    }
+        return
+    });
+
 }
 function CargarTablaGenericaV4FxFilesCliente(PostData, Tabla, Url, Configuracion,
     Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", ordens = 1, fxnodo) {
@@ -1898,6 +1929,197 @@ function CargarTablaGenericaV4FxFilesCliente(PostData, Tabla, Url, Configuracion
         }
     }
 }
+
+function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
+    Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", ordens = 1, fxnodo) {
+
+    $('#' + Tabla + ' thead').empty();
+    $('#' + Tabla + ' tbody').empty();
+    $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
+    var dataselection = [];
+    if (Seleccion) {
+        dataselection = [{
+            style: 'os',
+            selector: 'td:first-child'
+        }]
+    }
+    consumirAjax("POST", Url, PostData, (result) => {
+        var DataResults = JSON.parse(result);
+        if (DataResults) {
+            if (DataResults.length > 0) {
+                DataSearch = undefined;
+                var col = [];
+                var keys = Object.keys(DataResults);
+                encabezado = "<tr>";
+                for (var i = 0; i < keys.length; i++) {
+                    var key = keys[i];
+                    if (i == 0) {
+                        var keys2 = Object.keys(DataResults[key]);
+                        for (var j = 0; j < keys2.length; j++) {
+                            var key2 = keys2[j];
+                            var colname = { 'data': key2 };
+                            encabezado += "<th>" + key2 + "</th>"
+                            col.push(colname)
+                        }
+                    }
+                }
+                encabezado += "</tr>";
+
+                $('#' + encabe).html(encabezado);
+                datatableVariable = $('#' + Tabla).DataTable({
+                    responsive: false,
+                    destroy: true,
+                    dom: 'Bftlip',
+                    columns: col,
+                    data: DataResults,
+                    pageLength: 5,
+                    //ordering: true,              
+                    autoWidth: true,
+                    order: [[ordens, 'desc']],
+                    cache: false,
+                    //fixedColumns: fxnodo,
+                    lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
+                    buttons: [
+                        {
+                            extend: 'copyHtml5',
+                            text: '<span class="fa fa-clone"></span>',
+                            titleAttr: 'Copy',
+                            className: "Copy",
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<span class="fas fa-file-excel"></span>',
+                            titleAttr: "Export to Excel",
+                            message: "Export to Excel",
+                            title: "JensaReport",
+                            className: "btn-success",
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: '<span class="fas fa-file-pdf"></span>',
+                            titleAttr: "Export to PDF",
+                            message: "Export to PDF",
+                            title: "JensaReport",
+                            className: "btn-danger",
+                            orientation: 'landscape',
+                            pageSize: 'A10'
+                        },
+                    ],
+                    columnDefs: Configuracion,
+                    select: dataselection,
+                    scrollCollapse: true,
+                    scrollX: true,
+                    scrollY: true,
+                    fixedHeader: true,
+                    rowCallback: function (row, data, index) {
+                        //  console.log(index);
+                        if (data['Statement Date'] == null) {
+                            if (parseInt(data['Process Due/Pre-File']) <= 5) {
+                                $(row).find('td:eq(11)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else if (parseInt(data['Process Due/Pre-File']) > 5 && parseInt(data['Process Due/Pre-File']) < 9) {
+                                $(row).find('td:eq(11)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(11)').css('background', '#FFF').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+                            if (parseInt(data['Process Payment and Closed']) <= 3) {
+                                $(row).find('td:eq(25)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else if (parseInt(data['Process Payment and Closed']) > 3 && parseInt(data['Process Payment and Closed']) < 8) {
+                                $(row).find('td:eq(25)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(25)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+                            if (parseInt(data['Process Billed']) <= 1) {
+                                $(row).find('td:eq(48)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else if (parseInt(data['Process Billed']) == 2) {
+                                $(row).find('td:eq(48)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(48)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+
+                            if (parseInt(data['Process Payment Duty']) == 3) {
+                                $(row).find('td:eq(24)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(24)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+                        }
+
+                    },
+                    // scrollY: 300
+                });
+                datatableVariable.columns.adjust().draw();
+                if (Anidada) {
+                    $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
+                        var tr = $(this).closest('tr');
+                        var row = datatableVariable.row(tr);
+
+                        if (row.child.isShown()) {
+                            // This row is already open - close it
+                            row.child.hide();
+                            tr.removeClass('shown');
+                        } else {
+                            // Open this row
+                            row.child(formathtml(row.data())).show();
+                            if (Funcs) {
+                                // IniciarTablaCove(row.data());
+                            }
+                            tr.addClass('shown');
+
+                        }
+                    });
+
+                    // Handle click on "Expand All" button
+                    $('#btn-show-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details collapsed
+                            if (!this.child.isShown()) {
+                                // Open this row
+                                this.child(formathtml(this.data())).show();
+                                $(this.node()).addClass('shown');
+                            }
+                        });
+                    });
+
+                    // Handle click on "Collapse All" button
+                    $('#btn-hide-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details expanded
+                            if (this.child.isShown()) {
+                                // Collapse row details
+                                this.child.hide();
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+                    });
+                }
+                if (Seleccion) {
+                    $('#' + Tabla + ' tbody').on('click', 'tr', function () {
+                        datas = [];
+                        if ($(this).hasClass('selected')) {
+                            $(this).removeClass('selected');
+                        }
+                        else {
+                            datas.push(datatableVariable.row($(this)).data());
+                            datatableVariable.$('tr.selected').removeClass('selected');
+                            $(this).addClass('selected');
+                            //console.log(datas);
+                            SetData(datatableVariable.row(this).data());
+                        }
+                    });
+                }
+                CargarGrafica(DataResults);
+                CargarCards(DataResults);
+                CargarGraficaEspacio(DataResults);
+
+
+            }
+        }
+        return
+    });
+
+}
+
 function OnlyDecimal(txt) {
     $("input[id*='" + txt + "']").keydown(function (event) {
 
@@ -3034,7 +3256,13 @@ function consumirAjax(type, url, datos, callback) {
             crossDomain: true,
             xhrFields: {
                 withCredentials: true
-            }
+            },
+            beforeSend: function () {
+                showLoader(); // Muestra el spinner
+            },
+            complete: function () {
+                hideLoader(); // Oculta el spinner al finalizar
+            },
         }).done((data) => {
             callback(data.d);
         }).fail((err) => {

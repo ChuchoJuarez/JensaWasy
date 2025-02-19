@@ -1308,3 +1308,34 @@ table.dataTable.table-striped > tbody > tr.even.selected > * {
     padding-left: 0.5rem;
     background-color: #E6E6E6;
 }
+.colored-toast.swal2-icon-success {
+    border: 2px solid #a5dc86 !important;
+}
+
+.colored-toast.swal2-icon-error {
+    border: 2px solid #f27474 !important;
+}
+
+.colored-toast.swal2-icon-warning {
+    border: 2px solid #ffc107 !important;
+}
+
+.colored-toast.swal2-icon-info {
+    border: 2px solid #3fc3ee !important;
+}
+
+.colored-toast.swal2-icon-question {
+    border: 2px solid #87adbd !important;
+}
+
+.colored-toast .swal2-title {
+    color: black;
+}
+
+.colored-toast .swal2-close {
+    color: black;
+}
+
+.colored-toast .swal2-html-container {
+    color: black;
+}
