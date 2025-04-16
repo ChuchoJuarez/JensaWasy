@@ -86,6 +86,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Week\Week\libs\Newtonsoft.Json.dll</HintPath>
     </Reference>
+    <Reference Include="Pdf417DecoderLibrary">
+      <HintPath>..\..\..\OneDrive\Escritorio\Proyectos\Proyectos\RecicladosK\RecicladosK\bin\Pdf417DecoderLibrary.dll</HintPath>
+    </Reference>
     <Reference Include="PdfSharp, Version=1.50.4740.0, Culture=neutral, PublicKeyToken=f94615aa0424f9eb, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Week\Week\libs\PdfSharp.dll</HintPath>
@@ -112,6 +115,12 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Week\Week\libs\WinSCPnet.dll</HintPath>
     </Reference>
+    <Reference Include="zxing, Version=0.16.8.0, Culture=neutral, PublicKeyToken=4e88037ac681fe60, processorArchitecture=MSIL">
+      <HintPath>packages\ZXing.Net.0.16.8\lib\net461\zxing.dll</HintPath>
+    </Reference>
+    <Reference Include="zxing.presentation, Version=0.16.8.0, Culture=neutral, PublicKeyToken=4e88037ac681fe60, processorArchitecture=MSIL">
+      <HintPath>packages\ZXing.Net.0.16.8\lib\net461\zxing.presentation.dll</HintPath>
+    </Reference>
   </ItemGroup>
   <ItemGroup>
     <Reference Include="Microsoft.CodeDom.Providers.DotNetCompilerPlatform">
@@ -124,11 +133,21 @@
     <Content Include="app\ConfigCliente.aspx" />
     <Content Include="app\css.html" />
     <Content Include="app\dashboard.aspx" />
+    <Content Include="app\DelPl.aspx" />
     <Content Include="app\Entrada.aspx" />
+    <Content Include="app\Entradas.aspx" />
     <Content Include="app\excss.html" />
     <Content Include="app\exscripts.html" />
     <Content Include="app\home.aspx" />
+    <Content Include="app\Inventario.aspx" />
     <Content Include="app\Llegadas.aspx" />
+    <Content Include="app\MonitorGetPass.aspx" />
+    <Content Include="app\Ocs.aspx" />
+    <Content Include="app\Packing.aspx" />
+    <Content Include="app\Packings.aspx" />
+    <Content Include="app\salidas.aspx" />
+    <Content Include="app\ScanGenerate.aspx" />
+    <Content Include="app\ScanOc.aspx" />
     <Content Include="app\scripts.html" />
     <Content Include="app\Usuarios.aspx" />
     <Content Include="app\Visor2.html" />
@@ -149,15 +168,28 @@
     <Content Include="assets\js\contactos.js" />
     <Content Include="assets\js\default.js" />
     <Content Include="assets\js\dashboard.js" />
+    <Content Include="assets\js\EscanOC.js" />
+    <Content Include="assets\js\monitorgatepass.js" />
+    <Content Include="assets\js\Ocs.js" />
     <Content Include="assets\js\home.js" />
     <Content Include="assets\js\entrada.js" />
+    <Content Include="assets\js\outs.js" />
+    <Content Include="assets\js\outsDet.js" />
+    <Content Include="assets\js\pickin.js" />
+    <Content Include="assets\js\inventario.js" />
     <Content Include="assets\js\llegadas.js" />
+    <Content Include="assets\js\monitorentradas.js" />
+    <Content Include="assets\js\monitorpicking.js" />
     <Content Include="assets\js\monitortickets.js" />
+    <Content Include="assets\js\picking.js" />
+    <Content Include="assets\js\plDet.js" />
     <Content Include="assets\js\productos.js" />
     <Content Include="assets\js\reportes.js" />
+    <Content Include="assets\js\salidas.js" />
     <Content Include="assets\js\sitemain.js" />
     <Content Include="assets\js\ticket.js" />
     <Content Include="assets\js\usuarios.js" />
+    <Content Include="assets\js\Scaneos.js" />
     <Content Include="assets\libs\adminlte\css\adminlte.css" />
     <Content Include="assets\libs\adminlte\css\adminlte.min.css" />
     <Content Include="assets\libs\adminlte\css\alt\adminlte.components.css" />
@@ -423,8 +455,10 @@
     <Content Include="assets\libs\camara\camara.css" />
     <Content Include="assets\libs\camara\camara.html" />
     <Content Include="assets\libs\camara\Camara.js" />
+    <Content Include="assets\libs\camara\mex.png" />
     <Content Include="assets\libs\camara\RKCamara.html" />
     <Content Include="assets\libs\camara\RKtCamara.js" />
+    <Content Include="assets\libs\camara\usa.png" />
     <Content Include="assets\libs\Charts\Chart.bundle.js" />
     <Content Include="assets\libs\Charts\Chart.bundle.min.js" />
     <Content Include="assets\libs\Charts\Chart.css" />
@@ -1502,6 +1536,14 @@
     <Content Include="assets\libs\RowReorder-1.5.0\js\rowReorder.semanticui.min.mjs" />
     <Content Include="assets\libs\RowReorder-1.5.0\js\rowReorder.semanticui.mjs" />
     <Content Include="assets\libs\RowReorder-1.5.0\License.txt" />
+    <Content Include="assets\libs\SbAdmin\assets\demo\chart-area-demo.js" />
+    <Content Include="assets\libs\SbAdmin\assets\demo\chart-bar-demo.js" />
+    <Content Include="assets\libs\SbAdmin\assets\demo\chart-pie-demo.js" />
+    <Content Include="assets\libs\SbAdmin\assets\demo\datatables-demo.js" />
+    <Content Include="assets\libs\SbAdmin\assets\img\error-404-monochrome.svg" />
+    <Content Include="assets\libs\SbAdmin\css\styles.css" />
+    <Content Include="assets\libs\SbAdmin\js\datatables-simple-demo.js" />
+    <Content Include="assets\libs\SbAdmin\js\scripts.js" />
     <Content Include="assets\libs\Scroller-2.4.3\css\scroller.bootstrap.css" />
     <Content Include="assets\libs\Scroller-2.4.3\css\scroller.bootstrap.min.css" />
     <Content Include="assets\libs\Scroller-2.4.3\css\scroller.bootstrap4.css" />
@@ -1979,6 +2021,7 @@
     <Content Include="assets\webfonts\fa-regular-400.svg" />
     <Content Include="assets\webfonts\fa-solid-900.svg" />
     <Content Include="default.aspx" />
+    <Content Include="GatePass.aspx" />
     <Content Include="libs\EPPlus.dll" />
     <Content Include="libs\itextsharp.dll" />
     <Content Include="libs\itextsharp.xtra.dll" />
@@ -1998,27 +2041,66 @@
     <Content Include="libs\System.Web.Entity.xml" />
     <Content Include="libs\WinSCPnet.dll" />
     <Content Include="services\Jensa.asmx" />
+    <Content Include="sql\spD_DDataLlegada.sql" />
+    <Content Include="sql\spS_chargesreport.sql" />
+    <Content Include="sql\spS_Invoicechargewms.sql" />
+    <Content Include="sql\Sps_chargeswms.sql" />
+    <Content Include="sql\SPS_MonitorLlegadas.sql" />
+    <Content Include="sql\spUI_CancelaOC.sql" />
+    <Content Include="sql\PDF_etiquetaTrailerSalida.sql" />
+    <Content Include="sql\PDF_spR_PackingList.sql" />
+    <Content Include="sql\PDF_spR_RelSalida.sql" />
+    <Content Include="sql\spi_bitacora_movimientos.sql" />
+    <Content Include="sql\SPS_AnidadaPalletInfo.sql" />
+    <Content Include="sql\spU_ValidateSerialNumbers.sql" />
+    <Content Include="sql\sps_obtenercatalogos.sql" />
+    <Content Include="sql\spUI_OrdenDeCarga.sql" />
+    <Content Include="sql\spU_AsignaPallet.sql" />
+    <Content Include="sql\spUI_CancelarPick.sql" />
+    <Content Include="sql\spS_palletsDeOC.sql" />
+    <Content Include="sql\SP_I_Despacho.sql" />
+    <Content Include="sql\sp_Pallets.sql" />
+    <Content Include="sql\PDF_BlRpt.sql" />
+    <Content Include="sql\SPS_DataNumParte.sql" />
     <Content Include="sql\SPS_DataByGetPass.sql" />
+    <Content Include="sql\SPS_InventarioPickin.sql" />
+    <Content Include="sql\SPS_RobotDocRecibidos.sql" />
+    <Content Include="sql\SPS_MonitorEmbarquesDin.sql" />
     <Content Include="sql\SPS_MonitorEmbarquesGraf.sql" />
     <Content Include="sql\SPS_MonitorEmbarques.sql" />
     <Content Include="sql\SPS_DataEntradaByControl.sql" />
+    <Content Include="sql\PDF_ImpresionesNumPartes.sql" />
+    <Content Include="sql\SPS_Monitorentradas.sql" />
+    <Content Include="sql\SPS_Inventario.sql" />
+    <Content Include="sql\SPS_Pickiing.sql" />
     <Content Include="sql\SPS_TblFilesCliente.sql" />
     <Content Include="sql\SPS_InfoBasicallegada.sql" />
     <Content Include="sql\SPS_TblUsuariosCliente.sql" />
     <Content Include="sql\SpI_EntradaPckList.sql" />
     <Content Include="sql\spD_PackEntry.sql" />
     <Content Include="sql\spD_Detentry.sql" />
+    <Content Include="sql\spS_PickListDetalle.sql" />
     <Content Include="sql\SP_I_LlegadaDocumento.sql" />
     <Content Include="sql\SP_I_LlegadaGuia.sql" />
+    <Content Include="sql\PDF_ImpresionesBultoPartes.sql" />
+    <Content Include="sql\spS_PickinListMonitor.sql" />
+    <Content Include="sql\spS_OCMonitor.sql" />
+    <Content Include="sql\spS_DetalleOCAnidado.sql" />
+    <Content Include="sql\SpiU_ChargesWms.sql" />
+    <Content Include="sql\SP_UI_InventariovivoActualiza.sql" />
     <Content Include="sql\SP_UI_InventarioSalida.sql" />
     <Content Include="sql\SP_UI_Inventario.sql" />
     <Content Include="sql\SP_UI_OrdenCarga.sql" />
     <Content Include="sql\SP_UI_Pallets.sql" />
+    <Content Include="sql\SPS_Packings_Entrada.sql" />
+    <Content Include="sql\PDF_PickList.sql" />
+    <Content Include="sql\SP_UI_EscenosOc.sql" />
     <Content Include="sql\SP_UI_Salida.sql" />
     <Content Include="sql\SP_UI_FilesRb.sql" />
     <Content Include="sql\SP_UI_FilesClientes.sql" />
     <Content Include="sql\SP_I_Llegada.sql" />
     <Content Include="sql\SP_UI_Entrada.sql" />
+    <Content Include="sql\PDF_EtiquetaSalida.sql" />
     <Content Include="sql\SP_UI_UsuariosCliente.sql" />
     <Content Include="sql\SP_UI_Usuarios.sql" />
     <Content Include="sql\SPS_TblUsuarios.sql" />
@@ -2039,6 +2121,13 @@
     <Compile Include="app\dashboard.aspx.designer.cs">
       <DependentUpon>dashboard.aspx</DependentUpon>
     </Compile>
+    <Compile Include="app\DelPl.aspx.cs">
+      <DependentUpon>DelPl.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\DelPl.aspx.designer.cs">
+      <DependentUpon>DelPl.aspx</DependentUpon>
+    </Compile>
     <Compile Include="app\Entrada.aspx.cs">
       <DependentUpon>Entrada.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2046,12 +2135,26 @@
     <Compile Include="app\Entrada.aspx.designer.cs">
       <DependentUpon>Entrada.aspx</DependentUpon>
     </Compile>
+    <Compile Include="app\Entradas.aspx.cs">
+      <DependentUpon>Entradas.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Entradas.aspx.designer.cs">
+      <DependentUpon>Entradas.aspx</DependentUpon>
+    </Compile>
     <Compile Include="app\home.aspx.cs">
       <DependentUpon>home.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
     </Compile>
     <Compile Include="app\home.aspx.designer.cs">
       <DependentUpon>home.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\Inventario.aspx.cs">
+      <DependentUpon>Inventario.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Inventario.aspx.designer.cs">
+      <DependentUpon>Inventario.aspx</DependentUpon>
     </Compile>
     <Compile Include="app\Jensa.Master.cs">
       <DependentUpon>Jensa.Master</DependentUpon>
@@ -2067,6 +2170,55 @@
     <Compile Include="app\Llegadas.aspx.designer.cs">
       <DependentUpon>Llegadas.aspx</DependentUpon>
     </Compile>
+    <Compile Include="app\MonitorGetPass.aspx.cs">
+      <DependentUpon>MonitorGetPass.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\MonitorGetPass.aspx.designer.cs">
+      <DependentUpon>MonitorGetPass.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\Ocs.aspx.cs">
+      <DependentUpon>Ocs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Ocs.aspx.designer.cs">
+      <DependentUpon>Ocs.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\Packing.aspx.cs">
+      <DependentUpon>Packing.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Packing.aspx.designer.cs">
+      <DependentUpon>Packing.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\Packings.aspx.cs">
+      <DependentUpon>Packings.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Packings.aspx.designer.cs">
+      <DependentUpon>Packings.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\salidas.aspx.cs">
+      <DependentUpon>salidas.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\salidas.aspx.designer.cs">
+      <DependentUpon>salidas.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\ScanGenerate.aspx.cs">
+      <DependentUpon>ScanGenerate.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\ScanGenerate.aspx.designer.cs">
+      <DependentUpon>ScanGenerate.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\ScanOc.aspx.cs">
+      <DependentUpon>ScanOc.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\ScanOc.aspx.designer.cs">
+      <DependentUpon>ScanOc.aspx</DependentUpon>
+    </Compile>
     <Compile Include="app\Usuarios.aspx.cs">
       <DependentUpon>Usuarios.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2075,6 +2227,7 @@
       <DependentUpon>Usuarios.aspx</DependentUpon>
     </Compile>
     <Compile Include="clases\Archivo.cs" />
+    <Compile Include="clases\Catalogos.cs" />
     <Compile Include="clases\ConexionMySQL.cs" />
     <Compile Include="clases\EnviosMail.cs" />
     <Compile Include="clases\execpcion.cs" />
@@ -2086,10 +2239,37 @@
     <Compile Include="clases\Llegada.cs" />
     <Compile Include="clases\Llegada_files.cs" />
     <Compile Include="clases\MetodosDB.cs" />
-    <Compile Include="clases\PDF_Caratula.cs" />
+    <Compile Include="clases\PDF_BL.cs" />
+    <Compile Include="clases\PDF_BLTransbordo.cs" />
+    <Compile Include="clases\PDF_CostoXControl.cs" />
+    <Compile Include="clases\PDF_EntrBL.cs" />
+    <Compile Include="clases\PDF_EtCaratula.cs" />
+    <Compile Include="clases\PDF_EtCaratulaExpediente.cs" />
+    <Compile Include="clases\PDF_EtControlFolder.cs" />
+    <Compile Include="clases\PDF_EtMercancia.cs" />
+    <Compile Include="clases\PDF_EtMercancia2.cs" />
+    <Compile Include="clases\PDF_EtMercanciaConsecutivePallet.cs" />
+    <Compile Include="clases\PDF_EtMercanciaSerie.cs" />
+    <Compile Include="clases\PDF_EtPallets.cs" />
     <Compile Include="clases\PDF_EtPalletSalida.cs" />
+    <Compile Include="clases\PDF_EtTrailerSalida.cs" />
     <Compile Include="clases\PDF_ImpID.cs" />
+    <Compile Include="clases\PDF_PackingList.cs" />
+    <Compile Include="clases\PDF_PackinSlip.cs" />
+    <Compile Include="clases\PDF_Pase.cs" />
+    <Compile Include="clases\PDF_PickList.cs" />
+    <Compile Include="clases\PDF_ReciboCargo.cs" />
     <Compile Include="clases\PDF_RelSalida.cs" />
+    <Compile Include="clases\PDF_ReporteAlmacenaje.cs" />
+    <Compile Include="clases\PDF_RptDistribucion.cs" />
+    <Compile Include="clases\PDF_RptDistXBl.cs" />
+    <Compile Include="clases\PDF_RptEntradas.cs" />
+    <Compile Include="clases\PDF_RptHistorico.cs" />
+    <Compile Include="clases\PDF_RptInvAgrupado.cs" />
+    <Compile Include="clases\PDF_RptInventario.cs" />
+    <Compile Include="clases\PDF_RptRelease.cs" />
+    <Compile Include="clases\PDF_RptSalidas.cs" />
+    <Compile Include="clases\PDF_RptSimplified.cs" />
     <Compile Include="clases\ServiceSQL.cs" />
     <Compile Include="clases\SQLDBConn.cs" />
     <Compile Include="clases\Utilerias.cs" />
@@ -2101,6 +2281,13 @@
     </Compile>
     <Compile Include="default.aspx.designer.cs">
       <DependentUpon>default.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="GatePass.aspx.cs">
+      <DependentUpon>GatePass.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="GatePass.aspx.designer.cs">
+      <DependentUpon>GatePass.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="services\Jensa.ashx.cs">

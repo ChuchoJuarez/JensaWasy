@@ -325,7 +325,7 @@
   border: none !important;
 }
 .syntaxhighlighter .toolbar a {
-  font: 100%/1.45em "Lucida Grande", Verdana, Arial, Helvetica, sans-serif !important;
+  font: 100%/1.45em "Lucida Grande", Verdana, Arial, COURIER, sans-serif !important;
   color: white !important;
   background: #4E6CA3 !important;
   float: right !important;

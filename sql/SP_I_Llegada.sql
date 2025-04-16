@@ -6,7 +6,7 @@ GO
 CREATE PROCEDURE SP_I_Llegada
 (
 @NumOperacion as varchar(15),
-@NumVehiculo as varchar(10),
+@Caja as varchar(10),
 @TipoVehiculo as int,			
 @Linea as int,
 @Nombre_Chofer as varchar(80),
@@ -17,14 +17,24 @@ CREATE PROCEDURE SP_I_Llegada
 @PatioId as int,
 @Telefono_Chofer as varchar(50),
 @Licencia_chofer as varchar(50),
-@NumVehiculoTrk as varchar(20),
-@UmCPallet as int
+@PlacasTruck as varchar(20),
+@UmCPallet as int,
+@PlacasCaja as varchar(12),
+@Motivo as int,
+@NumTruck as varchar(12),
+@Sello as varchar(50),
+@LlegadaID as int = 0,
+@Del as int = 0
 )
 WITH ENCRYPTION
 AS
 BEGIN
   
 BEGIN TRY  
+
+IF @LlegadaID = 0
+begin 
+
 DECLARE @ID BIGINT
 		Insert into Llegadas_registro (
 				[NumOperacion],
@@ -40,11 +50,15 @@ DECLARE @ID BIGINT
 				[Licencia_chofer],
 				[UmCPallet],
 				[Vacia],
-				[PlacasTrck]
+				[PlacasTrck],
+				PlacasCaja,
+				Motivo,
+				NumTruck, 
+				sello
 				)
 				values (
 				@NumOperacion ,
-				@NumVehiculo ,
+				@Caja ,
 				@TipoVehiculo ,			
 				@Linea ,
 				@Nombre_Chofer ,
@@ -56,16 +70,57 @@ DECLARE @ID BIGINT
 				@Licencia_chofer ,
 				@UmCPallet ,
 				@EsVacio,
-				@NumVehiculoTrk
+				@PlacasTruck,
+				@PlacasCaja,
+				@Motivo,
+				@NumTruck,
+				@Sello
 				)
-				SELECT @ID = SCOPE_IDENTITY()
-
+				SELECT @ID = SCOPE_IDENTITY()				
 				Select 1 as Exito,convert(varchar(10),@ID)+ '-Register is successfully' as Descripcion
-COMMIT TRANSACTION 
+
+
+end 
+else 
+begin 
+
+if @Del =1
+begin 
+delete from Llegadas_registro where id  = @LlegadaID
+Select 1 as Exito,convert(varchar(10),@LlegadaID)+ '-Deleted is successfully' as Descripcion
+end 
+else 
+
+begin 
+
+UPDATE Llegadas_registro Set 
+				[NumVehiculo] = @Caja,
+				[TipoVehiculo] = @TipoVehiculo,			
+				[Linea] = @Linea,
+				[Nombre_Chofer] = @Nombre_Chofer,
+				[Pallets] = @Pallets,
+				[Dock] = @Dock,
+				[EsDirecto] = @EsDirecto,
+				[PatioId] = @PatioId,
+				[Telefono_Chofer] = @Telefono_Chofer,
+				[Licencia_chofer]= @Licencia_chofer,
+				[UmCPallet] = @UmCPallet,
+				[Vacia]= @EsVacio,
+				[PlacasTrck] =@PlacasTruck,
+				PlacasCaja = @PlacasCaja,
+				Motivo= @Motivo,
+				NumTruck = @NumTruck, 
+				sello = @Sello
+				where id = @LlegadaID
+				update [Patio_anden] set ocupado = 1 where id = @Dock
+				Select 1 as Exito,convert(varchar(10),@LlegadaID)+ '-Updated is successfully' as Descripcion
+end
+
+end
+
 END TRY  
 BEGIN CATCH  
    Select 0 as Exito, ERROR_MESSAGE() as Descripcion
-   	ROLLBACK TRANSACTION;
 END CATCH;   
 
 END

@@ -53,6 +53,12 @@ namespace TrazabilidadJansa.clases
             catch (Exception ex)
             {
                 TableRespuesta.Rows.Add("0", ex.Message);
+                string docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                using (StreamWriter outputFile = new StreamWriter(Path.Combine(HttpContext.Current.Server.MapPath("~/app/"), "errorsave.txt"), true))
+                {
+                    outputFile.WriteLine(ex.Message + "     " + ex.Message.ToString());
+                }
+
             }
             return TableRespuesta;
         }
@@ -134,19 +140,22 @@ namespace TrazabilidadJansa.clases
             switch (Opcion)
             {
                 case "Entrada":
-                    Query = "select isnull(RIGHT(control,3),'') as Consecutivo from Entrada where control like '" + Prefijo + "%'  order by id desc";
+                    Query = "select top 1 isnull(RIGHT(control,3),'') as Consecutivo from Entrada where control like '" + Prefijo + "%'  order by id desc";
                     break;
                 case "Salida":
-                    Query = "select isnull(RIGHT(no_control,3),'') as Consecutivo from Salida where no_control like '" + Prefijo + "%'  order by id desc";
+                    Query = "select top 1 isnull(RIGHT(no_control,3),'') as Consecutivo from Salidas where no_control like '" + Prefijo + "%'  order by id desc";
                     break;
                 case "Picking":
-                    Query = "select isnull(RIGHT(no_control,3),'') as Consecutivo from Salida where no_control like '" + Prefijo + "%'  order by id desc";
+                    Query = "select  top 1 isnull(RIGHT(no_control,3),'') as Consecutivo from Salidas where no_control like '" + Prefijo + "%'  order by id desc";
                     break;
-                case "Oc":                  
-                    Query = "select isnull(RIGHT(Folio,3),'') as Consecutivo from OrdenesDeCarga where Folio like '" + Prefijo + "%'  order by id desc";
+                case "OC":                  
+                    Query = "select top 1 isnull(RIGHT(Folio,3),'') as Consecutivo from OrdenesDeCarga where Folio like '" + Prefijo + "%'  order by id desc";
+                    break;
+                case "OT":
+                    Query = "select top 1 isnull(RIGHT(PassOut,3),'') as Consecutivo from [Llegadas_registro_despacho] where PassOut like '" + Prefijo + "%'  order by id desc";
                     break;
                 default:
-                    Query = "select isnull(RIGHT(NumOperacion,3),'') as Consecutivo from Llegadas_registro where NumOperacion like '" + Prefijo + "%'  order by id desc";
+                    Query = "select top 1 isnull(RIGHT(NumOperacion,3),'') as Consecutivo from Llegadas_registro where NumOperacion like '" + Prefijo + "%'  order by id desc";
                     break;
             }
 

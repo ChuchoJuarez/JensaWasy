@@ -19,22 +19,22 @@
                                 <button class="btn btn-default" id="Incident-btn" type="button"><i class="fas fa-times-circle text-dark p-1"></i>NCP</button>
                                 <div class="float-right">
                                     <div class="btn-group">
-                                        <button type="button" class="btn btn-default">
+                                        <button type="button" class="btn btn-default" id="SaveEntrada">
                                             <i class="fas fa-save text-success"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default">
+                                        <button type="button" class="btn btn-default" id="CargosEntrada">
                                             <i class="fas fa-cash-register text-warning"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default">
+                                        <button type="button" class="btn btn-default" id="DocumentosEntrada">
                                             <i class="fas fa-upload text-secondary"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default">
+                                        <button type="button" class="btn btn-default" id="NuevaEntrada">
                                             <i class="fas fa-plus text-primary"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default">
+                                        <button type="button" class="btn btn-default" id="CompartirEntrada" style="display: none">
                                             <i class="fas fa-share text-dark"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default">
+                                        <button type="button" class="btn btn-default" id="EliminarEntrada">
                                             <i class="far fa-trash-alt text-danger"></i>
                                         </button>
 
@@ -61,8 +61,8 @@
                                         <input id="txtpass" class="form-control form-control-sm limpia" placeholder="Enter Gate Pass" name="txtgatepass" />
                                     </div>
                                     <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
-                                        <label class="control-label labelSmall"><span class="item">Customer Reference/Pedimento:</span></label>
-                                        <input id="txtReferencia" class="form-control form-control-sm limpia" placeholder=" Customer Reference/Pedimento (25 characters)" name="txtReferencia" />
+                                        <label class="control-label labelSmall"><span class="item">Traffic Reference:</span></label>
+                                        <input id="txtReferencia" class="form-control form-control-sm limpia" placeholder="Traffic Reference (25 characters)" name="txtReferencia" />
                                     </div>
                                     <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
                                         <label class="control-label labelSmall"><span class="fechainicial"></span><span>Arrival Date Time:</span></label>
@@ -102,7 +102,7 @@
                                     </div>
                                     <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4">
                                         <label class="control-label labelSmall"><span class="item">Customer:</span></label>
-                                        <select id="dllcliente" class="form-control" onchange="CargarNumParteByCliente()">                                          
+                                        <select id="dllcliente" class="form-control" onchange="CargarNumParteByCliente()">
                                         </select>
                                     </div>
                                 </div>
@@ -113,7 +113,7 @@
                                         <input id="txtCaja" class="form-control form-control-sm limpia" placeholder="Trailer (10 characters)" name="txtCaja" />
                                     </div>
                                     <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-3">
-                                        <label class="control-label labelSmall"><span class="item">BL:</span></label>
+                                        <label class="control-label labelSmall"><span class="item">BL/Pedimento:</span></label>
                                         <input id="txtBL" class="form-control form-control-sm limpia" placeholder="BL (25 characters)" name="txtBL" />
                                     </div>
                                     <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-3">
@@ -128,13 +128,13 @@
                                 <div class="row">
                                     <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-3">
                                         <label class="control-label labelSmall"><span class="item">Total Bundles:</span></label>
-                                        <input type="text" id="txtTotalTarimas" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Total Pallets" name="totalTarimas" />
+                                        <input type="text" id="txtTotalTarimas" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Total Pallets" name="totalTarimas" value="1" />
                                     </div>
                                     <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
                                         <div class="input-group">
                                             <label class="control-label labelSmall"><span class="item">Unit:</span></label>
                                             <div class="input-group">
-                                                <select id="ddlUnidadg" style="width: 100%" class="form-control limpiaDdl" name="ddlUnidadg"></select>
+                                                <select id="ddlUnidadg" style="width: 100%" class="form-control limpiaDdl" name="Unit"></select>
                                             </div>
                                         </div>
                                     </div>
@@ -164,28 +164,71 @@
 
                                     </div>
 
-                                    <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2" style="display: none">
                                         <label class="control-label labelSmall"><span class="item">Section:</span></label>
                                         <select id="dllseccionbodega" class="form-control" onchange="CargarRacks()">
                                         </select>
                                     </div>
-                                    <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2" style="display: none">
                                         <label class="control-label labelSmall"><span class="item">Rack:</span></label>
                                         <select id="dllrack" class="form-control"></select>
                                     </div>
-                                    <div class="col-12 col-sm-12 col-md-6 col-lg-4 col-xl-4">
+                                    <div class="col-12 col-sm-12 col-md-6 col-lg-8 col-xl-8">
                                         <label class="control-label labelSmall"><span class="item">Comments:</span></label>
                                         <textarea class="form-control obsGral rounded-0" id="txtComentarios" rows="3" name="txtCommentarios"></textarea>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                        <h3>Detail</h3>
+                                        <div class="form-check form-check-inline" style="display: none">
+                                            <input class="form-check-input" type="checkbox" id="txtdanada" value="1">
+                                            <label class="form-check-label" for="txtdanada">Damage</label>
+                                        </div>
+                                        <div class="form-check form-check-inline" style="display: none">
+                                            <input class="form-check-input" type="checkbox" id="txtdirecto" value="1">
+                                            <label class="form-check-label" for="txtdirecto">Direct</label>
+                                        </div>
+                                        <div class="form-check form-check-inline" style="display: none">
+                                            <input class="form-check-input" type="checkbox" id="txtpl" value="2">
+                                            <label class="form-check-label" for="txtpl">PL</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="txttransbordo" value="1">
+                                            <label class="form-check-label" for="txttransbordo">Transbord</label>
+                                        </div>
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="txtfinaliza" value="1">
+                                            <label class="form-check-label" for="txtfinaliza">Finish and Send Notification</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                                         <hr />
-                                        <table id="tblMerchandise" class="table cell-border  table-responsive  table-sm table-reflow table-condensed" style="width: 100%;">
-                                            <thead id="encabezadoreporte"></thead>
-                                            <tbody></tbody>
-                                        </table>
+                                        <div class="table-responsive">
+                                            <table id="tblMerchandise" class="table cell-border  table-sm table-reflow table-condensed" style="width: 100%;">
+                                                <thead id="encabezadoreporte">
+                                                    <tr>
+                                                        <th>Ident</th>
+                                                        <th>Packing</th>
+                                                        <th>Part No</th>
+                                                        <th>Supplier Part No</th>
+                                                        <th>Description</th>
+                                                        <th>Serie</th>
+                                                        <th>Reference</th>
+                                                        <th>Qty</th>
+                                                        <th>Unit</th>
+                                                        <th>Weight (Lbs)</th>
+                                                        <th>Damage</th>
+                                                        <th>Hazmat</th>
+                                                        <th>Edit</th>
+                                                        <th>Delete</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="tbodymercancia"></tbody>
+                                            </table>
+                                        </div>
+
                                     </div>
                                 </div>
                             </div>
@@ -194,27 +237,23 @@
                 </div>
             </div>
         </div>
-        <div id="panelmodal"></div>
-        <div id="panelmodal2"></div>
-        <div id="panelmodal3"></div>
-        <div id="panelmodal5"></div>
-        <div id="panelReporteador"></div>
+
 
         <div class="modal fade" id="ModalDetalle" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">
                         <h5 class="modal-title">Detail entry</h5>
-                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                             <span aria-hidden="true">&times;</span>
                         </button>
                     </div>
-                    <div class="modal-body">
+                    <div class="modal-body" id="detalleentrada">
                         <div class="row p-1">
                             <div class="col-12 col-sm-12 col-md-4 col-4 col-xl-4">
                                 <label class="control-label labelSmall"><span class="item">Packing List:</span></label>
                                 <label class="control-label labelSmall"><span class="item" id="lblPackingList2"></span></label>
-                                <select id="txtpacklist" class="form-control" onchange="CargarTblMercancia()">
+                                <select id="txtpacklist" class="form-control">
                                     <option value="-1" selected>-- Select -- </option>
                                 </select>
                             </div>
@@ -226,26 +265,38 @@
                                 <label class="control-label labelSmall"><span class="item">Lot:</span></label>
                                 <input id="txtLote" class="form-control form-control-sm limpia" maxlength="20" placeholder="Lote (characters 20)" name="lote" />
                             </div>
+                            <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                                <label class="control-label labelSmall"><span class="item">HTSUSA:</span></label>
+                                <input id="txthtsusa" class="form-control form-control-sm limpia" maxlength="20" name="lote" />
+                            </div>
+                            <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                                <label class="control-label labelSmall"><span class="item">HTSMX:</span></label>
+                                <input id="txthtsmx" class="form-control form-control-sm limpia" maxlength="20" name="lote" />
+                            </div>
                         </div>
                         <div class="row">
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-3">
                                 <label class="control-label labelSmall"><span class="item">Part:</span></label>
-                                <select id="txtPartNum" class="form-control" onchange="CargarDatosNumParte()">
-                                </select>
-                                <label id="txtDescripcion" class="labelSmall text-success"></label>
+                                <%--<select id="txtPartNum" class="form-control" onchange="CargarDatosNumParte()">
+                                </select>--%>
+                                <input type="text" id="txtDescripcion" placeholder="Descripcion" class="form-control form-control-sm limpia" />
+
+                                <input id="txtPartNum" class="form-control form-control-sm limpia" placeholder="# Part" name="txtPartNumP" />
                             </div>
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-1" hidden>
                                 <br />
                                 <button class="btn btn-rounded-right appFondo" id="btnAddPart" type="button" data-toggle="tooltip" data-placement="top" title="Add Part"><i class="fas fa-plus"></i></button>
                             </div>
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
-                                <label class="control-label labelSmall"><span class="item">Customer Part:</span></label>
-                                <input readonly id="txtPartNumP" class="form-control form-control-sm limpia" placeholder="# Part" name="txtPartNumP" />
+                                <label class="control-label labelSmall"><span class="item">Supplier Part:</span></label>
+                                <input id="txtPartNumP" class="form-control form-control-sm limpia" placeholder="# Part" name="txtPartNumP" />
                             </div>
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item" id="lblSerial">Serie</span></label>
-                                <input id="txtIDReg" type="hidden" class="form-control limpia" name="txtIDReg" />
-                                <input id="txtSerie" class="form-control form-control-sm limpia" placeholder="Serial" onchange="ObtieneSerialParte();" name="txtSerie" />
+                                <input id="txtIDReg" type="hidden" class="form-control limpia" name="txtIDReg" value="0" />
+                                <input id="EsEdicion" type="hidden" class="form-control limpia" name="EsEdicion" value="0" />
+                                <input id="ParteId" type="hidden" class="form-control limpia" name="ParteId" value="0" />
+                                <input id="txtSerie" class="form-control form-control-sm limpia" placeholder="Serial" name="txtSerie" />
                             </div>
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item" id="lblReferenceNumber">Reference</span></label>
@@ -254,7 +305,7 @@
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item">Category:</span></label>
                                 <div class="input-group">
-                                    <select id="ddlCategoriaMexus" style="width: 100%" class="form-control limpiaDdl" name="ddlCategoria">
+                                    <select id="ddlCategoria" style="width: 100%" class="form-control limpiaDdl" name="ddlCategoria">
                                         <option value="-1" selected>-- Select --</option>
                                         <option value="Organico">Organic</option>
                                         <option value="InOrganic">In Organic</option>
@@ -265,33 +316,33 @@
                         <div class="row">
                             <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-1">
                                 <label class="control-label labelSmall"><span class="item">Quantity:</span></label>
-                                <input type="text" id="txtCantidad" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Quantity" name="txtCantidad" />
+                                <input type="text" id="txtCantidad" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Quantity" name="txtCantidad" value="1" />
                             </div>
                             <div class="col-12 col-sm-12 col-md-12 col-lg-1 col-xl-1">
                                 <div class="input-group">
                                     <label class="control-label labelSmall"><span class="item">Unit:</span></label>
                                     <div class="input-group">
-                                        <select id="ddlUnidad" style="width: 100%" class="form-control limpiaDdl" name="ddlUnidad" onchange="validaQuantity();"></select>
+                                        <select id="ddlUnidad" required="required" style="width: 100%" class="form-control limpiaDdl" name="Unit"></select>
                                     </div>
                                 </div>
                             </div>
                             <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item">Total Weight (LBS):</span></label>
-                                <input type="number" id="txtPeso" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Total Weight (LBS)" name="txtPeso" onchange="conversionPeso()" />
+                                <input type="number" id="txtPeso" required="required" onchange="conversionPeso()" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Total Weight (LBS)" name="txtPeso" />
                             </div>
                             <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item">Total Weight (KGS):</span></label>
-                                <input type="number" id="txtPesoKG" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Total Weight (KGS)" name="txtPeso" onchange="conversionPesoKG()" />
+                                <input type="number" id="txtPesoKG" required="required" onchange="conversionPesoKG()" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Total Weight (KGS)" name="txtPeso" />
                             </div>
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item">Quantity/Bundle:</span></label>
-                                <input type="text" id="txtCantidadb" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Quantity" name="txtCantidad" />
+                                <input type="text" id="txtCantidadb" class="form-control form-control-sm limpiaPrev campoNoEditable" value="1" placeholder="Quantity" name="txtCantidad" />
                             </div>
                             <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
                                 <div class="input-group">
                                     <label class="control-label labelSmall"><span class="item">Unit/Bundle:</span></label>
                                     <div class="input-group">
-                                        <select id="ddlUnidadb" style="width: 100%" class="form-control limpiaDdl" name="ddlUnidadb"></select>
+                                        <select id="ddlUnidadb" required="required" style="width: 100%" class="form-control limpiaDdl" name="Unit Bundle"></select>
                                     </div>
                                 </div>
                             </div>
@@ -310,23 +361,21 @@
                         <div class="row">
                             <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
                                 <label class="control-label labelSmall"><span class="item">Section:</span></label>
-                                <input id="txtSeccionID" type="hidden" class="form-control limpia" name="txtSeccionID" />
-                                <select id="txtSeccionCombo" class="form-control" onchange="validaSeccion()">
-                                    <option value="-1">--Select Section--</option>
+                                <select id="txtSeccionCombo" class="form-control" onchange="CargaRacksDetalle()">
                                 </select>
                             </div>
                             <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item">Rack:</span></label>
-                                <input readonly id="txtRack" class="form-control form-control-sm limpiaPrev campoNoEditable" placeholder="Rack" name="txtRack" />
+                                <select id="dllrackD" class="form-control"></select>
                             </div>
-                            <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                            <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2 text-right">
                                 <br />
-                                <input type="checkbox" class="form-check-input" name="checkDamage" id="checkDamage">
+                                <input type="checkbox" class="form-check-input " name="checkDamage" id="checkDamage">
                                 <label class="form-check-label trn" for="checkDamage">Damage</label>
                             </div>
-                            <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
+                            <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2 text-right">
                                 <br />
-                                <input type="checkbox" class="form-check-input" name="checkHazmat" id="checkHazmat" onclick="hazmatChangeHandler()">
+                                <input type="checkbox" class="form-check-input" name="checkHazmat" id="checkHazmat">
                                 <label class="form-check-label trn" for="checkHazmat">Hazmat</label>
                             </div>
 
@@ -335,248 +384,232 @@
                                 <input id="txtHazmatCode" class="form-control form-control-sm limpia" placeholder="Hazmat Code" name="txtHazmatDetail" />
                             </div>
                         </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-success" id="btnsavedetalle"><span class="fas fa-plus-square"></span>&nbsp;ADD</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="modal fade" id="ModalFotos" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Detail entry</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="row p-1">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <div class="row">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <label class="control-label labelLarge"><span class="item" id="spanItemFotos"></span></label>
+        <div class="modal fade" id="ModalFotos" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Detail entry</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row p-1">
+                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                        <label class="control-label labelLarge"><span class="item" id="spanItemFotos"></span></label>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <label class="control-label labelSmall"><span class="item">Document:</span></label>
-                                    <div class="input-group">
-                                        <select id="ddlDocumento" style="width: 100%" class="form-control limpiaDdl" name="ddlDocumento"></select>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                        <label class="control-label labelSmall"><span class="item">Document:</span></label>
+                                        <div class="input-group">
+                                            <select id="ddlDocumento" style="width: 100%" class="form-control limpiaDdl" name="ddlDocumento"></select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row p-2">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                        <button type="button" id="btnCamera" class="btn btn-outline-success btn-block" onclick="inciarVideo($('#ddlDocumento option:selected').val(), $('#txtNoControl').val())"><span class='fa fa-camera'></span>&nbsp;Open Camera</button>
+                                        <button style="display: none;" type="button" class="btn appFondo" id="btnSaveDocument" data-toggle="tooltip" data-placement="top" title="Save"><i class="fas fa-save"></i>&nbsp;Save</button>
+                                    </div>
+                                </div>
+                                <div class="row p-2">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                        <div class="container" id="datacargada"></div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                        <input id="F_key" name="F_key" type="hidden" />
+                                        <input id="F_tipoDoc" name="F_tipoDoc" type="hidden" />
+                                        <input id="F_partida" name="F_partida" type="hidden" />
+                                        <input type="file" class="campoNoEditableF" id="fUpload" multiple />
+                                        <div id="file-list"></div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="row p-2">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <button type="button" id="btnCamera" class="btn btn-outline-success btn-block" onclick="inciarVideo($('#ddlDocumento option:selected').val(), $('#txtNoControl').val())"><span class='fa fa-camera'></span>&nbsp;Open Camera</button>
-                                    <button style="display: none;" type="button" class="btn appFondo" id="btnSaveDocument" data-toggle="tooltip" data-placement="top" title="Save"><i class="fas fa-save"></i>&nbsp;Save</button>
-                                </div>
+                            <div class="col-12 col-sm-12 col-md-8 col-lg-8 col-xl-8" style="display: none">
+                                <iframe class="w-100" id="iframeref" style="height: 350px"></iframe>
                             </div>
-                            <div class="row p-2">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <div class="container" id="datacargada"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                    <input id="F_key" name="F_key" type="hidden" />
-                                    <input id="F_tipoDoc" name="F_tipoDoc" type="hidden" />
-                                    <input id="F_partida" name="F_partida" type="hidden" />
-                                    <input type="file" class="campoNoEditableF" id="fUpload" multiple />
-                                    <div id="file-list"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-12 col-md-8 col-lg-8 col-xl-8" style="display: none">
-                            <iframe class="w-100" id="iframeref" style="height: 350px"></iframe>
                         </div>
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="modal fade" id="ModalImpresiones" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Detail entry</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+        <div class="modal fade" id="ModalImpresiones" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Printables of entry</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+                                <label class="control-label labelSmall"><span class="item">Type:</span></label>
+                                <div class="input-group">
+                                    <select id="ddlReportes" style="width: 100%" class="form-control limpiaDdl" name="ddlReportes" onchange="CargaPalletPacking()">
+                                        <option value="0" selected="selected">Select Type Label</option>
+                                        <option value="pallet">Bundles/Pallets</option>
+                                        <option value="Series">Parts</option>
+                                        <option value="Entry">Entry</option>
+                                        <option value="Folder">Folder</option>
+                                    </select>
+                                </div>
+
+                                <div class="row p-2" style="display: none" id="divseries">
+                                    <div class="col-12">
+                                        <label class="control-label labelSmall"><span class="item" id="lblPackingList3"></span></label>
+                                        <div class="input-group">
+                                            <select id="ddlPallet" style="width: 100%" class="form-control limpiaDdl" name="ddlPallet">
+                                                <option value="0">--ALL--</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row p-2" id="divbultos" style="display: none">
+                                    <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text">From</span>
+                                            <input type="text" id="txtdesdebulto" value="1" class="form-control" />
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+                                        <div class="input-group">
+                                            <span class="input-group-text">To</span>
+                                            <input type="text" id="txthastabulto" value="1" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                        <button type="button" class="btn btn-primary btn-lg btn-block" id="btnPrint" data-toggle="tooltip" data-placement="top" title="Generate Report" onclick="ImprimeEtiquetas()"><i class="fas fa-print"></i>&nbsp;Print</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+                                <iframe class="w-100" id="frmlabels" style="height: 350px"></iframe>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
                 </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-12 col-sm-6 col-md-3 col-lg-3 col-xl-3">
-                            <label class="control-label labelSmall"><span class="item">Report:</span></label>
-                            <div class="input-group">
-                                <select id="ddlReportes" style="width: 100%" class="form-control limpiaDdl" name="ddlReportes" onchange="CargaPalletPacking()">
-                                    <option value="pallet">Label Bundles</option>
-                                    <option value="Series">Label Series</option>
+            </div>
+        </div>
+        <div class="modal fade" id="ModalNPC" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Detail entry</h5>
+                        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-4 col-sm-4 col-md-1 col-lg-1 col-xl-1">
+                                <span class="input-group-text">ID:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaID" readonly="readonly" disabled="disabled" />
+                            </div>
+                            <div class="col-4 col-sm-4 col-md-3 col-lg-3 col-xl-3">
+                                <span class="input-group-text">CEDIS:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaCEDIS" />
+                            </div>
+                            <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
+                                <span class="input-group-text">P.O:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaPO" />
+                            </div>
+                            <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
+                                <span class="input-group-text">Driver:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaDriver" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
+                                <span class="input-group-text">Delivery:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaDelivery" />
+                            </div>
+                            <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
+                                <span class="input-group-text">Plates Truck:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaPlacasTractor" />
+                            </div>
+                            <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
+                                <span class="input-group-text">Plates Trailer:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaPlacasRemolque" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                <span class="input-group-text">During the unloading process, incidents were detected, which are detailed below: </span>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-2 col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                                <span class="input-group-text"># Part (Code):</span>
+                                <input type="text" class="form-control" id="txtIncidenciaParte" onchange="getIncidenciaDescripcionParte()" />
+                            </div>
+                            <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
+                                <span class="input-group-text">Description:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaDescripcion" />
+                            </div>
+                            <div class="col-1 col-sm-1 col-md-1 col-lg-1 col-xl-1">
+                                <span class="input-group-text">Qty:</span>
+                                <input type="text" class="form-control" id="txtIncidenciaCantidad" />
+                            </div>
+                            <div class="col-2 col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                                <span class="input-group-text">Incident Type:</span>
+                                <select class="form-control" name="TipoIncidencia" id="txtIncidenciaTipo" onchange="getIncidenciaTipos()">
+                                    <option id="-1">-- Select --</option>
+                                    <option id="Product Incidents">Product Incidents</option>
+                                    <option id="Quality Incidents">Quality Incidents</option>
+                                    <option id="Transportation Incidents">Transportation Incidents</option>
+                                    <option id="Other Incidents">Other Incidents</option>
                                 </select>
                             </div>
-
-                            <div class="row p-2" style="display: none" id="divseries">
-                                <div class="col-12">
-                                    <label class="control-label labelSmall"><span class="item" id="lblPackingList3"></span></label>
-                                    <div class="input-group">
-                                        <select id="ddlPallet" style="width: 100%" class="form-control limpiaDdl" name="ddlPallet">
-                                            <option value="0">--ALL--</option>
-                                        </select>
-                                    </div>
-                                </div>
+                            <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
+                                <span class="input-group-text">Comments:</span>
+                                <select class="form-control" name="IncidenciaComentarios" id="txtIncidenciaComentarios">
+                                </select>
                             </div>
-                            <div class="row p-2" id="divbultos">
-                                <label class="control-label labelSmall"><span class="item">Range:</span></label>
-                                <div class="col-6">
-                                    <div class="input-group input-group-sm mb-3">
-                                        <span class="input-group-text" id="inputGroup-sizing-sm">From</span>
-                                        <input type="text" id="txtdesdebulto" value="1" class="form-control" />
-                                    </div>
-                                </div>
-                                <div class="col-6">
-                                    <div class="input-group input-group-sm mb-3">
-                                        <span class="input-group-text" id="inputGroup-sizing-sm2">To</span>
-                                        <input type="text" id="txthastabulto" value="1" class="form-control" />
-                                    </div>
-                                </div>
+                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-1">
+                                <button class="btn btn-success" id="btnAddIncidencia"><span class="fa fa-plus fa-2x"></span></button>
                             </div>
-                            <div class="row p-2" id="divConsecutivo" style="border-style: solid; color: cornflowerblue;">
-                                <label class="control-label labelSmall"><span class="item">Consecutive:</span></label>
-                                <div class="col-6">
-                                    <div class="input-group input-group-sm mb-3">
-                                        <span class="input-group-text" id="idConsecutivoBultosI">Initial</span>
-                                        <input type="text" id="txtConsecutivoBultos" value="1" class="form-control" />
-                                    </div>
-                                </div>
+                        </div>
+                        <input id="entry-layout-upload" type="file" accept=".csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
+                        <div class="row">
+                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                <table id="tblIncidents" class="table cell-border  table-responsive  table-sm table-reflow table-condensed" style="width: 100%;">
+                                    <thead id="encabezadoreporteIncidents"></thead>
+                                    <tbody></tbody>
+                                </table>
                             </div>
                         </div>
                     </div>
-
-                    <div class="row">
-                        <div class="col-12 col-sm-6 col-md-3 col-lg-3 col-xl-4">
-                            <label class="control-label labelSmall"><span class="item"></span></label>
-                            <div class="input-group-append">
-                                <button type="button" class="btn btn-secondary" id="btnPrint" data-toggle="tooltip" data-placement="top" title="Generate Report" onclick="ImprimeEtiquetas()"><i class="fas fa-print"></i>&nbsp;Print</button>
-                                <button type="button" class="btn btn-primary" id="btnPrint2" data-toggle="tooltip" data-placement="top" title="Generate Report" onclick="ImprimeEtiquetas2()"><i class="fas fa-print"></i>&nbsp;Print 2</button>
-                                <button type="button" class="btn btn-primary" id="btnPrintCaratulaSerie" data-toggle="tooltip" data-placement="top" title="Print Master Skid Number Label" onclick="ImprimeCaratulaSerie()"><i class="fas fa-folder"></i>&nbsp;Print Master Label </button>
-                            </div>
-                        </div>
-                        <div class="col-12 col-sm-6 col-md-3 col-lg-3 col-xl-4">
-                            <button type="button" class="btn btn-secondary" id="btnPrintCaratula" data-toggle="tooltip" data-placement="top" title="Generate Report" onclick="ImprimeEtiquetaCaratula()"><i class="fas fa-print"></i>&nbsp;Print Cover Label </button>
-                        </div>
-                        <div class="col-12 col-sm-6 col-md-3 col-lg-3 col-xl-4">
-                            <button type="button" class="btn btn-primary" id="btnPrintCaratulaExp" data-toggle="tooltip" data-placement="top" title="Generate Report" onclick="ImprimeEtiquetaCaratulaExpediente()"><i class="fas fa-folder"></i>&nbsp;Print Record Label </button>
-                        </div>
-
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                     </div>
-
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
-    </div>
-    <div class="modal fade" id="ModalNPC" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Detail entry</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-4 col-sm-4 col-md-1 col-lg-1 col-xl-1">
-                            <span class="input-group-text">ID:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaID" readonly="readonly" disabled="disabled" />
-                        </div>
-                        <div class="col-4 col-sm-4 col-md-3 col-lg-3 col-xl-3">
-                            <span class="input-group-text">CEDIS:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaCEDIS" />
-                        </div>
-                        <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
-                            <span class="input-group-text">P.O:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaPO" />
-                        </div>
-                        <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
-                            <span class="input-group-text">Driver:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaDriver" />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
-                            <span class="input-group-text">Delivery:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaDelivery" />
-                        </div>
-                        <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
-                            <span class="input-group-text">Plates Truck:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaPlacasTractor" />
-                        </div>
-                        <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4">
-                            <span class="input-group-text">Plates Trailer:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaPlacasRemolque" />
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <span class="input-group-text">During the unloading process, incidents were detected, which are detailed below: </span>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-2 col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                            <span class="input-group-text"># Part (Code):</span>
-                            <input type="text" class="form-control" id="txtIncidenciaParte" onchange="getIncidenciaDescripcionParte()" />
-                        </div>
-                        <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                            <span class="input-group-text">Description:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaDescripcion" />
-                        </div>
-                        <div class="col-1 col-sm-1 col-md-1 col-lg-1 col-xl-1">
-                            <span class="input-group-text">Qty:</span>
-                            <input type="text" class="form-control" id="txtIncidenciaCantidad" />
-                        </div>
-                        <div class="col-2 col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                            <span class="input-group-text">Incident Type:</span>
-                            <select class="form-control" name="TipoIncidencia" id="txtIncidenciaTipo" onchange="getIncidenciaTipos()">
-                                <option id="-1">-- Select --</option>
-                                <option id="Product Incidents">Product Incidents</option>
-                                <option id="Quality Incidents">Quality Incidents</option>
-                                <option id="Transportation Incidents">Transportation Incidents</option>
-                                <option id="Other Incidents">Other Incidents</option>
-                            </select>
-                        </div>
-                        <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                            <span class="input-group-text">Comments:</span>
-                            <select class="form-control" name="IncidenciaComentarios" id="txtIncidenciaComentarios">
-                            </select>
-                        </div>
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-1">
-                            <button class="btn btn-success" id="btnAddIncidencia"><span class="fa fa-plus fa-2x"></span></button>
-                        </div>
-                    </div>
-                    <input id="entry-layout-upload" type="file" accept=".csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" hidden />
-                    <div class="row">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                            <table id="tblIncidents" class="table cell-border  table-responsive  table-sm table-reflow table-condensed" style="width: 100%;">
-                                <thead id="encabezadoreporteIncidents"></thead>
-                                <tbody></tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
-    </div>
-
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="Scripts" runat="server">
     <script src="../assets/js/entrada.js"></script>

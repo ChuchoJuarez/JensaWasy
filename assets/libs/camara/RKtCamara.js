@@ -146,8 +146,9 @@ function tieneSoporteUserMedia() {
 function _getUserMedia() {
     return (navigator.getUserMedia || (navigator.mozGetUserMedia || navigator.mediaDevices.getUserMedia) || navigator.webkitGetUserMedia || navigator.msGetUserMedia).apply(navigator, arguments);
 }
-function inciarVideo(idcontrol, desc) {
+function inciarVideo(idcontrol, desc, Typo) {
     $("#txtReferenciaid").val(desc);
+    $("#txttypof").val(Typo);
     /*console.log(idcontrol);
     console.log(desc, location.protocol);*/
     try {
@@ -284,7 +285,7 @@ function mostrarVideo(idcontrol, desc) {
 
                     }, function (error) {
                         console.log("Error: Access denied: ", error);
-                        $estado.innerHTML = "We can not access the camera.";
+                        //$estado.innerHTML = "We can not access the camera.";
                     });
             }
         } else {

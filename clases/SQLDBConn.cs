@@ -5,6 +5,7 @@ using System.Web;
 using System.Data;
 using System.Data.SqlClient;
 using System.Configuration;
+using System.IO;
 
 namespace TrazabilidadJansa.clases
 {
@@ -289,7 +290,12 @@ namespace TrazabilidadJansa.clases
             }
             catch (Exception ex)
             {
-                string ea = ex.Message;
+                string ea = ex.Message;                
+                string docPath = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                using (StreamWriter outputFile = new StreamWriter(Path.Combine(HttpContext.Current.Server.MapPath("~/app/"), "errorsave.txt"), true))
+                {
+                    outputFile.WriteLine(ex.Message + "     " + ex.Message.ToString());
+                }
                 Conec.Close();
             }
             finally
@@ -321,7 +327,7 @@ namespace TrazabilidadJansa.clases
             }
 
         }
-        public static string DevolverValor(string strsql)
+       /* public static string DevolverValor(string strsql)
         {
             string Dato = "";
 
@@ -341,6 +347,46 @@ namespace TrazabilidadJansa.clases
             {
                 Conec.Close();
             }
+            return Dato;
+        }*/
+        public static string DevolverValor(string strsql)
+        {
+            string Dato = "";
+
+            // Asegúrate de que "Conec" está inicializado y es una instancia válida de SqlConnection.
+            using (SqlConnection Conect = new SqlConnection(Conec.ConnectionString))
+            {
+                try
+                {
+                    Conect.Open();
+                    SqlCommand Comando = new SqlCommand(strsql, Conect);
+
+                    // Ejecutar y verificar si el resultado es null o DBNull
+                    object result = Comando.ExecuteScalar();
+
+                    if (result != null && result != DBNull.Value)
+                    {
+                        Dato = result.ToString(); // Convertir a string de forma segura
+                    }
+
+                    Conec.Close();
+                }
+                catch (Exception ex)
+                {
+                    // Registra el error (no lo ignores)
+                    Console.WriteLine($"Error: {ex.Message}");
+                    Dato = ""; // Opcional: Retornar un valor por defecto
+                }
+                finally
+                {
+                    // Cierra la conexión si aún está abierta
+                    if (Conec.State != ConnectionState.Closed)
+                    {
+                        Conec.Close();
+                    }
+                }
+            }
+
             return Dato;
         }
         public static DataSet DevolverDataSet(string strsql)

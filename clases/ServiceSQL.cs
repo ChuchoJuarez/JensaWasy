@@ -9,14 +9,14 @@ namespace TrazabilidadJansa.clases
 {
     public class ServiceSQL
     {
-        readonly string AduanaConnection = System.Web.Configuration.WebConfigurationManager.ConnectionStrings["ConectJensa"].ConnectionString;
+        readonly string ConectJensa = System.Web.Configuration.WebConfigurationManager.ConnectionStrings["ConectJensa"].ConnectionString;
         private Auxiliares AUX = new Auxiliares();
         private SqlCommand sCommand = new SqlCommand();
 
         public ServiceSQL(string name, bool type)
         {
             AUX.CMDT = type;
-            AUX.CNN = AduanaConnection;
+            AUX.CNN = ConectJensa;
             AUX.CMD = name;
         }
 

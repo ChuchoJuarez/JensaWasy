@@ -4,8 +4,7 @@
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
     <div class="row p-1">
-
-        <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
             <div class="col-auto">
                 <div class="input-group menubar mb-2 mr-sm-2">
                     <span class="input-group-text bg-light">From</span>
@@ -16,7 +15,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
             <div class="col-auto">
                 <div class="input-group menubar mb-2 mr-sm-2">
                     <span class="input-group-text bg-light">To</span>
@@ -27,14 +26,48 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
+        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
             <div class="col-auto">
-                <button id="btnBuscar" class="btn btn-md btn-primary " data-placement="top" data-toggle="tooltip" title="Search/Refresh"><i class="fas fa-search"></i>&nbsp;</button>
+                <select id="ddlcliente" class="form-control"></select>
             </div>
         </div>
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2 text-right">
+        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3 text-left">
+            <div class="col-auto">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="txtsinfacturar" value="0">
+                    <label class="form-check-label" for="txtsinfacturar">Without invoice</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="checkbox" id="txtsinstatemant" value="0">
+                    <label class="form-check-label" for="txtsinstatemant">Statement due</label>
+                </div>
+                <button id="btnBuscar" class="btn btn-md btn-primary " data-placement="top" data-toggle="tooltip" title="Search/Refresh"><i class="fas fa-search"></i>&nbsp;</button>
+
+            </div>
+        </div>
+        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2 text-right ">
             <div class="col-auto text-right">
                 <h3><i class="far fa-clock"></i>&nbsp;<span id="monhora" class="fs-3" style="font-size: x-large;"></span></h3>
+            </div>
+        </div>
+    </div>
+    <div class="row p-1 align-content-end">
+        <div class="col-12 col-sm-12 col-md-5 col-lg-5 col-xl-5 p-1">
+            <div class="input-group">
+                <div class="input-group-text">
+                    <div class="form-check-inline">
+                        <input class="form-check-input" type="radio" name="tipobusqueda" id="porentry" checked="checked" value="entry">
+                        <label class="form-check-label" for="porentry">Entry Number</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="tipobusqueda" id="portrafico" value="traffic">
+                        <label class="form-check-label" for="portrafico">Traffic</label>
+                    </div>
+                </div>
+                <input type="text" class="form-control" style="font-size:large" id="txtsearchdata" aria-describedby="BusquedaXDato">
+                <button class="btn btn-dark" onclick="CargarListado(2);" id="btnBusquedaXDato">
+                    <span class="fas fa-search-plus"></span>
+                </button>
             </div>
         </div>
 
@@ -177,7 +210,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Entry documents</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -194,18 +227,19 @@
                                             <option value="CERO">Cert of orig/decla for goods made by forced labor, etc.</option>
                                             <option value="INVO">Commercial Invoice</option>
                                             <option value="MANI">Manifest</option>
+                                            <option value="EXPC">All</option>
                                         </select>
                                     </div>
                                     <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 p-1">
                                         <div class="input-group p-1">
                                             <div class="custom-file w-100">
                                                 <label class="custom-file-upload w-100">
-                                                    <input type="file" id='docsfiles' accept="application/pdf"/>
+                                                    <input type="file" id='docsfiles' accept="application/pdf" />
                                                     <span class="fa fa-folder" id="idfilename"></span>Load File
                                                 </label>
                                             </div>
                                         </div>
-                                         <button class="btn btn-success btn-lg btn-block" id="inputGroupFileAddon02" onclick="Addfile()"><span class="fas fa-upload"></span></button>
+                                        <button class="btn btn-success btn-lg btn-block" id="inputGroupFileAddon02" onclick="Addfile()"><span class="fas fa-upload"></span></button>
                                     </div>
                                 </div>
                             </div>
@@ -218,7 +252,7 @@
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
             <!-- /.modal-content -->
@@ -230,7 +264,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">Entry documents</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -242,7 +276,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
             <!-- /.modal-content -->

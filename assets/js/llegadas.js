@@ -1,12 +1,15 @@
 ﻿var GuiasArray = [];
 var FilesArray = [];
+var Tokeninfo = undefined;
+var userid = 0;
 $(document).ready(function () {
     $('#pagename').html('Get pass');
-    ComboSelectAvanceV4("txtpatio", "Select a yard", '-1', '../services/Jensa.asmx/CargarCatalogo', 'patio', 'Id', 'Nombre', '', '', '');
-    ComboSelectAvanceV4("txtipo", "Select a type", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Contenedores', 'Clave', 'desc_cont', '', '', '');
-    ComboSelectAvanceV4("txtcarrier", "Select a carrier", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
-    ComboSelectAvanceV4("dlltfile", "Select a type file", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cto_tipo_filespass', 'Id', 'Descripcion', 'Activo', '1', '');
-    ComboSelectAvanceV4("txtptipo", "Select a unit", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cto_unidad', 'Id', 'descripcion', '', '', '');
+    ComboSelectAvanceV4("txtpatio", "Select a yard", '-1', 'services/Jensa.asmx/CargarCatalogo', 'patio', 'Id', 'Nombre', '', '', '');
+    ComboSelectAvanceV4("txtipo", "Select a type", '-1', 'services/Jensa.asmx/CargarCatalogo', 'Contenedores', 'Clave', 'desc_cont', '', '', '');
+    ComboSelectAvanceV4("txtcarrier", "Select a carrier", '-1', 'services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
+    ComboSelectAvanceV4("dlltfile", "Select a type file", '-1', 'services/Jensa.asmx/CargarCatalogo', 'cto_tipo_filespass', 'Id', 'Descripcion', 'Activo', '1', '');
+    ComboSelectAvanceV4("txtptipo", "Select a unit", '-1', 'services/Jensa.asmx/CargarCatalogo', 'cto_unidad', 'Id', 'descripcion', '', '', '');
+    ComboSelectAvanceV4("txtrazon", "Select a reason", '-1', 'services/Jensa.asmx/CargarCatalogo', 'cto_motivos', 'Id', 'descripcion', 'Deentrada', '1', '');
     $("#txtscantrack").on('keydown', function (e) {
         if (e.which == 13) {
             if ($("#txtscantrack").val().length > 0) {
@@ -14,11 +17,209 @@ $(document).ready(function () {
             }
         }
     });
-    $("#docsfiles").on('change',function (e) {
+    $("#docsfiles").on('change', function (e) {
         var files = $('#docsfiles')[0].files;
         $("#idfilename").html(files[0].name);
     });
+    var TimeSet = setInterval(QueHoraEs, 1000);
+    SetVersion();
+    $("#panelReporteador").load('app/Visor2.html');
+
+    $("input[name='estatuscaja']").change(function () {
+        var statuscaja = $("input[type='radio'][name='estatuscaja']:checked").val();
+        if (statuscaja == "0") {
+            $('#divcargada').css('display', 'none');
+            setRequeridosDiv('divcargada', false);
+            $("#txtvacia").prop('checked', true);
+        } else if (statuscaja == "1") {
+            $('#divcargada').css('display', '');
+            setRequeridosDiv('divcargada', true);
+            $("#txtvacia").prop('checked', false);
+        } else {
+            $('#divcargada').css('display', '');
+            setRequeridosDiv('divcargada', false);
+            $("#txtvacia").prop('checked', true);
+        }
+
+    })
+
+    Tokeninfo = getParameterByName('token');
+    $('#txtllegadaid').val(0);
+    userid = 0;
+    setRequeridosDiv('divpatio', false);
+    if (Tokeninfo != undefined) {
+        var data = { Cadena: Tokeninfo, Opcion: 'DESC' };
+        consumirAjax("POST", "services/Jensa.asmx/ConverSh", JSON.stringify(data), (result) => {
+            var result = JSON.parse(result);
+            if (result[0].Exito === "1") {
+                var CadenaArray = result[0].Descripcion.split('&');
+
+                userid = CadenaArray[0].split('=')[1];
+                $('#txtllegadaid').val(CadenaArray[1].split('=')[1]);
+                BuscarDataPass();
+
+            }
+        });
+
+        $('#divoperador').removeClass("col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12");
+        $('#divoperador').addClass("col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6");
+        $('#divpatio').css('display', '');
+        $('#divcodumentos').css('display', '');
+        $('#btnCheckin').css('display', 'none');
+        $('#btnDarDock').css('display', '');
+        habilitarControlesDiv('divoperador', false);
+        setRequeridosDiv('divpatio', true);
+        $("#txtdock").prop('required', false);
+    }
 });
+function BuscarDataPass() {
+    var dat = {
+        Control: $('#txtllegadaid').val(),
+        Type: 3
+    };
+    consumirAjax("POST", "../services/Jensa.asmx/DataByPASS", JSON.stringify(dat), (result) => {
+        var respuesta = JSON.parse(result);
+        if (respuesta.length > 0) {
+            $('#txt_num_truck').val(respuesta[0].NumTruck);
+            $('#txt_placas_caja').val(respuesta[0].PlacasCaja);
+            $('#txt_placas_truck').val(respuesta[0].PlacasTrck);
+            $('#txtdriver').val(respuesta[0].Nombre_Chofer);
+            $('#txtdriverph').val(respuesta[0].Telefono_Chofer);
+            $('#txtdriverlic').val(respuesta[0].Licencia_chofer);
+            $('#txtpallets').val(respuesta[0].Pallets);
+            $('#txtrazon').val(respuesta[0].Motivo).trigger('change');
+            $('#txtpatio').val(respuesta[0].PatioId).trigger('change');
+            $('#txtipo').val(respuesta[0].TipoVehiculo).trigger('change');
+            $('#txtptipo').val(respuesta[0].UmCPallet).trigger('change');
+            $('#txtdockr').val(respuesta[0].Dock);
+            $('#txtcaja').val(respuesta[0].NumVehiculo);
+            $('#txtsellos').val(respuesta[0].Sello);
+            $('#txtcarrier').val(respuesta[0].Linea).trigger('change');
+            $('#txtvacia').prop('checked', respuesta[0].Vacia);
+
+            $('#txtnooperacion').val(respuesta[0].NumOperacion);
+            if (respuesta[0].EsDirecto) {
+                $("#txtdirect").prop("checked", true);
+            } else {
+                $("#txtdirect").prop("checked", false);
+            }
+            if (respuesta[0].Vacia) {
+                $("#rdvacia").prop("checked", true).trigger('change');
+                $("#rdcargada").prop("checked", false);
+                $('#divcargada').css('display', 'none');
+            } else {
+                $("#xrdvacia").prop("checked", false).trigger('change');
+                $("#rdcargada").prop("checked", true);
+                $('#divcargada').css('display', '');
+            }
+            CagarPackingDePass(respuesta[0].Id);
+        } else {
+            MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+        }
+    });
+}
+function CagarPackingDePass(IdPass) {
+    var dat = {
+        Control: IdPass,
+        Type: 2
+    };
+    consumirAjax("POST", "../services/Jensa.asmx/DataByPASS", JSON.stringify(dat), (result) => {
+        var respuesta = JSON.parse(result);
+        if (respuesta.length > 0) {
+            $.each(respuesta, function (i, item) {
+                var EsHazmat = "";
+                if (item.EsHazmat) {
+                    EsHazmat = "checked='checked'";
+                }
+                var Inbond = "";
+                if (item.EsInbon) {
+                    Inbond = "checked='checked'";
+                }
+                if (!(GuiasArray.includes(item.NumGuia))) {
+                    var regs = $('#tblguias tr').length;
+                    var html = "<tr id='trguia" + regs + "'>" +
+                        "<td style='width:70%; font-size:smaller'><label id='txtguia" + regs + "'>" + item.NumGuia + "</label></td>" +
+                        "<td style='font-size:smaller;  text-align:center'><input type='checkbox' " + EsHazmat + " id='txtguiahazmat" + regs + "' class='form-check-input'/></td>" +
+                        "<td style='font-size:smaller;  text-align:center'><input type='checkbox' " + Inbond + " id='txtguiainbond" + regs + "' class='form-check-input'/></td>" +
+                        "<td style='font-size:smaller; text-align:center'><span class='fa fa-trash' style='cursor:pointer;color:red' onclick='DeleteGuia(" + regs + ")'></span></td>" +
+                        "</tr>";
+                    $('#bodyguias').append(html);
+                    GuiasArray.push(item.NumGuia);
+                    $("#txtscantrack").val('');
+                }
+            });
+        }
+    });
+    CagarFilesDePass(IdPass);
+}
+function CagarFilesDePass(IdPass) {
+    var dat = {
+        Control: IdPass,
+        Type: 4
+    };
+    consumirAjax("POST", "../services/Jensa.asmx/DataByPASS", JSON.stringify(dat), (result) => {
+        var respuesta = JSON.parse(result);
+        if (respuesta.length > 0) {
+            console.log(respuesta);
+            $.each(respuesta, function (i, item) {
+                var typef = item.Type;
+                const found = FilesArray.some(el => el.typef === typef);
+                if (!found) {
+
+                    var regsf = $('#tblfiles tr').length;
+                    var html = "<tr id='trfile" + regsf + "'>" +
+                        "<td style='width:70%; font-size:smaller'><label id='txttfile" + regsf + "'>" + typef + "</label></td>" +
+                        "<td style='font-size:smaller; text-align:center'>" + item.FilenameDoc + "</td>" +
+                        "<td style='font-size:smaller; text-align:center'><button class='btn btn-link' onclick='VerDoc(" + regsf + ")'><span class='fas fa-external-link-alt'></span></button></td>" +
+                        "<td style='font-size:smaller; text-align:center'><span class='fa fa-trash' style='cursor:pointer;color:red' onclick='DeleteFile(" + regsf + ")'></span></td>" +
+                        "</tr>";
+                    var obarr = {
+                        iden: regsf,
+                        typef: typef,
+                        b64: item.B64,
+                        name: item.FilenameDoc,
+                        tipofile: item.TipoFile
+                    }
+                    FilesArray.push(obarr);
+                    $('#bodyfiles').append(html);
+                    $('#dlltfile').val(-1).trigger('change');
+                    $('#docsfiles').val('');
+                    $("#idfilename").html('');
+                }
+            });
+        }
+    });
+}
+function QueHoraEs() {
+    const options = {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+    };
+    var d = new Date();
+    var t = d.toLocaleTimeString();
+    document.getElementById("monhora").innerHTML = t + " ";
+}
+async function SetVersion() {
+    try {
+        var data = { Modulo: 'VersionAPP' };
+        consumirAjax("POST", "services/Jensa.asmx/GetVersionModulo", JSON.stringify(data), (result) => {
+            var result = JSON.parse(result);
+            if (result[0].Exito === "1") {
+                $('#txtversion').html(result[0].Descripcion);
+            }
+            return
+        });
+    }
+    catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+    return;
+}
 function Addtrack() {
     if (!(GuiasArray.includes($("#txtscantrack").val()))) {
         var regs = $('#tblguias tr').length;
@@ -36,20 +237,43 @@ function Addtrack() {
 function Addfile() {
     if ($('#docsfiles').val() !== "") {
         var file = $('#docsfiles')[0].files;
-        getBase64(file);
+        getBase64F(file);
+    } else {
+        MensajeToast("Atention", "Please select a file", "error");
+    }
+}
+function changerazon() {
+    if ($("#txtrazon").val() == 1) {
+        $('#divconcaja').css('display', '');
+        $('#divcargada').css('display', 'none');
+        setRequeridosDiv('divcargada', false);
+        setRequeridosDiv('divconcaja', true);
+        $("#rdvacia").prop("checked", true);
+
+    } else if ($("#txtrazon").val() == 2) {
+        $('#divconcaja').css('display', '');
+        $('#divcargada').css('display', 'none');
+        setRequeridosDiv('divcargada', false);
+        setRequeridosDiv('divconcaja', true);
+        $("#rdvacia").prop("checked", true);
+
+    } else if ($("#txtrazon").val() == 3) {
+        $('#divconcaja').css('display', 'none');
+        $('#divcargada').css('display', 'none');
+        setRequeridosDiv('divconcaja', false);
+        setRequeridosDiv('divcargada', false);
 
     } else {
-        ToastBos5("Atention", "Please select a file", "error");
+        $('#divconcaja').css('display', '');
+        $('#divcargada').css('display', '');
     }
-   
 }
-
-function getBase64(file) {
+function getBase64F(file) {
     var reader = new FileReader();
-   // console.log(file[0]);
+    // console.log(file[0]);
     reader.readAsDataURL(file[0]);
     reader.onload = function () {
-       // console.log(reader.result);
+        // console.log(reader.result);
         var dataselect = $('#dlltfile').select2('data');
         var typef = dataselect[0].text;
         const found = FilesArray.some(el => el.typef === typef);
@@ -81,17 +305,17 @@ function getBase64(file) {
     };
 }
 function VerDoc(Id) {
-   // $("#framedoc").attr('src', '');
+    // $("#framedoc").attr('src', '');
     var resultob = FilesArray.filter(obj => {
         return obj.iden === Id
-    });    
-    if (resultob != undefined) {      
-        $("#txtnamedoc").html(resultob[0].typef +" / "+resultob[0].name);
+    });
+    if (resultob != undefined) {
+        $("#txtnamedoc").html(resultob[0].typef + " / " + resultob[0].name);
         $("#framedoc").attr('src', resultob[0].b64);
         $("#modaverfile").modal('show');
     } else {
-        ToastBos5("ERROR", 'File not found!', 'error');
-    }  
+        MensajeToast("ERROR", 'File not found!', 'error');
+    }
 }
 function DeleteGuia(Id) {
     Swal.fire({
@@ -106,7 +330,7 @@ function DeleteGuia(Id) {
             RemoverGuia($('#txtguia' + Id).html());
             $('#trguia' + Id).remove();
         }
-    })   
+    });
 }
 function DeleteFile(Id) {
     Swal.fire({
@@ -122,31 +346,40 @@ function DeleteFile(Id) {
             $('#trfile' + Id).remove();
             console.log(FilesArray);
         }
-    })   
-   
+    })
+
 }
 function CargarPatios() {
     if ($("#txtpatio").val() != null) {
-        ComboSelectAvanceV4("txtdock", "Select a dock", '-1', '../services/Jensa.asmx/CargarCatalogo',
-            'patio_anden', 'Id', 'Anden', 'Patioid', $("#txtpatio").val(), '', '','AND OCUPADO =0');
+        ComboSelectAvanceV4("txtdock", "Select a dock", '-1', 'services/Jensa.asmx/CargarCatalogo',
+            'patio_anden', 'Id', 'Anden', 'Patioid', $("#txtpatio").val(), '', '', 'AND OCUPADO =0');
     }
 }
-function CrearLlegadaObject() { 
+function setDockr() {
+    $("#txtdockr").val($("#txtdock").val())
+}
+function CrearLlegadaObject() {
     var Llegada = {}
+    Llegada.Id = $('#txtllegadaid').val();
+    Llegada.Del = 0;
     Llegada.NumOperacion = "";
-    Llegada.NumVehiculo = $('#txtnumt').val();
-    Llegada.NumVehiculoTrk = $('#txtnum').val();
-    Llegada.TipoVehiculo = $('#txtipo').val();
+    Llegada.Caja = $('#txtcaja').val();
+    Llegada.NumVehiculoTrk = $('#txt_num_truck').val();
+    Llegada.Placas_Caja = $('#txt_placas_caja').val();
+    Llegada.Placas_truck = $('#txt_placas_truck').val();
+    Llegada.Motivo = $('#txtrazon').val();
+    Llegada.Sello = $('#txtsellos').val();
+    Llegada.TipoVehiculo = $("#txtipo").val() == null ? 0 : $("#txtipo").val();
     Llegada.Linea = $('#txtcarrier').val();
     Llegada.Nombre_Chofer = $('#txtdriver').val();
     Llegada.Pallets = $('#txtpallets').val();
-    Llegada.PatioID = $('#txtpatio').val();
-    Llegada.Dock = $('#txtdock').val();
+    Llegada.PatioID = $("#txtpatio").val() == null ? 0 : $("#txtpatio").val();
+    Llegada.Dock = $("#txtdockr").val().length == 0 ? 0 : $("#txtdockr").val();
     Llegada.EsDirecto = $("#txtdirect").is(':checked');
     Llegada.Vacia = $("#txtvacia").is(':checked');
     Llegada.TelChofer = $("#txtdriverph").val();
     Llegada.LicenciaChofer = $('#txtdriverlic').val();
-    Llegada.Umc = $("#txtptipo").val();
+    Llegada.Umc = $("#txtptipo").val() == null ? 0 : $("#txtptipo").val();
     Llegada.Guias = ListadoGuias();
     Llegada.FilesLlegada = FilesArray;
     return Llegada;
@@ -187,8 +420,37 @@ function GetPass() {
 
     if (Validacion("divregistro")) {
         try {
-            var ObjR = CrearLlegadaObject();
-            inciarVideo(ObjR.Nombre_Chofer, ObjR.NumVehiculo);          
+            if (FilesArray.length == 0 && Tokeninfo == undefined) {
+                MensajeToast('Atencion/Atention', "The photo license is required", 'warning');
+                return;
+            }
+            var data = { datos: JSON.stringify(CrearLlegadaObject()) };
+            DataResults = AjaxCallSinMSJ('POST', 'services/Jensa.asmx/SaveLlegada',
+                JSON.stringify(data), false);
+            if (DataResults) {
+                tipo = 'error'
+                if (DataResults[0].Exito == "1") {
+                    tipo = 'success';
+                    Limpiar("divregistro");
+                    $("#bodyguias").empty();
+                    $("#bodyfiles").empty();
+                    $('#txtdirect').prop('checked', false);
+                    GuiasArray = [];
+                    FilesArray = [];
+                    $('#txtllegadaid').val(0);
+                    $('#txtpallets').val(0);
+                    if (Tokeninfo == undefined) {
+                        ImprimeCaratula(DataResults[0].Descripcion.split('-')[0]);
+                    } else {
+                        MensajeToast('Atencion/Atention', DataResults[0].Descripcion, tipo);
+                        window.location = "../app/Llegadas.aspx";
+                    }
+
+                    //$('#modaltomarfotos').modal('hide');
+
+                }
+                MensajeToast('Atencion/Atention', DataResults[0].Descripcion, tipo);
+            }
         } catch (e) {
             MensajeToast('Error', e.message, 'error');
         }
@@ -197,16 +459,24 @@ function GetPass() {
     }
 
 }
-
-function ImprimeCaratula(Id) {
-
+function FotoLicencia() {
     try {
-
+        //var ObjR = CrearLlegadaObject();        
+            $("#divlicencias").css('display', '');
+            $('#txtlicencia').html('Please take the back side of the license');
+            inciarVideo('', $('#txt_num_truck').val(), 'CodeLic');
+               
+    } catch (e) {
+        MensajeToast('Error', e.message, 'error');
+    }
+}
+function ImprimeCaratula(Id) {
+    try {
         var data = {
             IdCaratula: Id,
+            Type: 1
         };
-
-        consumirAjax("POST", "../services/Jensa.asmx/ImprimeCaratula", JSON.stringify(data), (result) => {
+        consumirAjax("POST", "services/Jensa.asmx/ImprimeGatePass", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
             if (respuesta.Success == false) {
             } else {
@@ -222,33 +492,140 @@ function ImprimeCaratula(Id) {
     }
 }
 function GetFile(BArchivo, Tipo) {
-
-    var regsfw = $('#tblfiles tr').length;
-    var obarrn = {
-        iden: (regsfw +1),
-        typef: 'image/jpeg',
-        b64: BArchivo,
-        name: Tipo,
-        tipofile: 1
+    ttf = 1;
+    if ($("#txttypof").val() == "CodeLic") {
+        ttf = 6;
     }
-    FilesArray.push(obarrn);
-    var data = { datos: JSON.stringify(CrearLlegadaObject()) };
-           DataResults = AjaxCallSinMSJ('POST', '../services/Jensa.asmx/SaveLlegada',
-               JSON.stringify(data), false);
-           if (DataResults) {
-               tipo = 'error'
-               if (DataResults[0].Exito == "1") {
-                   tipo = 'success';
-                   Limpiar("divregistro");
-                   $("#bodyguias").empty();
-                   $("#bodyfiles").empty();
-                   $('#txtdirect').prop('checked', false);
-                   GuiasArray = [];
-                   FilesArray = [];                  
-                   ImprimeCaratula(DataResults[0].Descripcion.split('-')[0]);
-                   $('#modaltomarfotos').modal('hide');
-                 
-               }
-               MensajeToast('Atencion/Atention', DataResults[0].Descripcion, tipo);
-           }
+    const found = FilesArray.some(el => el.tipofile === ttf);
+    if (!found) {
+        var regsfw = $('#tblfiles tr').length;
+        var obarrn = {
+            iden: (regsfw + 1),
+            typef: 'image/jpeg',
+            b64: BArchivo,
+            name: Tipo,
+            tipofile: ttf
+        }
+        FilesArray.push(obarrn);
+    }
+    $('#modaltomarfotos').modal('hide');
+    if ($("#txttypof").val() == "CodeLic") {
+        var data = { ImgB64: BArchivo, Typo: $('input[name="radiotyplic"]:checked').val() };
+
+        consumirAjax("POST", "services/Jensa.asmx/LeerLicencia", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+
+            if (respuesta[0].Exito == "1") {
+                MensajeToast('Success', 'Data is set', 'success');
+
+            } else {
+                MensajeToast('Error', respuesta[0].Descripcion, 'error');
+            }
+
+                $('#txtlicencia').html('Please take the front side of the license with your face');
+                inciarVideo('', $('#txt_num_truck').val(), 'Front License');
+            
+           
+        });
+
+    }
+
+}
+function VerFotos() {
+    // Filtrar solo las fotos de tipo 1 y 6
+    let fotos = FilesArray.filter(file => file.tipofile == 1 || file.tipofile == 6);
+
+    if (fotos.length === 0) {
+        MensajeToast("Information", "No photos found in the files array", "info");
+        return;
+    }
+
+    // Mostrar el carrusel
+    mostrarCarousel(fotos);
+}
+
+// Función para mostrar el carrusel (ahora es accesible globalmente)
+function mostrarCarousel(fotos) {
+    let carouselHTML = `
+    <div id="fotosCarousel" class="carousel slide" data-bs-ride="carousel">
+        <div class="carousel-indicators">`;
+
+    // Añadir indicadores
+    fotos.forEach((foto, index) => {
+        carouselHTML += `<button type="button" data-bs-target="#fotosCarousel" data-bs-slide-to="${index}" ${index === 0 ? 'class="active" aria-current="true"' : ''} aria-label="Slide ${index + 1}"></button>`;
+    });
+
+    carouselHTML += `</div><div class="carousel-inner">`;
+
+    // Añadir items del carrusel con botón de eliminar
+    fotos.forEach((foto, index) => {
+        carouselHTML += `
+        <div class="carousel-item ${index === 0 ? 'active' : ''}">
+            <img src="${foto.b64}" class="d-block w-100" alt="${foto.typef}">
+            <div class="carousel-caption d-none d-md-block">
+                <h5>${foto.typef}</h5>
+                <p>${foto.name}</p>
+                <button class="btn btn-danger btn-sm mt-2" onclick="eliminarFoto(${foto.iden})">
+                    <i class="fas fa-trash"></i> Delete
+                </button>
+            </div>
+        </div>`;
+    });
+
+    carouselHTML += `
+        </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#fotosCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#fotosCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>`;
+
+    // Mostrar el modal con el carrusel
+    Swal.fire({
+        title: 'Photos Gallery',
+        html: carouselHTML,
+        width: '80%',
+        showCloseButton: true,
+        showConfirmButton: false,
+        didOpen: () => {
+            // Inicializar el carrusel de Bootstrap
+            new bootstrap.Carousel(document.getElementById('fotosCarousel'));
+        }
+    });
+}
+
+// Función para eliminar foto (ahora es global)
+function eliminarFoto(iden) {
+    Swal.fire({
+        title: "Confirm delete",
+        text: 'Are you sure you want to delete this photo?',
+        icon: 'question',
+        showDenyButton: true,
+        confirmButtonText: 'Yes, delete',
+        denyButtonText: 'Cancel',
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Eliminar la foto del FilesArray
+            removeByAttr(FilesArray, 'iden', iden);
+
+            // Eliminar la fila correspondiente en la tabla
+            $(`#trfile${iden}`).remove();
+
+            MensajeToast("Success", "Photo deleted successfully", "success");
+
+            // Volver a cargar el carrusel con las fotos actualizadas
+            const fotosActualizadas = FilesArray.filter(file => file.tipofile == 1 || file.tipofile == 6);
+
+            if (fotosActualizadas.length === 0) {
+                Swal.close();
+                MensajeToast("Information", "All photos have been deleted", "info");
+            } else {
+                mostrarCarousel(fotosActualizadas);
+            }
+        }
+    });
 }

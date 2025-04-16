@@ -1,11 +1,14 @@
-﻿var GuiasArray = [];
-var FilesArray = [];
+﻿var Detalle = [];
+var CRow = 0;
 $(document).ready(function () {
+   
     $('#pagename').html('Entry');
     ComboSelectAvanceV4("dllbodega", "Select a Warehouse", '-1', '../services/Jensa.asmx/CargarCatalogo', 'BODEGAS', 'Id', 'Nombre', '', '', '');
     ComboSelectAvanceV4("dllcarrier", "Select a carrier", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
     ComboSelectAvanceV4("dllcliente", "Select a customer", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cliente', 'Id', 'nom', 'Activo', '1', '');
     ComboSelectAvanceV4("ddlUnidadg", "Select a unit", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cto_unidad', 'Id', 'descripcion', '', '', '');
+    ComboSelectAvanceV4("ddlUnidad", "Select a unit", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cto_unidad', 'Id', 'descripcion', '', '', '');
+    ComboSelectAvanceV4("ddlUnidadb", "Select a unit", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cto_unidad', 'Id', 'descripcion', '', '', '');
     $("#dllbodega").val(1).trigger('change');
     $("#ddlestatus").select2();
     IniciarBtn();
@@ -16,20 +19,46 @@ $(document).ready(function () {
             }
         }
     });
+    let partsWeightMap = new Map();
     $('#txtCantidad').on("change", function () {
         if (partsWeightMap.get($('#txtPartNum').val()) != undefined && Number.isInteger(parseInt($('#txtCantidad').val()))) {
             $('#txtPeso').val(partsWeightMap.get($('#txtPartNum').val()) * $('#txtCantidad').val());
             $('#txtPesoKG').val(($('#txtPeso').val() / 0.4536));
-       }        
+        }
     });
+    var EntraURl = getParameterByName('EID');
+    var EntradaID = 0
+    var Select = 1;
+    if (EntraURl != undefined) {
+        if (EntraURl != null) {
+            EntradaID = parseInt(EntraURl) > 0 ? parseInt(EntraURl) : 0;
+        }
+    }
+    $("#txtEntradaId").val(EntradaID);
+    if (EntradaID == 0) {
+        Select = 0;
+    }
+    DataEntrada(Select);
 
 });
+function LoadCharges() {
+    AbriCargos($("#txtEntrada").val());
+}
+
 function IniciarBtn() {
     var BtnAddPackList = document.getElementById('btnAddpack');
     var BtnDetalle = document.getElementById('entryDetail-btn');
     var BtnFotos = document.getElementById('fotos-btn');
     var BtnImpresiones = document.getElementById('labels-btn');
     var BtnPNC = document.getElementById('Incident-btn');
+    var BtnSave = document.getElementById('SaveEntrada');
+    var BtnCargos = document.getElementById('CargosEntrada');
+    var BtnDocs = document.getElementById('DocumentosEntrada');
+    var BtnNueva = document.getElementById('NuevaEntrada');
+    var BtnDelete = document.getElementById('EliminarEntrada');
+    var BtnShare = document.getElementById('CompartirEntrada');
+    var BtnSaveDetalle = document.getElementById('btnsavedetalle');
+
     BtnAddPackList.onclick = function () {
 
         if ($("#txtPackingList").val() != "") {
@@ -40,64 +69,196 @@ function IniciarBtn() {
                     '<label>' + $("#txtPackingList").val() + '</label>' +
                     '<span class= "badge bg-danger rounded-pill pe-auto" style="cursor:pointer" onclick="RemoverPackList(\'' + $("#txtPackingList").val() + '\') " > X</span >' +
                     '</li> ');
+                $("#txtPackingList").val('');
+                $("#txtPackingList").focus();
             } else {
 
-                ToastBos5('Atention', `Packing: ${packing} is already in use`, 'warning');
+                MensajeToast('Atention', `Packing: ${packing} is already in use`, 'warning');
             }
         } else {
-            ToastBos5('Atention', 'Please enter a packing list', 'warning');
+            MensajeToast('Atention', 'Please enter a packing list', 'warning');
         }
     };
-   
+    var d = new Date();
+    $('#txtFechaEnt').val(d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() +' ' +d.getHours()+':'+d.getMinutes());
     $('#btnFechaEnt').on('apply.daterangepicker', function (ev, picker) {
-        $('#txtFechaEnt').val(picker.startDate.format('YYYY-MM-DD'));
+        $('#txtFechaEnt').val(picker.startDate.format('YYYY-MM-DD H:mm'));
     });
     $('#btnFechaEnt').daterangepicker({
+        timePicker: true,
+        locale: {
+            format: 'YYYY-MM-DD H:mm'
+        },
         singleDatePicker: true,
         startDate: new Date(),
         showDropdowns: true,
         minYear: 2010
     }
     );
-    BtnDetalle.onclick = function () {      
-        if ($("#txtEntradaId").val() == 0) {
-            MensajeToast('Atention', 'Please before save a Entry', 'warning');
-            return;
-        }
+ 
+
+    $('#txtFechaExpiration').val(d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate());
+    $('#btnFechaExpiration').on('apply.daterangepicker', function (ev, picker) {
+        $('#txtFechaExpiration').val(picker.startDate.format('YYYY-MM-DD'));
+    });
+    $('#btnFechaExpiration').daterangepicker({
+        singleDatePicker: true,
+        startDate: new Date(),
+        showDropdowns: true,
+        minYear: 2010
+    }
+    );
+    BtnDetalle.onclick = function () {
+        Limpiar('detalleentrada');
+        $("#EsEdicion").val(0); 
+        $("#txtCantidad").val(1); 
+        $("#txtCantidadb").val(1);     
+        $("#ParteId").val(0);
+        CargarPacking();
         $('#ModalDetalle').modal('show');
     };
+    BtnSaveDetalle.onclick = function () {
+        ValidarDetalle();
+    };
     BtnFotos.onclick = function () {
-        if ($("#txtEntradaId").val() == 0) {
-            MensajeToast('Atention', 'Please before save a Entry', 'warning');
-            return;
-        }       
         $('#ModalFotos').modal('show');
     };
+    BtnSave.onclick = function () {
+        Swal.fire({
+            title: "Confirm Save entru data: " + $("#txtEntrada").val(),
+            text: 'Are you sure save the entry information?',
+            icon: 'question',
+            showDenyButton: true,
+            confirmButtonText: 'Yes sure',
+            denyButtonText: 'No, Cancel',
+        }).then((result) => {
+            if (result.isConfirmed) {
+                DataEntrada(0, 0);
+            }
+        })
+
+    };
+    BtnCargos.onclick = function () {
+        LoadCharges();
+    };
+    BtnDelete.onclick = function () {
+        EliminaEntrada();
+    };
+    BtnDocs.onclick = function () {
+        CargarDocumentos();
+    };
+    BtnNueva.onclick = function () {
+        NuevaEntrada();
+    };
+    BtnShare.onclick = function () {
+        CompartirEntrada();
+    };
     BtnImpresiones.onclick = function () {
-        if ($("#txtEntradaId").val() == 0) {
-            MensajeToast('Atention', 'Please before save a Entry', 'warning');
-            return;
-        }
         $('#ModalImpresiones').modal('show');
     };
     BtnPNC.onclick = function () {
-        if ($("#txtEntradaId").val() == 0) {
-            MensajeToast('Atention', 'Please before save a Entry', 'warning');
-            return;
-        }
         $('#ModalNPC').modal('show');
     };
-
-
 }
-function CargarNumParteByCliente() {
-    if ($("#dllcliente").val() != null) {
-        ComboSelectAvanceV4("txtPartNum", "Select a part", '-1', '../services/Jensa.asmx/CargarCatalogo',
-            'NumPartes', 'Id', "'['+numparte+'] '+ description", 'Cliente_id', $("#dllcliente").val(), 'ModalDetalle', '', '');
+function ValidarDetalle() {
+
+    if ($("#txtpacklist").val() != "-1") {
+        if (Validacion("detalleentrada")) {            
+            CRow++;
+            if (parseInt($("#EsEdicion").val()) > 0) {
+                removeByAttr(Detalle, 'Row', parseInt($("#EsEdicion").val()));
+                document.getElementById("TrDet" + $("#EsEdicion").val()).remove();
+               
+            }
+            var DetalleObj = CrearObjetoDetalle();
+          
+            DetalleObj.Row = CRow;
+            var strrow = "<tr id='TrDet" + CRow + "'><td>" + CRow + "</td>" +
+                "<td>" + DetalleObj.Packlist + "</td>" +
+                "<td>" + DetalleObj.no_parte + "</td>" +
+                "<td>" + DetalleObj.no_parte_c + "</td>" +
+                "<td>" + DetalleObj.descripcion + "</td>" +
+                "<td>" + DetalleObj.serie + "</td>" +
+                "<td>" + DetalleObj.numero_referencia + "</td>" +
+                "<td>" + DetalleObj.cantidad + "</td>" +
+                "<td>" + DetalleObj.unidadtxt + "</td>" +
+                "<td>" + DetalleObj.peso + "</td>";
+            if (DetalleObj.Damage) {
+                strrow += "<td><span class='fas fa-times text-danger'></span></td>";
+            } else {
+                strrow += "<td></td>";
+            }
+            if (DetalleObj.HAZMAT) {
+                strrow += "<td><span class='fas fa-radiation text-primary'></span></td>";
+            } else {
+                strrow += "<td></td>";
+            }
+            strrow += "<td><button class='btn btn-warning' onclick='EditarDetalle(" + JSON.stringify(DetalleObj) + ")'><span class='fas fa-edit' ></span></button></td>" +
+                "<td><button class='btn btn-danger' onclick='EliminarDetalle(" + JSON.stringify(DetalleObj) + ")'><span class='fas fa-trash' ></span></button></td></tr>"
+            $("#tbodymercancia").append(strrow);
+            Detalle.push(DetalleObj);
+            $("#ModalDetalle").modal('hide');
+            Limpiar('detalleentrada');
+        }
+    } else {
+        MensajeToast("ERROR", "Please select a packing", 'error');
+        $("#txtpacklist").focus();
+    }
+  
+}
+function conversionPeso() {
+    let pesoKG = $('#txtPeso').val() * 0.453592;
+    $('#txtPesoKG').val(pesoKG);
+}
+function CargarPacking() {
+    $("#txtpacklist").html('');
+    var ListaPacking = GetPcklis();
+    if (ListaPacking != null) {
+        if (ListaPacking.length > 0) {
+            for (var i = 0; i < ListaPacking.length; i++) {
+                $("#txtpacklist").append('<option value="' + ListaPacking[i] + '">' + ListaPacking[i] + '</option> ');
+
+            }
+            $("#txtpacklist").select2({ width: '100%' });
+        }
+        
     }
 }
+function GetPcklis() {
+    var Lista = [];
+    var listItems = $("#listpcklist li");
+    listItems.each(function (idx, li) {
+        Lista.push($(li).children()[0].innerHTML);
+    });
+    return Lista;
+}
+function conversionPesoKG() {
+    let pesoLbs = $('#txtPesoKG').val() * 2.20462;
+    $('#txtPeso').val(pesoLbs);
+}
+function CargarNumParteByCliente() {
+  /*  if ($("#dllcliente").val() != null) {
+        ComboSelectAvanceV4("txtPartNum", "Select a part", '-1', '../services/Jensa.asmx/CargarCatalogo',
+            'NumPartes', 'Id', "'['+numparte+'] '+ description", 'Cliente_id', $("#dllcliente").val(), 'ModalDetalle', '', '');
+    }*/
+}
 function CargarDatosNumParte() {
+    if ($("#txtPartNum").val() != null) {
+        var dat = {
+            NoParteID: parseInt($("#txtPartNum").val()),
+            Type: 1,
+            ClienteId: parseInt($("#dllcliente").val()),
+        };
+        consumirAjax("POST", "../services/Jensa.asmx/DataNumParte", JSON.stringify(dat), (result) => {
+            var respuesta = JSON.parse(result);
+            if (respuesta.length > 0) {
+                SetDataParte(respuesta[0])
 
+            } else {
+                MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+            }
+        });
+    }
 }
 function RemoverPackList(PcList) {
     try {
@@ -127,8 +288,6 @@ function RemoverPackList(PcList) {
     }
 
 }
-
-
 function BuscarDataPass() {
     var dat = {
         Control: $("#txtpass").val(),
@@ -136,16 +295,16 @@ function BuscarDataPass() {
     };
     consumirAjax("POST", "../services/Jensa.asmx/DataByPASS", JSON.stringify(dat), (result) => {
         var respuesta = JSON.parse(result);
-        if (respuesta.length > 0) {                                                
+        if (respuesta.length > 0) {
             $("#dllcarrier").val(respuesta[0].Linea).trigger('change');
             $("#ddlUnidadg").val(respuesta[0].UmCPallet).trigger('change');
             $("#txtCaja").val(respuesta[0].NumVehiculo);
             $("#txtTotalTarimas").val(respuesta[0].Pallets);
-            $("#txtFechaEnt").val(DateSqlISO(respuesta[0].FechaReg));            
+            $("#txtFechaEnt").val(DateSqlISO(respuesta[0].FechaReg));
             CagarPackingDePass(respuesta[0].Id);
 
         } else {
-            ToastBos5("ERROR", respuesta[0].Descripcion, 'error');
+            MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
         }
     });
 }
@@ -168,126 +327,498 @@ function CagarPackingDePass(IdPass) {
                             '</li> ');
                     } else {
 
-                        ToastBos5('Atention', `Packing: ${packing} is already in use`, 'warning');
+                        MensajeToast('Atention', `Packing: ${packing} is already in use`, 'warning');
                     }
                 } else {
-                    ToastBos5('Atention', 'Please enter a packing list', 'warning');
+                    MensajeToast('Atention', 'Please enter a packing list', 'warning');
                 }
             });
-            
-          
+
+
 
         } else {
-            ToastBos5("ERROR", respuesta[0].Descripcion, 'error');
+            MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
         }
     });
 }
+function CargarDetalleentrada(ControlEntry) {
+    var dat = {
+        Control: ControlEntry,
+        Type: 2
+    };
+    consumirAjax("POST", "../services/Jensa.asmx/DataByControl", JSON.stringify(dat), (result) => {
+        var respuesta = JSON.parse(result);
+        if (respuesta.length > 0) {
+            console.log(respuesta);
+            $.each(respuesta, function (i, item) {        
+                CRow++;
+                var DetalleObj = CrearObjetoDetalleBd(item);;
+                //var Row = $('#tbodymercancia tr').length + 1;
+                DetalleObj.Row = CRow;
+                var strrow = "<tr id='TrDet" + CRow + "'><td>" + CRow + "</td>" +
+                    "<td>" + DetalleObj.Packlist + "</td>" +
+                    "<td>" + DetalleObj.no_parte + "</td>" +
+                    "<td>" + DetalleObj.no_parte_c + "</td>" +
+                    "<td>" + DetalleObj.descripcion + "</td>" +
+                    "<td>" + DetalleObj.serie + "</td>" +
+                    "<td>" + DetalleObj.numero_referencia + "</td>" +
+                    "<td>" + DetalleObj.cantidad + "</td>" +
+                    "<td>" + DetalleObj.unidadtxt + "</td>" +
+                    "<td>" + DetalleObj.peso + "</td>";
+                if (DetalleObj.Damage) {
+                    strrow += "<td><span class='fas fa-times text-danger'></span></td>";
+                } else {
+                    strrow += "<td></td>";
+                }
+                if (DetalleObj.HAZMAT) {
+                    strrow += "<td><span class='fas fa-radiation text-primary'></span></td>";
+                } else {
+                    strrow += "<td></td>";
+                }
+                strrow += "<td><button class='btn btn-warning' onclick='EditarDetalle(" + JSON.stringify(DetalleObj) + ")'><span class='fas fa-edit' ></span></button></td>" +
+                    "<td><button class='btn btn-danger' onclick='EliminarDetalle(" + JSON.stringify(DetalleObj) + ")' ><span class='fas fa-trash' ></span></button></td></tr>"
+                $("#tbodymercancia").append(strrow);
+                Detalle.push(DetalleObj);
+                $("#ModalDetalle").modal('hide');
+                Limpiar('detalleentrada');
+            });
+        } else {
+          //  MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+        }
+    });
+}
+var removeByAttr = function (arr, attr, value) {
+    var i = arr.length;
+    while (i--) {
+        if (arr[i]
+            && arr[i].hasOwnProperty(attr)
+            && (arguments.length > 2 && arr[i][attr] === value)) {
 
-function cargarDataentrada() {
+            arr.splice(i, 1);
+
+        }
+    }
+    return arr;
+}
+function EliminarDetalle(Row) {
+    try {
+        Swal.fire({
+            title: "Delete",
+            text: "Are you sure to delete numpart from entry?",
+            allowOutsideClick: false,
+            showCancelButton: true,
+            confirmButtonText: `Ok`,
+            showCloseButton: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                removeByAttr(Detalle, 'Row', Row.Row);   
+                document.getElementById("TrDet"+Row.Row).remove();
+            }
+        })
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+}
+function EditarDetalle(Row) {
+    Limpiar('detalleentrada');
+    CargarPacking();
+    $("#txtIDReg").val(Row.ID);
+    $("#EsEdicion").val(Row.Row);    
+    $("#txtEntrada").val(Row.no_control);
+    $("#dllbodega").val(Row.bodega).trigger('change');
+    $("#dllcliente").val(Row.Cliente).trigger('change');
+    $("#txtSerie").val(Row.serie);
+    $("#txtGuia").val(Row.numero_referencia);
+    $("#txtCantidad").val(Row.cantidad);
+    $("#ddlUnidad").val(Row.unidad).trigger('change');
+    $("#txtPeso").val(Row.peso);
+    $("#txtSeccionCombo").val(Row.seccion).trigger('change');
+    $("#txtPartNumP").val(Row.no_parte_c);
+    $("#txtpacklist").val(Row.Packlist).trigger('change'); 
+    $("#txtCantidadb").val(Row.cantidad_bulto);
+    $("#ddlUnidadb").val(Row.unidad_bulto).trigger('change');
+    $('#checkDamage').prop('checked', Row.Damage);
+    $('#checkHazmat').prop('checked', Row.HAZMAT);
+    $("#txtTemperature").val(Row.temperature);
+    $("#txtLote").val(Row.LOTE);
+    $("#txtHazmatCode").val(Row.HAZMAT_CODE);
+    $("#txtFechaExpiration").val(Row.EXPIRATIONDATE);    
+    //$("#txtPartNum").val(Row.ParteID).trigger('change');
+    $("#txtPartNum").val(Row.no_parte);
+    $("#txtDescripcion").val(Row.descripcion);
+    $("#ParteId").val(Row.ParteID);
+    $("#dllrackD").val(Row.rack).trigger('change');
+    
+    conversionPeso();
+    $('#ModalDetalle').modal('show');
 
 }
-function CargarDetalleentrada() {
+function SetDataParte(Parte) {
+
+    $("#txthtsusa").val(Parte.HTSUSA);
+    $("#txthtsmx").val(Parte.HTSMX);
+    $("#ParteId").val(Parte.ID);
+    
+    $("#ddlUnidad").val(Parte.Unidad1).trigger('change');
+    $("#ddlUnidadb").val(Parte.Unidad2).trigger('change');
+    $("#txtPartNumP").val(Parte.numeroparteprov);
+    $("#ddlCategoria").val(Parte.Categoria).trigger('change');
+    $("#txtPeso").val(Parte.weightlbs);
+    $('#checkHazmat').prop('checked', Parte.HAZMAT);
+    $('#txtDescripcion').val(Parte.description);
+    
+    conversionPeso();
 
 }
-function CargarPackingentry() {
+function ImprimeEtiquetas() {
 
+    try {
+        if ($('#txthastabulto').val() > $('#txtTotalTarimas').val().replace(',', '')) {
+            MensajeToast('Atention', 'the final number of labels cannot be greater than the total number of bundles', 'warning');
+            return;
+        }
+        if ($('#txtdesdebulto').val() > $('#txthastabulto').val()) {
+            MensajeToast('Atention', 'the from number of labels cannot be greater than the to number', 'warning');
+
+            return;
+        }
+        if ($('#ddlPallet').val() === '-1') {
+            MensajeToast('Atention', 'Select packing', 'warning');
+            return;
+        }
+        var data = {
+            StrNoControl: $('#txtEntrada').val(),
+            Packing: $('#ddlPallet').val(),
+            TipoImpresion: $('#ddlReportes').val(),
+            EntradaID: $('#txtEntradaId').val(),
+            BodegaID: $('#dllbodega').val(),
+            Desde: $('#txtdesdebulto').val(),
+            Hasta: $('#txthastabulto').val(),
+            TotalBultos: $('#txtTotalTarimas').val().replace(',', ''),
+        };
+        consumirAjax("POST", "../services/Jensa.asmx/GenerarEtiquetasEntrada", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+            if (respuesta.Success == false) {
+            } else {         
+                $("#frmlabels").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
+            }
+        });
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+}
+function CargaPalletPacking() {
+    $('#ddlPallet').html('');
+    
+    var TipoReporte = $('#ddlReportes').val();
+    if (TipoReporte === 'Series') {
+        $('#divseries').css('display', '');
+        $('#divbultos').css('display', 'none');        
+        $('#ddlPallet').append('<option value="0">All</option>');
+        var ListaPacking = GetPcklis();
+        if (ListaPacking != null) {
+            if (ListaPacking.length > 0) {
+                for (var i = 0; i < ListaPacking.length; i++) {
+                    $("#ddlPallet").append('<option value="' + ListaPacking[i] + '">' + ListaPacking[i] + '</option> ');
+
+                }
+                $("#ddlPallet").select2({ width: '100%' });
+            }
+
+        }
+    } else if (TipoReporte == 'pallet')
+    {
+        $('#txthastabulto').val($('#txtTotalTarimas').val().replace(',', ''));
+        $('#divseries').css('display', 'none');
+        $('#divbultos').css('display', '');
+    }   
+    else {
+        $('#divseries').css('display', 'none');
+        $('#divbultos').css('display', 'none');
+    }
+
+}
+function EnviaNotificacionFinalizacion(registro) {
+    try {
+
+        var data = { datos: JSON.stringify(registro) };
+
+        consumirAjax("POST", "../services/Jensa.asmx/NotificarFinalizacion", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+            console.log(respuesta);
+            $('#btnNotificacion').css('background-color', 'red');
+            $('#btnNotificacion').html('<i class="fas fa-paper-plane"></i> Re-send');
+            swal.fire({
+                title: "Success",
+                text: "Send Notification.",
+                icon: "success",
+                buttons: false,
+                timer: 1000
+            });
+        });
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+};
+function CargarPackingentry(ControlEntry) {
+    var dat = {
+        Control: ControlEntry,
+        Type: 1
+    };
+    consumirAjax("POST", "../services/Jensa.asmx/DataByControl", JSON.stringify(dat), (result) => {
+        var respuesta = JSON.parse(result);
+        if (respuesta.length > 0) {
+            $.each(respuesta, function (i, item) {
+                if (item.Packlist != "") {
+                    var exists = $('#listpcklist li:contains(' + item.Packlist + ')').length;
+                    let packing = item.Packlist;
+                    if (exists == 0) {
+                        $("#listpcklist").append('<li class="list-group-item d-flex justify-content-between align-items-center" id="pckl' + $("#txtPackingList").val() + '">' +
+                            '<label>' + packing + '</label>' +
+                            '<span class= "badge bg-danger rounded-pill pe-auto" style="cursor:pointer" onclick="RemoverPackList(\'' + $("#txtPackingList").val() + '\') " > X</span >' +
+                            '</li> ');
+                    } else {
+
+                        MensajeToast('Atention', `Packing: ${packing} is already in use`, 'warning');
+                    }
+                } else {
+                    MensajeToast('Atention', 'Please enter a packing list', 'warning');
+                }
+            });
+
+
+
+        } else {
+           // MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+        }
+    });
 }
 function CargarRacks() {
     if ($("#dllseccionbodega").val() != null) {
-        ComboSelectAvanceV4("dllrack", "Select a section", '-1', '../services/Jensa.asmx/CargarCatalogo',
-            'Racks', 'Id', 'descripcion', 'SeccionID', $("#dllseccionbodega").val(), '', '','');
+        ComboSelectAvanceV4("dllrack", "Select a rack", '-1', '../services/Jensa.asmx/CargarCatalogo',
+            'Racks', 'Id', 'descripcion', 'SeccionID', $("#dllseccionbodega").val(), '', '', '');
+        $("#txtSeccionCombo").val($("#dllseccionbodega").val()).trigger('change');
+    }
+}
+function CargaRacksDetalle() {
+    if ($("#txtSeccionCombo").val() != null) {
+        ComboSelectAvanceV4("dllrackD", "Select a rack", '-1', '../services/Jensa.asmx/CargarCatalogo',
+            'Racks', 'Id', 'descripcion', 'SeccionID', $("#txtSeccionCombo").val(), '', '', '');
     }
 }
 function CargarSecciones() {
     if ($("#dllbodega").val() != null) {
-        ComboSelectAvanceV4("dllseccionbodega", "Select a rack", '-1', '../services/Jensa.asmx/CargarCatalogo',
+        ComboSelectAvanceV4("dllseccionbodega", "Select a section", '-1', '../services/Jensa.asmx/CargarCatalogo',
+            'SeccionesBodega', 'Id', 'descripcion', 'BodegaId', $("#dllbodega").val(), '', '', '');
+        ComboSelectAvanceV4("txtSeccionCombo", "Select a section", '-1', '../services/Jensa.asmx/CargarCatalogo',
             'SeccionesBodega', 'Id', 'descripcion', 'BodegaId', $("#dllbodega").val(), '', '', '');
     }
 }
-function CrearEntradaObject(Del=0, Select=0) { 
+function CrearEntradaObject(Del = 0, Select = 0) {
     var Entrada = {}
     Entrada.Del = Del;
     Entrada.Select = Select;
     Entrada.ID = $("#txtEntradaId").val();
-    Entrada.bodegaId = $("#").val();
-    Entrada.cliente = $("#").val();
-    Entrada.linea = $("#").val();
-    Entrada.total_tarimas = $("#").val();
-    Entrada.USER = 0;
-    Entrada.UnidadG = $("#").val();
-    Entrada.Status = $("#").val();
-    Entrada.Total_Tarimas2 = $("#").val();
+    Entrada.bodegaId = $("#dllbodega").val() == null ? 1 : $("#dllbodega").val();
+    Entrada.cliente = $("#dllcliente").val() == null ? 0 : $("#dllcliente").val();
+    Entrada.linea = $("#dllcarrier").val() == null ? 0 : $("#dllcarrier").val();
+    Entrada.total_tarimas = $("#txtTotalTarimas").val();
+    Entrada.USER = datosSesion.ID;
+    Entrada.UnidadG = $("#ddlUnidadg").val() == null ? 1 : $("#ddlUnidadg").val();
+    Entrada.Status = $("#ddlestatus").val() == null ? 1 : $("#ddlestatus").val();
+    Entrada.Total_Tarimas2 = $("#txtTotalTarimas").val();
 
 
-    Entrada.fecha_llegada = null;        
-    Entrada.Fecha_Descar = null;          
-    Entrada.hora_llegada = "";            
+    Entrada.fecha_llegada = $("#txtFechaEnt").val();
+    Entrada.Fecha_Descar = null;
+    Entrada.hora_llegada = "";
 
 
-    Entrada.control = $("#").val();
-    Entrada.bl = $("#").val();
-    Entrada.factura = $("#").val();
-    Entrada.referencia_cliente = $("#").val();
-    Entrada.entrada = $("#").val();
-    Entrada.caja = $("#").val();
-    Entrada.sellos = $("#").val();
-    Entrada.comentarios = $("#").val();
-    Entrada.gatepass = $("#").val();
-    Entrada.numero_orden = $("#").val();
-    Entrada.po = $("#").val();
-    Entrada.IniD = $("#").val();
-    Entrada.FinD = $("#").val();
+    Entrada.control = $("#txtEntrada").val();
+    Entrada.bl = $("#txtBL").val();
+    Entrada.factura = $("#txtFactura").val();
+    Entrada.referencia_cliente = $("#txtReferencia").val();
+    Entrada.entrada = $("#txtEntrada").val();
+    Entrada.caja = $("#txtCaja").val();
+    Entrada.sellos = $("#txtSellos").val();
+    Entrada.comentarios = $("#txtComentarios").val();
+    Entrada.gatepass = $("#txtpass").val();
+    Entrada.numero_orden = $("#txtPO").val();
+    Entrada.po = $("#txtPO").val();
+    Entrada.IniD = null;
+    Entrada.FinD = null;
 
-    Entrada.danada = false;
-    Entrada.pl = false;
-    Entrada.Directo = false;
-    Entrada.CAPTURAFINALIZADA = false;
+    Entrada.danada = $("#txtdanada").is(':checked');
+    Entrada.pl = $("#txtpl").is(':checked');
+    Entrada.Directo = $("#txtdirecto").is(':checked');
+    Entrada.CAPTURAFINALIZADA = $("#txtfinaliza").is(':checked');
+    Entrada.Transbordo = $("#txttransbordo").is(':checked');
 
-    Entrada.Detalle = [];
-    Entrada.PckList = [];     
+    Entrada.Detalle = Detalle;
+    Entrada.PckList = GetPcklis();
     return Entrada;
 }
-function AgregarDetalle(){
+function NuevaEntrada() {
+
+}
+function EliminaEntrada() {
+
+}
+function CargarDocumentos() {
+
+}
+function CompartirEntrada() {
+
+}
+function AgregarDetalle() {
 
 }
 function CrearObjetoDetalle() {
     var inventariovivo = {}
     inventariovivo.Del = 0;
     inventariovivo.Select = 0;
-    inventariovivo.ID = $("#txtEntradaId").val();
-    inventariovivo.no_control = $("#").val();
-    inventariovivo.bodega = $("#").val();
-    inventariovivo.serie = $("#").val();
-    inventariovivo.no_parte = $("#").val();
-    inventariovivo.descripcion = $("#").val();
-    inventariovivo.numero_referencia = $("#").val();
-    inventariovivo.cantidad = $("#").val();
-    inventariovivo.cantidad_disponible = $("#").val();
-    inventariovivo.unidad = $("#").val();
-    inventariovivo.peso = $("#").val();
-    inventariovivo.seccion = $("#").val();
+    inventariovivo.ID = $("#txtIDReg").val();
+    inventariovivo.no_control = $("#txtEntrada").val();
+    inventariovivo.bodega = $("#dllbodega").val();
+    inventariovivo.serie = $("#txtSerie").val();
+    inventariovivo.no_parte = $("#txtPartNum").val();//$("#txtPartNum option:selected").text().split(']')[0].split('[')[1];
+    inventariovivo.descripcion = $("#txtDescripcion").val(); //$("#txtPartNum option:selected").text().split(']')[1];
+    inventariovivo.numero_referencia = $("#txtGuia").val();
+    inventariovivo.cantidad = $("#txtCantidad").val();
+    inventariovivo.cantidad_disponible = $("#txtCantidad").val();
+    inventariovivo.unidad = $("#ddlUnidad").val();
+    inventariovivo.unidadtxt = $("#ddlUnidad option:selected").text();
+    inventariovivo.peso = $("#txtPeso").val();
+    inventariovivo.seccion = $("#txtSeccionCombo").val() == null ? 1 : $("#txtSeccionCombo").val();
+    inventariovivo.rack = $("#dllrackD").val() == null ? 1 : $("#dllrackD").val();    
     inventariovivo.no_controlS = '';
-    inventariovivo.cantidad_salida = $("#").val();
-    inventariovivo.USER = 0;
-    inventariovivo.no_pallet = $("#").val();
-    inventariovivo.no_parte_c = $("#").val();
-    inventariovivo.rma = $("#").val();
-    inventariovivo.Packlist = $("#").val();
-    inventariovivo.Cliente = $("#").val();
-    inventariovivo.cantidad_bulto = $("#").val();
-    inventariovivo.unidad_bulto = $("#").val();
-    inventariovivo.Damage = false;
-    inventariovivo.HAZMAT = false;
-    inventariovivo.STATUS = $("#").val();
-    inventariovivo.EXPIRATIONDATE = null;
-    inventariovivo.cantidad_retencion = $("#").val();
-    inventariovivo.codigo_retencion = $("#").val();
-    inventariovivo.lote_tarima = $("#").val();
-    inventariovivo.temperature = $("#").val();
-    inventariovivo.lote_cliente = $("#").val();
-    inventariovivo.CANTIDAD_RENTENCION = $("#").val();
-    inventariovivo.LOTE = $("#").val();
-    inventariovivo.HAZMAT_CODE = $("#").val();
-
+    inventariovivo.cantidad_salida = 0;
+    inventariovivo.USER = datosSesion.ID;
+    inventariovivo.no_pallet = "";
+    inventariovivo.no_parte_c = $("#txtPartNumP").val();
+    inventariovivo.rma = "";
+    inventariovivo.Packlist = $("#txtpacklist").val();
+    inventariovivo.Cliente = $("#dllcliente").val();
+    inventariovivo.cantidad_bulto = $("#txtCantidadb").val();
+    inventariovivo.unidad_bulto = $("#ddlUnidadb").val();
+    inventariovivo.unidad_bultotxt = $("#ddlUnidadb option:selected").text();
+    inventariovivo.Damage = $("#checkDamage").is(':checked');
+    inventariovivo.HAZMAT = $("#checkHazmat").is(':checked');
+    inventariovivo.STATUS = "";
+    inventariovivo.EXPIRATIONDATE = $("#txtFechaExpiration").val(); 
+    inventariovivo.cantidad_retencion = 0;
+    inventariovivo.codigo_retencion = "";
+    inventariovivo.lote_tarima = "";
+    inventariovivo.temperature = $("#txtTemperature").val();
+    inventariovivo.lote_cliente = "";
+    inventariovivo.CANTIDAD_RENTENCION = 0;
+    inventariovivo.LOTE = $("#txtLote").val();
+    inventariovivo.HAZMAT_CODE = $("#txtHazmatCode").val();    
+    inventariovivo.ParteID = parseInt($("#ParteId").val());
+    console.log(inventariovivo);
     return inventariovivo;
+}
+function CrearObjetoDetalleBd(item) {
+    var inventariovivo = {}
+    inventariovivo.Del = 0;
+    inventariovivo.Select = 0;
+    inventariovivo.ID = 0;
+    inventariovivo.no_control = item.no_control;
+    inventariovivo.bodega = item.bodega;
+    inventariovivo.serie = item.serie;
+    inventariovivo.no_parte = item.no_parte;
+    inventariovivo.descripcion = item.descripcion;
+    inventariovivo.numero_referencia = item.numero_referencia;
+    inventariovivo.cantidad = item.cantidad;
+    inventariovivo.cantidad_disponible = item.cantidad_disponible;
+    inventariovivo.unidad = item.unidad;
+    inventariovivo.unidadtxt = "";
+    inventariovivo.peso = item.peso;
+    inventariovivo.rack = item.rack;
+    inventariovivo.seccion = item.seccion;
+    inventariovivo.no_controlS = item.no_controlS;
+    inventariovivo.cantidad_salida = item.cantidad_salida;
+    inventariovivo.USER = datosSesion.ID;
+    inventariovivo.no_pallet = item.no_pallet;
+    inventariovivo.no_parte_c = item.no_parte_c;
+    inventariovivo.rma = item.rma;
+    inventariovivo.Packlist = item.Packlist;;
+    inventariovivo.Cliente = item.Cliente;;
+    inventariovivo.cantidad_bulto = item.cantidad_bulto;;
+    inventariovivo.unidad_bulto = item.unidad_bulto;;
+    inventariovivo.unidad_bultotxt = "";
+    inventariovivo.Damage = item.Damage;;
+    inventariovivo.HAZMAT = item.HAZMAT;;
+    inventariovivo.STATUS = item.STATUS;
+    inventariovivo.EXPIRATIONDATE = DateOnlySqlISO(item.EXPIRATIONDATE);
+    inventariovivo.cantidad_retencion = item.CANTIDAD_RENTENCION;
+    inventariovivo.codigo_retencion = item.codigo_retencion;
+    inventariovivo.lote_tarima = item.lote_tarima;
+    inventariovivo.temperature = item.temperature;
+    inventariovivo.lote_cliente = item.lote_cliente;
+    inventariovivo.CANTIDAD_RENTENCION = item.cantidad_retencion;
+    inventariovivo.LOTE = item.LOTE;
+    inventariovivo.HAZMAT_CODE = item.HAZMAT_CODE;
+    inventariovivo.ParteID = item.ParteId;
+    return inventariovivo;
+}
+
+
+function DataEntrada(Select, Del = 0) {
+    if (Validacion("Gralentrada")) {
+        var data = { datos: JSON.stringify(CrearEntradaObject(Del, Select)) };
+        consumirAjax("POST", "../services/Jensa.asmx/AMBC_Entrada", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+            if (respuesta.length > 0) {
+                if (Select == 0) {
+
+                    if (respuesta[0].Exito == "1") {
+                        CRow = 0
+                        window.location.href = "../app/Entrada.aspx?EID=" + respuesta[0].Descripcion.split('-')[0];
+                    } else {
+                        MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+                    }
+                       
+                    } else {
+                        SetDataEntrada(respuesta[0])
+                    }
+                           
+            }
+        });
+    }
+}
+function SetDataEntrada(Entrada) {
+    Limpiar("Gralentrada");
+    $("#dllbodega").val(Entrada.bodegaId).trigger('change');
+    $("#dllcliente").val(Entrada.cliente).trigger('change');
+    $("#dllcarrier").val(Entrada.linea).trigger('change');
+    $("#txtTotalTarimas").val(Entrada.total_tarimas);
+    $("#ddlUnidadg").val(Entrada.UnidadG).trigger('change');
+    $("#ddlestatus").val(Entrada.Status).trigger('change');
+    $("#txtFechaEnt").val(DateSqlISO(Entrada.fecha_llegada));
+    $("#txtEntrada").val(Entrada.control);
+    $("#txtBL").val(Entrada.bl);
+    $("#txtFactura").val(Entrada.factura);
+    $("#txtReferencia").val(Entrada.referencia_cliente);
+    $("#txtCaja").val(Entrada.caja);
+    $("#txtSellos").val(Entrada.sellos);
+    $("#txtComentarios").val(Entrada.comentarios);
+    $("#txtpass").val(Entrada.gate_pass);
+    $("#txtPO").val(Entrada.po);
+    $('#txtdanada').prop('checked', Entrada.danada);
+    $('#txtpl').prop('checked', Entrada.pl);
+    $('#txtdirecto').prop('checked', Entrada.Directo);
+    $('#txtfinaliza').prop('checked', Entrada.CAPTURAFINALIZADA);
+    $('#txttransbordo').prop('checked', Entrada.Transbordo);
+    CargarPackingentry(Entrada.control);
+    CargarDetalleentrada(Entrada.control);
 }

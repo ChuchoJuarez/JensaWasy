@@ -18,6 +18,7 @@ CREATE PROCEDURE sp_inventariovivo
     @unidad INT = NULL,
     @peso FLOAT = NULL,
     @seccion INT = NULL,
+    @rack INT = NULL,
     @no_controlS VARCHAR(25) = NULL,
     @cantidad_salida FLOAT = NULL,
     @USER INT = NULL,   
@@ -39,7 +40,8 @@ CREATE PROCEDURE sp_inventariovivo
     @lote_cliente VARCHAR(20) = NULL,
     @CANTIDAD_RENTENCION INT = NULL,
     @LOTE VARCHAR(20) = NULL,
-    @HAZMAT_CODE VARCHAR(20) = NULL
+    @HAZMAT_CODE VARCHAR(20) = NULL,
+    @PARTEID INT = NULL
 )
 WITH ENCRYPTION
 AS
@@ -56,7 +58,7 @@ BEGIN TRY
             no_parte_c, rma, Packlist, Cliente, cantidad_bulto, unidad_bulto,
             Damage, HAZMAT, STATUS, EXPIRATIONDATE, cantidad_retencion,
             codigo_retencion, lote_tarima, temperature, lote_cliente, CANTIDAD_RENTENCION,
-            LOTE, HAZMAT_CODE
+            LOTE, HAZMAT_CODE, ParteId, rack
         )
         VALUES (
             @no_control, @bodega, @serie, @no_parte, @descripcion, @numero_referencia,
@@ -65,7 +67,7 @@ BEGIN TRY
             @no_parte_c, @rma, @Packlist, @Cliente, @cantidad_bulto, @unidad_bulto,
             @Damage, @HAZMAT, @STATUS, @EXPIRATIONDATE, @cantidad_retencion,
             @codigo_retencion, @lote_tarima, @temperature, @lote_cliente, @CANTIDAD_RENTENCION,
-            @LOTE, @HAZMAT_CODE
+            @LOTE, @HAZMAT_CODE, @PARTEID, @rack
         );
     END
     ELSE IF @Accion = 'UPDATE'
@@ -105,7 +107,9 @@ BEGIN TRY
             lote_cliente = @lote_cliente,
             CANTIDAD_RENTENCION = @CANTIDAD_RENTENCION,
             LOTE = @LOTE,
-            HAZMAT_CODE = @HAZMAT_CODE
+            HAZMAT_CODE = @HAZMAT_CODE,
+            rack = @rack,
+            PARTEID = @PARTEID
         WHERE ID = @ID;
     END
     ELSE IF @Accion = 'DELETE'
@@ -124,7 +128,6 @@ BEGIN TRY
         PRINT 'Acción no válida';
     END
 
-COMMIT TRANSACTION 
 END TRY  
 BEGIN CATCH  
    Select 0 as Exito, ERROR_MESSAGE() as Descripcion

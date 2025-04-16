@@ -14,282 +14,287 @@
     <asp:ContentPlaceHolder ID="head" runat="server">
     </asp:ContentPlaceHolder>
 </head>
-<body class="hold-transition sidebar-collapse">
+<body class="sb-nav-fixed">
     <!-- Site wrapper -->
-    <div class="wrapper">
-        <!-- Navbar -->
-        <nav class="main-header navbar navbar-expand navbar-white navbar-light navcall">
-            <!-- Left navbar links -->
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link text-white fw-bold" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
-                </li>
-                <li class="navbar-nav">
-                    <a class="navbar-brand" href="#">
-                        <img src="../assets/img/Logo.png" alt="Company Logo"
-                            class="" style="width: 30px; height: 30px;">
-                    </a>
-                </li>
-                <li class="nav-item breadcrumb-item active">
-                    <a href="#" class="nav-link text-white fw-bold trn" id="pagename"></a>
-                </li>
-
-            </ul>
-
-            <!-- Right navbar links -->
-            <ul class="navbar-nav ml-auto">
-                <!-- Messages Dropdown Menu -->
-                <li class="nav-item ">
-                    <label>
-                        Ex.Rate &nbsp;<span class="badge badge-light" id="ventalbl">9</span>
-                    </label>
-                    &nbsp;
-                </li>
-                <li class="nav-item dropdown">
-                    <div class="dropdown">
-                        <a class="rounded dropdown-toggle me-3 text-center text-white fw-bold" data-bs-toggle="dropdown" aria-expanded="false" href="#">
-                            <img class="rounded dropdown-toggle me-3"
-                                style="height: 25px; width: 25px" src="../assets/img/account.png" />
-                            <span><strong id="lbluser" class="text-white fw-bold"></strong></span>
-                        </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="#"><span class="	fas fa-user-cog"></span>&nbsp;<span class="trn" data-trn-key="spn_perfil">Perfil</span> </a></li>
-                            <li>
-                                <hr class="dropdown-divider">
-                            </li>
-                            <li>
-                                <form runat="server" class="dropdown-item">
-                                    <button type="submit" value="0" name="btnLogOut"
-                                        id="btnLogOut" class="btn btn-link text-dark">
-                                        <i class="fa fa-sign-out-alt"></i>&nbsp; <span class="trn" data-trn-key="spn_logout">Cerrar Sesion</span>
-                                    </button>
-                                </form>
-                                <%--<a class="dropdown-item" href="javascript:void(0);"><span class="	fas fa-sign-out-alt"></span>&nbsp;<span class="trn" data-trn-key="spn_logout">Cerrar sesion</span> </a>--%>
-
-                            </li>
-                        </ul>
-                    </div>
-                </li>
-
-                <li class="nav-item ">
-                    <label style="cursor: pointer" onclick="VerCamarasPuentes()">&nbsp;&nbsp;U.S. & Mexico Bridge Cameras&nbsp;<span class="fas fa-video text-white"></span></label>
-                </li>
-
-                <li class="nav-item" style="display: none">
-                    <span class="badge "><a class="text-white fw-bold" href="javascript:CambiarIdioma('en');" role="button" id="atrans">
-                        <img src="../assets/img/usa.png" width="20" height="20" alt="es" />
-                        Eng 
-                    </a></span>
-                </li>
-                <!-- Notifications Dropdown Menu -->
-
-                <%-- <li class="nav-item">
-                    <a class="nav-link text-white fw-bold" data-widget="fullscreen" href="#" role="button">
-                        <i class="fas fa-expand-arrows-alt"></i>
-                    </a>
-                </li>--%>
-            </ul>
-            <br />
-            <ul class="navbar-nav ml-auto">
-                <li class="nav-item ">
-                    <i class="far fa-calendar-alt"></i>&nbsp;
-                    <label id="monfecha"></label>
-                </li>
-            </ul>
-        </nav>
-        <!-- /.navbar -->
-
-        <!-- Main Sidebar Container -->
-        <aside class="main-sidebar sidebar-dark bg-week elevation-4">
-            <!-- Brand Logo -->
-
-            <a href="#" class="brand-link text-center align-items-center">
-                <img src="../assets/img/Logo.png" alt="Company Logo"
-                    class="" style="width: 55px; height: 55px;">
-                <span class="brand-text font-weight-light text-light"></span>
-            </a>
-            <!-- Sidebar -->
-            <div class="sidebar">
-                <!-- Sidebar user (optional) -->
-                <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-                    <div class="image">
-                        <img class="img-circle elevation-2"
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <!-- Navbar Brand-->
+        <a class="navbar-brand ps-3 text-center" href="#">
+            <img src="../assets/img/Logo.png" alt="Company Logo" class="" style="width: 30px; height: 30px;"></a>
+        <!-- Sidebar Toggle-->
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
+        <!-- Navbar Search-->
+        <!-- Right navbar links -->
+        <ul class="navbar-nav ml-auto">
+            <!-- Messages Dropdown Menu -->
+            <li class="nav-item ">
+                <label>
+                    Ex.Rate &nbsp;<span class="badge badge-light text-dark" id="ventalbl">9</span>
+                </label>
+                &nbsp;
+            </li>
+            <li class="nav-item dropdown" style="display: none">
+                <div class="dropdown">
+                    <a class="rounded dropdown-toggle me-3 text-center text-white fw-bold" data-bs-toggle="dropdown" aria-expanded="false" href="#">
+                        <img class="rounded dropdown-toggle me-3"
                             style="height: 25px; width: 25px" src="../assets/img/account.png" />
-                    </div>
-                    <div class="info">
-                        <a href="#" class="d-block" id="lbluser2"></a>
-                    </div>
-                </div>
+                        <span><strong id="lbluser" class="text-white fw-bold"></strong></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#"><span class="	fas fa-user-cog"></span>&nbsp;<span class="trn" data-trn-key="spn_perfil">Perfil</span> </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <form runat="server" class="dropdown-item">
+                                <button type="submit" value="0" name="btnLogOut"
+                                    id="btnLogOut" class="btn btn-link text-dark">
+                                    <i class="fa fa-sign-out-alt"></i>&nbsp; <span class="trn" data-trn-key="spn_logout">Cerrar Sesion</span>
+                                </button>
+                            </form>
+                            <%--<a class="dropdown-item" href="javascript:void(0);"><span class="	fas fa-sign-out-alt"></span>&nbsp;<span class="trn" data-trn-key="spn_logout">Cerrar sesion</span> </a>--%>
 
-                <!-- SidebarSearch Form -->
-                <div class="form-inline">
-                    <div class="input-group" data-widget="sidebar-search">
-                        <input class="form-control" type="search" aria-label="Search">
-                        <div class="input-group-append">
-                            <button class="btn btn-sidebar bg-primary text-white fw-bold">
-                                <i class="fas fa-search fa-fw"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Sidebar Menu -->
-                <nav class="mt-2">
-                    <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
-                        <li class="nav-item">
-                            <a href="../app/home.aspx" class="nav-link" aria-current="true">
-                                <span class="fas fa-home fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_ini">Home</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="../app/dashboard.aspx" class="nav-link" aria-current="true">
-                                <span class="fas fa-chart-pie fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_dashboard">Dashboard</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="../app/Llegadas.aspx" class="nav-link" aria-current="true">
-                                <span class="fas fas fa-file-alt fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_indi">Gate Pass Control Yard</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="../app/reportes.aspx" class="nav-link" aria-current="true">
-                                <span class="	fas fa-file-excel fs-3"></span>&nbsp;<span class="trn" data-trn-key="spn_reports">Reports</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon fas fa-warehouse fs-3"></i>&nbsp;
-                                <p>
-                                    <span class="trn" data-trn-key="spn_cats">Wms-Tx</span>
-                                    <i class="right fas fa-angle-left"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="../app/Entrada.aspx" class="nav-link">
-                                        <i class="fas fas fa-pallet nav-icon"></i>
-                                        <p><span class="trn" data-trn-key="spn_users">Entry</span></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="fas fa-clipboard-list nav-icon"></i>
-                                        <p><span class="trn" data-trn-key="spn_clt">Pick List</span></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="fas fas fa-clipboard-check nav-icon"></i>
-                                        <p><span class="trn" data-trn-key="spn_clt">Loading Order</span></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="fas fas fa-boxes nav-icon"></i>
-                                        <p><span class="trn" data-trn-key="spn_clt">Inventory</span></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="#" class="nav-link">
-                                        <i class="fas fas fa-shipping-fast nav-icon"></i>
-                                        <p><span class="trn" data-trn-key="spn_clt">Dispacth</span></p>
-                                    </a>
-                                </li>
-                            </ul>
-                        </li>
-                        <li class="nav-item">
-                            <a href="#" class="nav-link">
-                                <i class="nav-icon fas fa-cogs fs-3"></i>&nbsp;
-                                <p>
-                                    <span class="trn" data-trn-key="spn_cats">Catalogs</span>
-                                    <i class="right fas fa-angle-left"></i>
-                                </p>
-                            </a>
-                            <ul class="nav nav-treeview">
-                                <li class="nav-item">
-                                    <a href="../app/usuarios.aspx" class="nav-link">
-                                        <i class="fas fa-address-card nav-icon"></i>
-                                        <p><span class="trn" data-trn-key="spn_users">Users</span></p>
-                                    </a>
-                                </li>
-                                <li class="nav-item">
-                                    <a href="../app/ConfigCliente.aspx" class="nav-link">
-                                        <i class="fas fa-address-card nav-icon"></i>
-                                        <p><span class="trn" data-trn-key="spn_clt">Customer Configs</span></p>
-                                    </a>
-                                </li>
-                            </ul>
                         </li>
                     </ul>
-                </nav>
-                <!-- /.sidebar-menu -->
-            </div>
-            <!-- /.sidebar -->
-        </aside>
+                </div>
+            </li>
 
-        <!-- Content Wrapper. Contains page content -->
-        <div class="content-wrapper">
-            <!-- Content Header (Page header) -->
-            <%--            <section class="content-header">
-                <div class="container-fluid">
-                    <div class="row mb-2">
-                        <div class="col-sm-6">
-                          
+            <li class="nav-item ">
+                <label style="cursor: pointer" onclick="VerCamarasPuentes()">&nbsp;&nbsp;U.S. & Mexico Bridge Cameras&nbsp;<span class="fas fa-video text-white"></span></label>
+            </li>
+
+            <li class="nav-item" style="display: none">
+                <span class="badge "><a class="text-white fw-bold" href="javascript:CambiarIdioma('en');" role="button" id="atrans">
+                    <img src="../assets/img/usa.png" width="20" height="20" alt="es" />
+                    Eng 
+                </a></span>
+            </li>
+            <!-- Notifications Dropdown Menu -->
+
+            <%-- <li class="nav-item">
+         <a class="nav-link text-white fw-bold" data-widget="fullscreen" href="#" role="button">
+             <i class="fas fa-expand-arrows-alt"></i>
+         </a>
+     </li>--%>
+        </ul>
+        <br />
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item ">
+                <i class="far fa-calendar-alt"></i>&nbsp;
+         <label id="monfecha"></label>
+            </li>
+        </ul>
+    </nav>
+
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <a class="nav-link" href="../app/home.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
+                            RB Entry Report
+                            </a>
+                        <a class="nav-link" href="../app/dashboard.aspx">
+                            <div class="sb-nav-link-icon"><i class="fab fa-trello"></i></div>
+                            Dashboard
+                        </a>
+                        <a class="nav-link disabled" href="#">
+                            <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
+                            Reports
+                      </a>
+                        <div class="sb-sidenav-menu-heading">Yard</div>
+                        <a class="nav-link" href="../app/Llegadas.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            Yard Monitor
+                           </a>
+                        <a class="nav-link" href="../app/salidas.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-shipping-fast"></i></div>
+                            Dispatchs
+                         </a>
+                        <div class="sb-sidenav-menu-heading">Wms</div>
+                        <a class="nav-link" href="../app/Entrada.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fas fa-pallet"></i></div>
+                            New In
+                        </a>
+                        <a class="nav-link" href="../app/Entradas.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
+                            In's Monitor
+                         </a>
+                        <a class="nav-link" href="../app/Packing.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
+                            Pick List
+                         </a>
+                        <a class="nav-link" href="../app/Packings.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
+                            Pick List Monitor
+                             </a>
+                        <a class="nav-link" href="../app/Ocs.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fas fa-clipboard-check"></i></div>
+                            Loading Order
+                         </a>
+                        <a class="nav-link" href="../app/Inventario.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fas fa-boxes"></i></div>
+                            Inventory
+                         </a>
+                        <div class="sb-sidenav-menu-heading">Configs</div>
+                        <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
+                            <div class="sb-nav-link-icon"><i class="fas fa-folder-open"></i></div>
+                            Catalogs                               
+                            <div class="sb-sidenav-collapse-arrow"><i class="fas fa-angle-down"></i></div>
+                        </a>
+                        <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
+                            <nav class="sb-sidenav-menu-nested nav">
+                                <a class="nav-link" href="../app/usuarios.aspx"><div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> Users</a>                                
+                            </nav>
                         </div>
-                        <div class="col-sm-6">
-                        </div>
+                        <a class="nav-link" href="../app/ConfigCliente.aspx"><div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>Customer Configs</a>
                     </div>
                 </div>
-                <!-- /.container-fluid -->
-            </section>--%>
+                <div class="sb-sidenav-footer">
+                    <div class="small">Logged in as:</div>
+                    <span id="userspan"></span>
 
-            <!-- Main content -->
-            <section class="content">
-                <div class="container-fluid">
-                    <div class="row">
-                        <div class="col-md-12 col-sm-12 col-xs-12 col-xl-12 col-lg-12">
-                            <!-- Default box -->
+                </div>
+            </nav>
+        </div>
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    <h1 class="mt-4" id="pagename">Dashboard</h1>
+                    <section class="content">
+                        <div class="container-fluid">
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12 col-xs-12 col-xl-12 col-lg-12">
+                                    <!-- Default box -->
 
-                            <div class="card-body">
-                                <div class="align-items-center" id="cargandod" style="display: none">
-                                    <strong class="text-primary">Loading...</strong>
-                                    <div class="spinner-grow text-primary p-2" role="status">
-                                    </div>
-                                    <div class="spinner-grow text-primary p-2" role="status">
-                                    </div>
-                                    <div class="spinner-grow text-primary p-2" role="status">
-                                    </div>
-                                    <div class="spinner-grow text-primary p-2" role="status">
+                                    <div class="card-body">
+                                        <div class="align-items-center" id="cargandod" style="display: none">
+                                            <strong class="text-primary">Loading...</strong>
+                                            <div class="spinner-grow text-primary p-2" role="status">
+                                            </div>
+                                            <div class="spinner-grow text-primary p-2" role="status">
+                                            </div>
+                                            <div class="spinner-grow text-primary p-2" role="status">
+                                            </div>
+                                            <div class="spinner-grow text-primary p-2" role="status">
+                                            </div>
+                                        </div>
+                                        <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
+                                        </asp:ContentPlaceHolder>
+                                        <!-- </div> -->
+                                        <!-- /.card -->
                                     </div>
                                 </div>
-                                <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
-                                </asp:ContentPlaceHolder>
-                                <!-- </div> -->
-                                <!-- /.card -->
                             </div>
                         </div>
+                    </section>
+                </div>
+            </main>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="float-right d-none d-sm-block">
+                            <b>Version</b> &nbsp;<small id="txtversion">---</small>
+                        </div>
+                        <strong>Copyright &copy; 2024 &nbsp;<span style="text-align: center" id="comanylbl"></span>&nbsp;<a href="#" class="text-white fw-bold">SIJA</a>.</strong>&nbsp;<span class="trn" data-trn-key="spn_copyr">All rights reserved</span>.
+                       
                     </div>
                 </div>
-            </section>
-            <!-- /.content -->
+            </footer>
         </div>
-        <!-- /.content-wrapper -->
-
-        <footer class="main-footer footercall">
-            <div class="float-right d-none d-sm-block">
-                <b>Version</b> &nbsp;<small id="txtversion">---</small>
-            </div>
-            <strong>Copyright &copy; 2024 &nbsp;<span style="text-align: center" id="comanylbl"></span>&nbsp;<a href="#" class="text-white fw-bold">SIJA</a>.</strong>&nbsp;<span class="trn" data-trn-key="spn_copyr">All rights reserved</span>.
-        </footer>
-
-        <!-- Control Sidebar -->
-        <aside class="control-sidebar control-sidebar-dark">
-            <!-- Control sidebar content goes here -->
-        </aside>
-        <!-- /.control-sidebar -->
     </div>
+    <div class="modal fade" id="ModalCharge" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl ">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="staticBackdropLabel">Charges to Control&nbsp;  <span class="badge bg-light text-dark" id="spncontrol"></span>|| Reference <span class="badge bg-light text-dark" id="spnreferencia"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="">
+                        <div class='bd-callout bd-callout-success text-start w-100' role='alert'>
+                            <h4>Total</h4>
+                            <p class="text-success">$ <b id="totalcargosspn"></b></p>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 ">
+                                <div class="row p-1">
+                                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                                        <label for="txtto" class="form-label">To</label>
+                                        <input class="form-control" id="txtto" placeholder="Charge To" type="text" />
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                                        <label for="txtresp" class="form-label">Responsible for charge</label>
+                                        <select class="form-control" id="txtresp">
+                                            <option value="1">Customer</option>
+                                            <option value="2">Supplier</option>
+                                            <option value="3">Forwarding</option>
+                                        </select>
+                                    </div>
 
+                                </div>
+                                <div class="row p-1">
+                                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                                        <label for="txtto" class="form-label">Charge</label>
+                                        <select class="form-control" id="txtcharge"></select>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-md-4 col-lg-4  col-xl-4">
+                                        <label for="txtto" class="form-label">Qty</label>
+                                        <input class="form-control" id="txtcantidad" value="1" type="number" />
+                                        <input class="form-control" id="txtclienteid" hidden />
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4 text-star">
+                                        <label for="txtresp" class="form-label"></label>
+                                        <div class="align-text-bottom">
+                                            <button class="btn btn-success"
+                                                data-bs-toggle="tooltip" data-bs-placement="top"
+                                                data-bs-custom-class="custom-tooltip"
+                                                data-bs-title="Add Rate"
+                                                id="btnsave" onclick="AccionCargo(0,0)"
+                                                type="button">
+                                                <span class="fas fa-save"></span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 text-end">
+                                <div class="table-responsive" id="tblcargos">
+                                    <table id="tblclientes" class="table cell-border  table-responsive  table-reflow table-condensed">
+                                        <thead>
+                                            <tr>
+                                                <th style='text-align: left'>Charge</th>
+                                                <th style='text-align: left'>Qty</th>
+                                                <th style='text-align: left'>Price</th>
+                                                <th style='text-align: left'>Total</th>
+                                                <th style='text-align: left'>To</th>
+                                                <th style='text-align: left'>Responsible</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="bodycargos"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
 
+                        <div class="row p-1">
+                        </div>
+                        <div class='text-center w-100' role='alert'>
+                            <button id="btnSaveCargo" onclick="ImpresionRecibos()" class="btn btn-success"><span class="fa fa-print"></span>&nbsp;Print All</button>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+
+                </div>
+            </div>
+        </div>
+    </div>
     <div id="contencamara"></div>
     <div class="modal" tabindex="-1" id="cargandomodal">
         <div class="modal-dialog modal-sm">
@@ -303,7 +308,7 @@
             <div class="toast-header " id="encabezadomsj">
                 <span id="iconnot"></span>&nbsp;
                     <strong class="me-auto" id="encabezadotaast"></strong>
-                <button type="button" class="btn-close" data-dismiss="toast" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
             </div>
             <div class="toast-body" id="messajetast">
             </div>
@@ -315,7 +320,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Signature</h5>
-                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="container" id='divmodalbody'>
@@ -332,7 +337,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title"><b id="lblModalVistaPRevia"></b></h5>
-                    <button type="button" class="btn-close" data-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="container" id="VisorFile">
@@ -340,18 +345,22 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-warning" onclick="EdicionData()" d="btnaccionedicion"><span class="fas fa-refresh"></span>&nbsp;<span id="leyendabtn"></span></button>
-                    <button type="button" class="btn btn-danger" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>
 
     </div>
+    <div id="panelmodal"></div>
+    <div id="panelmodal2"></div>
+    <div id="panelmodal3"></div>
+    <div id="panelmodal5"></div>
     <div class="modal fade" id="ModalCamaras">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
                     <h4 class="modal-title">U.S. & Mexico Bridge Cameras</h4>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -425,19 +434,12 @@
                         </div>
                     </div>
 
-                    <%--  <div class="row p-1">
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-center">
-                            <iframe id="frameCamaras"  style="height: 250px; width: 345px"></iframe>
-                        </div>
-                    </div>--%>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-default" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
-            <!-- /.modal-content -->
         </div>
-        <!-- /.modal-dialog -->
     </div>
     <!-- #include file="scripts.html" -->
     <asp:ContentPlaceHolder ID="Scripts" runat="server">

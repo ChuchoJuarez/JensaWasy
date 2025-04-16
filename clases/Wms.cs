@@ -201,7 +201,7 @@ namespace TrazabilidadJansa.clases
         public int ID { get; set; }
         public string control { get; set; }
         public int bodegaId { get; set; }
-        public DateTime fecha_llegada { get; set; }
+        public string fecha_llegada { get; set; }
         public string hora_llegada { get; set; }
         public int cliente { get; set; }
         public string bl { get; set; }
@@ -224,10 +224,11 @@ namespace TrazabilidadJansa.clases
         public int Status { get; set; }
         public bool Directo { get; set; }
         public int Total_Tarimas2 { get; set; }
-        public DateTime Fecha_Descar { get; set; }
+        public string Fecha_Descar { get; set; }
         public string IniD { get; set; }
         public string FinD { get; set; }
         public bool CAPTURAFINALIZADA { get; set; }
+        public bool Transbordo { get; set; }
         public inventariovivo[] Detalle;
         public string[] PckList { get; set; }
     }
@@ -272,6 +273,8 @@ namespace TrazabilidadJansa.clases
         public double Peso { get; set; }
         public string Serie { get; set; }
         public int Seccion { get; set; }
+
+        public int rack { get; set; }
         public string numero_referencia { get; set; }
         public string no_controle { get; set; }
         public double cantidad_bulto { get; set; }
@@ -302,6 +305,8 @@ namespace TrazabilidadJansa.clases
         public string No_ControlS { get; set; }
         public int Secuencia { get; set; }
         public bool Escaneado { get; set; }
+
+        public string D3 { get; set; }
     }
     public class Salidas
     {
@@ -351,6 +356,9 @@ namespace TrazabilidadJansa.clases
         public string ORDERNUMBER { get; set; }
         public bool CAPTURA_FINALIZADA { get; set; }
         public string DRIVER { get; set; }
+        public string REFERENCIAS { get; set; }
+        public inventarioDesalida[] Detalle;
+        public bool Directa { get; set; }
     }
     public class Tarifas
     {
@@ -429,6 +437,7 @@ namespace TrazabilidadJansa.clases
         public int unidad { get; set; }
         public double peso { get; set; }
         public int seccion { get; set; }
+        public int rack { get; set; }
         public string no_controlS { get; set; }
         public double cantidad_salida { get; set; }
         public int USER { get; set; }
@@ -443,7 +452,7 @@ namespace TrazabilidadJansa.clases
         public bool Damage { get; set; }
         public bool HAZMAT { get; set; }
         public string STATUS { get; set; }
-        public DateTime EXPIRATIONDATE { get; set; }
+        public string EXPIRATIONDATE { get; set; }
         public int cantidad_retencion { get; set; }
         public string codigo_retencion { get; set; }
         public string lote_tarima { get; set; }
@@ -452,5 +461,8 @@ namespace TrazabilidadJansa.clases
         public int CANTIDAD_RENTENCION { get; set; }
         public string LOTE { get; set; }
         public string HAZMAT_CODE { get; set; }
+
+        public int Row { get; set; }
+        public int ParteID { get; set; }
     }
 }

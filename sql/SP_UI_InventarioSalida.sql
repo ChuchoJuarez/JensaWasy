@@ -1,117 +1,113 @@
-IF EXISTS (SELECT name FROM sysobjects WHERE name = 'SP_UI_Usuarios' AND type = 'P')
+IF EXISTS (SELECT name FROM sysobjects WHERE name = 'sp_inventarioDesalida' AND type = 'P')
 BEGIN
-	DROP PROCEDURE SP_UI_Usuarios;
+	DROP PROCEDURE sp_inventarioDesalida;
 END
 GO
-CREATE PROCEDURE SP_UI_Usuarios
+
+CREATE PROCEDURE sp_inventarioDesalida
 (
-@Id  as int,
-@Nombre as varchar(50),
-@UserN as varchar(8),
-@Clave as varchar(8),
-@Tipo as int,
-@Nivel as int,
-@Interno as int,
-@Area as int,
-@Oficina as int,
-@Email as varchar(50),
-@Cel as varchar(25),
-@Activo as int,
-@User as int,
-@Del as int
+    @Accion NVARCHAR(10), -- 'INSERT', 'UPDATE', 'DELETE', 'SELECT'
+    @ID INT = NULL,
+    @ID_INV INT = NULL,
+    @no_controls VARCHAR(25) = NULL,
+    @no_parte VARCHAR(35) = NULL,
+    @descripcion VARCHAR(250) = NULL,
+    @unidad INT = NULL,
+    @Cantidad_Salida FLOAT = NULL,
+    @UserAdd INT = NULL,
+    @Bodega INT = NULL,
+    @Peso FLOAT = NULL,
+    @Serie VARCHAR(20) = NULL,
+    @Seccion INT = NULL,
+    @numero_referencia VARCHAR(25) = NULL,
+    @no_controle VARCHAR(25) = NULL,
+    @cantidad_bulto FLOAT = NULL,
+    @unidad_bulto INT = NULL,
+    @LOTE_TARIMA VARCHAR(20) = NULL,
+    @LOTE_CLIENTE VARCHAR(20) = NULL,
+    @LOTE VARCHAR(20) = NULL,
+    @TARIMA INT = NULL,
+    @PACKLIST VARCHAR(40) = NULL,
+    @Pallet VARCHAR (40) = NULL
 )
 WITH ENCRYPTION
 AS
 BEGIN
-  
 BEGIN TRY  
+    BEGIN TRANSACTION;
 
+    IF @Accion = 'INSERT'
+    BEGIN
+        INSERT INTO inventarioDesalida (
+            ID_INV, no_controls, no_parte, descripcion, unidad, Cantidad_Salida,
+            DateAdd, UserAdd, Bodega, Peso, Serie, Seccion,
+            numero_referencia, no_controle, cantidad_bulto, unidad_bulto,
+            LOTE_TARIMA, LOTE_CLIENTE, LOTE, TARIMA, PACKLIST, no_pallet
+        )
+        VALUES (
+            @ID_INV, @no_controls, @no_parte, @descripcion, @unidad, @Cantidad_Salida,
+             GETDATE(), @UserAdd, @Bodega, @Peso, @Serie, @Seccion,
+            @numero_referencia, @no_controle, @cantidad_bulto, @unidad_bulto,
+            @LOTE_TARIMA, @LOTE_CLIENTE, @LOTE, @TARIMA, @PACKLIST, @Pallet
+        );
 
-if @Id =0
-begin 
+        SELECT @ID = SCOPE_IDENTITY();
+        SELECT 1 AS Exito, CONVERT(VARCHAR(10),@ID) + '-Exit Inventory Register successfully' AS Descripcion;
+    END
+    ELSE IF @Accion = 'UPDATE'
+    BEGIN
+        UPDATE inventarioDesalida SET
+            ID_INV = @ID_INV,
+            no_controls = @no_controls,
+            no_parte = @no_parte,
+            descripcion = @descripcion,
+            unidad = @unidad,
+            Cantidad_Salida = @Cantidad_Salida,
+            no_pallet = @Pallet,
+            UserAdd = @UserAdd,
+            Bodega = @Bodega,
+            Peso = @Peso,
+            Serie = @Serie,
+            Seccion = @Seccion,
+            numero_referencia = @numero_referencia,
+            no_controle = @no_controle,
+            cantidad_bulto = @cantidad_bulto,
+            unidad_bulto = @unidad_bulto,
+            LOTE_TARIMA = @LOTE_TARIMA,
+            LOTE_CLIENTE = @LOTE_CLIENTE,
+            LOTE = @LOTE,
+            TARIMA = @TARIMA,
+            PACKLIST = @PACKLIST
+        WHERE ID = @ID;
 
-        DECLARE @EXIST INTEGER=0
-		SELECT @EXIST= count(*) FROM Usuarios_General WHERE 
-		Email=@Email 
+        SELECT 1 AS Exito, CONVERT(VARCHAR(10),@ID) + '-Updated Exit Inventory successfully' AS Descripcion;
+    END
+    ELSE IF @Accion = 'DELETE'
+    BEGIN
+        DELETE FROM inventarioDesalida
+        WHERE ID = @ID;
+        
+        SELECT 1 AS Exito, 'Deleted Exit Inventory successfully' AS Descripcion;
+    END
+    ELSE IF @Accion = 'SELECT'
+    BEGIN
+        SELECT *
+        FROM inventarioDesalida
+        WHERE ID = @ID OR @ID IS NULL;
+    END
+    ELSE
+    BEGIN
+        SELECT 0 AS Exito, 'Invalid Action' AS Descripcion;
+    END
 
-		IF @EXIST=0
-		begin 
-		Insert into Usuarios_General (
-				Nombre,
-				UserN,
-				Clave,			
-				Tipo,
-				Nivel,
-				Interno,
-				Area,
-				Oficina,
-				User_Reg,
-				Activo,
-				Email,
-				Cel
-				)
-				values (
-				@Nombre,
-				@UserN,
-				@Clave,				
-				@Tipo,
-				@Nivel,
-				@Interno,
-				@Area,
-				@Oficina,
-				@User,
-				@Activo,
-				@Email,	
-				@Cel
-				)
-				Select 1 as Exito, 'User Add successfully' as Descripcion
-		end 
-		else
-		begin 		
-			Select 0 as Exito, 'This email added previously, please verify with the system administrator' as Descripcion
-		end 
-				
-
-end 
-else 
-
-begin 
-
-if @Del=1
-begin 
-Delete from Usuarios_General where id =@Id
-Select 1 as Exito, 'User deleted successfully' as Descripcion
-end 
-
-else 
-begin 
-				 update Usuarios_General set 
-				Nombre =@Nombre,
-				UserN=@UserN,
-				Clave=@Clave,			
-				Tipo=@Tipo,
-				Nivel=@Nivel,
-				Interno=@Interno,
-				Area=@Area,
-				Oficina=@Oficina,
-				Activo=@Activo,
-				Email=@Email,
-				Cel=@Cel,
-				fecha_up = getdate(),
-				User_Up = @User
-				where Id =@Id ;
-				Select 1 as Exito, 'Updated user successfully' as Descripcion
-end    
-
-end 
-COMMIT TRANSACTION 
+    COMMIT TRANSACTION;
 END TRY  
 BEGIN CATCH  
-   Select 0 as Exito, ERROR_MESSAGE() as Descripcion
-   	ROLLBACK TRANSACTION;
+    SELECT 0 AS Exito, ERROR_MESSAGE() AS Descripcion;
+    ROLLBACK TRANSACTION;
 END CATCH;   
-
 END
 GO
-GRANT EXEC ON SP_UI_Usuarios TO Public;
+
+GRANT EXEC ON sp_inventarioDesalida TO Public;
 GO

@@ -1,19 +1,28 @@
-IF EXISTS (SELECT name FROM sysobjects WHERE name = 'spD_Detentry' AND type = 'P')
+IF EXISTS (SELECT name FROM sysobjects WHERE name = 'spD_DDataLlegada' AND type = 'P')
 BEGIN
-	DROP PROCEDURE spD_Detentry;
+	DROP PROCEDURE spD_DDataLlegada;
 END
 GO
-CREATE PROCEDURE spD_Detentry
+CREATE PROCEDURE spD_DDataLlegada
 (
-   @noControl VARCHAR (25) = ''
+   @IdLlegada int,
+   @Op int
 
 )
 WITH ENCRYPTION
 AS
 BEGIN
-		Delete from inventariovivo where  no_control = @noControl;
+if @Op = 1
+begin 
+Delete from [dbo].[llegadas_files] where  Llegadaid = @IdLlegada;
+end 
+else 
+begin 
+Delete from [dbo].[Llegadas_guias_registro] where  id_registro = @IdLlegada;
+end 
+		
 
 END
 GO
-GRANT EXEC ON spD_Detentry TO Public;
+GRANT EXEC ON spD_DDataLlegada TO Public;
 GO

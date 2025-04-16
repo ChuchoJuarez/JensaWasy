@@ -9,11 +9,15 @@ var vCros = 0;
 var vInvoice = 0;
 $(document).ready(function () {
 
-    $('#pagename').html('Welcome');
+    $('#pagename').html('RB Entry Report');
     var TimeSet = setInterval(QueHoraEs, 1000);
     IniciaFechas();
     CargarListado(1);
-
+    ComboSelectAvanceV4('ddlcliente', "Filter Customer", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Clientes', '[Key]', 'Name', '', '', '');
+    $("#ddlcliente").append(
+       "<option value=''>All Custumers</option>"
+    );
+    $("#ddlcliente").val('').trigger('change');
     $("#docsfiles").on('change', function (e) {
         var files = $('#docsfiles')[0].files;
         $("#idfilename").html(files[0].name);
@@ -62,7 +66,7 @@ function IniciaFechas() {
         CargarListado(1);
     });
 }
-function CargarListado(Tipo) {
+function CargarListado(Tipo, TipoR = 1) {
     ConfigTblColumns = [
         {
             "targets": [0],
@@ -83,7 +87,7 @@ function CargarListado(Tipo) {
     nodofx = {}
     var tabla = "";
     var encabezado = "";
-    switch (Tipo) {
+    switch (TipoR) {
         case 1:
             tabla = "tblpo";
             encabezado = "encabezadopo";
@@ -107,15 +111,49 @@ function CargarListado(Tipo) {
         default:
             break;
     }
-    var dat = JSON.stringify({
+
+    var Objte = {
+        StrTipo: "Emb",
         TipoOpcion: Tipo,
         StrFechaInicio: $('#txtFechaInicial').val(),
         StrFechaFinal: $('#txtFechaFinal').val(),
-        PedEmb: 0,
         StrReferencia: '',
-
-    });
-
+        StrTipoArribo: '',
+        StrReporte: $('#txtsinfacturar').prop('checked') ? 1 : 0,
+        PedEmb: $('#txtsinstatemant').prop('checked') ? 1 : 0,
+        ClienteID: $('#ddlcliente').val() == null ? '' : $('#ddlcliente').val(),
+    };
+    if (Tipo == 2) {
+        var dataBuscada = "";
+        if ($('#porentry').prop('checked')) {
+            dataBuscada = "Entry";
+        }
+        else if ($('#portrafico').prop('checked')) {
+            dataBuscada = "Traffic"
+        }
+        if ($("#txtsearchdata").val().trim().length == 0) {
+            MensajeToast("Atention", "Please enter data search for " + dataBuscada, 'warning');
+            $("#txtsearchdata").focus();
+            return;
+        }
+        if (dataBuscada == 'Entry') {
+            if ($("#txtsearchdata").val().trim().includes('-')) {
+                var arr = $("#txtsearchdata").val().trim().split('-');  
+                if (arr.length == 3) {
+                    Objte.StrReferencia = arr[1].trim();
+                } else {
+                    MensajeToast("Atention", "Please enter a entry no valid", 'warning');
+                    $("#txtsearchdata").focus();
+                }
+            } else {
+                Objte.StrReferencia = $("#txtsearchdata").val().trim();
+            }
+           
+        } else {
+            Objte.StrTipoArribo = $("#txtsearchdata").val().trim();
+        }
+    }
+    var dat = JSON.stringify(Objte);
     var data = { datos: dat };
     CargarTablaGenericaV4FxMonitor(JSON.stringify(data), tabla,
         '../services/Jensa.asmx/ReporteInicialDs', ConfigTblColumns,

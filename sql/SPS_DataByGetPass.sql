@@ -16,8 +16,35 @@ BEGIN TRY
 
 if @Type = 1
 begin 
-select * from Llegadas_registro where NumOperacion = @Control
+select * from Llegadas_registro where NumOperacion = @Control and isnull(salio,0) = 0
 end 
+else if @Type = 3
+
+begin 
+select * from Llegadas_registro where id = convert(int, @Control)  and isnull(salio,0) = 0
+end 
+
+else if @Type = 11
+
+begin 
+select * from Llegadas_registro where NumOperacion = @Control 
+end 
+
+else if @Type = 4
+
+begin 
+select lr.Id as 'ID',
+lr.LlegadaId as 'GateID',
+lr.FilenameDoc,
+lr.[Base64] as B64,
+td.Descripcion as 'Type',
+lr.TipoFile
+from [dbo].[llegadas_files] lr
+left join [cto_tipo_filespass] td on lr.TipoFile = td.id
+where  lr.llegadaid = convert(int, @Control) 
+
+end 
+
 else 
 begin 
 select * from Llegadas_guias_registro where  Id_Registro = convert(int, @Control) 

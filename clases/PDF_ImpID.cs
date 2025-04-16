@@ -27,7 +27,7 @@ namespace TrazabilidadJansa.clases
             foreach (DataRow dr in dt.Rows)
             {
                 document.NewPage();
-                Font _standardFont = new Font(Font.FontFamily.HELVETICA, 8, Font.NORMAL, BaseColor.BLACK);
+                Font _standardFont = new Font(Font.FontFamily.COURIER, 8, Font.NORMAL, BaseColor.BLACK);
                 PdfPTable table;
                 PdfPCell cell;
 
@@ -43,9 +43,9 @@ namespace TrazabilidadJansa.clases
                    document.Add(EmpresaData.HeaderEmpresa(StrBodega, document));*/
                 cell = new PdfPCell();
                 //DescB
-                //cell = new PdfPCell(new Paragraph("Pallet/bundle:", FontFactory.GetFont(FontFactory.HELVETICA, 12, Font.BOLD)));
+                //cell = new PdfPCell(new Paragraph("Pallet/bundle:", FontFactory.GetFont(FontFactory.COURIER, 12, Font.BOLD)));
 
-                cell = new PdfPCell(new Paragraph("RECICLADOS K", FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.BOLD)));
+                cell = new PdfPCell(new Paragraph("RECICLADOS K", FontFactory.GetFont(FontFactory.COURIER, 10, Font.BOLD)));
                 cell.BorderWidth = 0;
                 cell.BorderColor = new iTextSharp.text.BaseColor(207, 145, 144);
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
@@ -53,13 +53,13 @@ namespace TrazabilidadJansa.clases
                 table.AddCell(cell);
 
 
-                cell = new PdfPCell(new Paragraph("TEXAS CASH CARD", FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.BOLD)));
+                cell = new PdfPCell(new Paragraph("TEXAS CASH CARD", FontFactory.GetFont(FontFactory.COURIER, 10, Font.BOLD)));
                 cell.BorderWidth = 0;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 table.AddCell(cell);
 
 
-                cell = new PdfPCell(new Paragraph("619 E Saunders St, Laredo TX 78041", FontFactory.GetFont(FontFactory.HELVETICA, 8, Font.ITALIC, BaseColor.GRAY)));
+                cell = new PdfPCell(new Paragraph("619 E Saunders St, Laredo TX 78041", FontFactory.GetFont(FontFactory.COURIER, 8, Font.ITALIC, BaseColor.GRAY)));
                 cell.BorderWidth = 0;
                 cell.Border = Rectangle.TOP_BORDER;
                 cell.BorderColorTop = BaseColor.GRAY;
@@ -67,7 +67,7 @@ namespace TrazabilidadJansa.clases
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 table.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph("Reg #2780417", FontFactory.GetFont(FontFactory.HELVETICA, 8, Font.ITALIC, BaseColor.GRAY)));
+                cell = new PdfPCell(new Paragraph("Reg #2780417", FontFactory.GetFont(FontFactory.COURIER, 8, Font.ITALIC, BaseColor.GRAY)));
                 cell.BorderWidth = 0;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 table.AddCell(cell);
@@ -112,27 +112,27 @@ namespace TrazabilidadJansa.clases
                 table.SetWidthPercentage(widthIs, document.PageSize);
                 cell = new PdfPCell(new Paragraph(dr["PrimerNombre"].ToString() + " " +
                     dr["SegundoNombre"].ToString() + " " +
-                    dr["Apellidos"].ToString(), FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.BOLD)));
+                    dr["Apellidos"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.BOLD)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 tinterna.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph("ID # " + dr["ID"].ToString(), FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.BOLD)));
+                cell = new PdfPCell(new Paragraph("ID # " + dr["ID"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.BOLD)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 tinterna.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph("EXPIRES " + dr["Fex"].ToString(), FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.BOLD, BaseColor.RED)));
+                cell = new PdfPCell(new Paragraph("EXPIRES " + dr["Fex"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.BOLD, BaseColor.RED)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 tinterna.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph(dr["Direccion"].ToString(), FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.BOLD)));
+                cell = new PdfPCell(new Paragraph(dr["Direccion"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.BOLD)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 tinterna.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph(dr["CdContat"].ToString() + " " + dr["CP"].ToString(), FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.BOLD)));
+                cell = new PdfPCell(new Paragraph(dr["CdContat"].ToString() + " " + dr["CP"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.BOLD)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 tinterna.AddCell(cell);

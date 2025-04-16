@@ -16,7 +16,7 @@ namespace TrazabilidadJansa.clases
     {
         public PdfPTable HeaderEmpresa(string BodegaID, Document Doc)
         {
-            SQLDBConn.Crearconexion("AduanaConnection");
+            SQLDBConn.Crearconexion("ConectJensa");
             DataTable Info = SQLDBConn.DevolverTabla("select oficina as Nombre,direccion + ' ' + direccion2 as Direccion" +
                 " ,ciudad_estado + ' ' + pais as Cd,'Zip:' + cp as CP" +
                 " ,'Ph: ' + telefono as Tel,pagina_web, ImprimeHeaderReportes,  ImprimeLogoReportes," +
@@ -32,11 +32,11 @@ namespace TrazabilidadJansa.clases
                 if ((bool)Info.Rows[0]["ImprimeHeaderEtiqueta"])
                 {
                     PdfPCell cell = new PdfPCell();
-                    cell = new PdfPCell(new Paragraph(Info.Rows[0]["Nombre"].ToString(), FontFactory.GetFont(FontFactory.HELVETICA, 6, Font.BOLD)));
+                    cell = new PdfPCell(new Paragraph(Info.Rows[0]["Nombre"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 6, Font.BOLD)));
                     cell.Border = 0;
                     cell.HorizontalAlignment = Element.ALIGN_CENTER;
                     Header.AddCell(cell);
-                    cell = new PdfPCell(new Paragraph(Info.Rows[0]["Direccion"].ToString()+" "+ Info.Rows[0]["CP"].ToString(), FontFactory.GetFont(FontFactory.HELVETICA, 5, Font.BOLD)));
+                    cell = new PdfPCell(new Paragraph(Info.Rows[0]["Direccion"].ToString()+" "+ Info.Rows[0]["CP"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 5, Font.BOLD)));
                     cell.Border = Rectangle.BOTTOM_BORDER;
                     cell.HorizontalAlignment = Element.ALIGN_CENTER;
                     Header.AddCell(cell);                  
@@ -44,7 +44,7 @@ namespace TrazabilidadJansa.clases
                 else
                 {
                     PdfPCell cell = new PdfPCell();
-                    cell = new PdfPCell(new Paragraph("\n ", FontFactory.GetFont(FontFactory.HELVETICA, 8, Font.BOLD)));
+                    cell = new PdfPCell(new Paragraph("\n ", FontFactory.GetFont(FontFactory.COURIER, 8, Font.BOLD)));
                     cell.Border = 0;
                     cell.HorizontalAlignment = Element.ALIGN_CENTER;
                     Header.AddCell(cell);

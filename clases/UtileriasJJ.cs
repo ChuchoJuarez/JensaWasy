@@ -10,6 +10,8 @@ using System.Drawing;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using iTextSharp.text;
+using iTextSharp.text.pdf;
 
 namespace TrazabilidadJansa.clases
 {
@@ -31,6 +33,20 @@ namespace TrazabilidadJansa.clases
                 rows.Add(row);
             }
             return serializer.Serialize(rows);
+        }
+        public static string ListaMailsInternosNotificacion(string Tipo)
+        {
+            string MailList = "";
+            SQLDBConn.Crearconexion("ConectJensa");
+            DataTable listaContactos = SQLDBConn.DevolverTabla("Select Usuemail from tblUsua where " + Tipo + " = 1");
+            if (listaContactos.Rows.Count > 0)
+            {
+                foreach (DataRow Dr in listaContactos.Rows)
+                {
+                    MailList += Dr["Usuemail"].ToString() + ";";
+                }
+            }
+            return MailList.Remove(MailList.Length - 1, 1);
         }
         public static DataTable TableResults(string query, string conectstring)
         {
@@ -252,6 +268,17 @@ namespace TrazabilidadJansa.clases
     }
 
 
+    public class DottedBorderCellEvent : IPdfPCellEvent
+    {
+        public void CellLayout(PdfPCell cell, iTextSharp.text.Rectangle position, PdfContentByte[] canvases)
+        {
+            PdfContentByte canvas = canvases[PdfPTable.LINECANVAS];
+            canvas.SetLineWidth(1);
+            canvas.SetLineDash(1, 2, 0); // Patrón de puntos: 1f de longitud, 2f de espacio
+            canvas.Rectangle(position.Left, position.Bottom, position.Width, position.Height);
+            canvas.Stroke();
+        }
+    }
 
     public class StandardResponse
     {

@@ -1,19 +1,6 @@
 
 $(document).ready(function () {
-    //const Sesion = localStorage.getItem('session');
-    //if (Sesion) {
-    //    datosSesion = JSON.parse(localStorage.session);
-    //  // console.log(datosSesion);
-    //    buscaCia();
-    //    ahusuario = datosSesion.Nombre;
-    //    $('#lbluser').html(ahusuario /*+ " | "*/);
-    //    $('#lbluser2').html(ahusuario /*+ " | "*/);
-    //    $('[data-bs-toggle="tooltip"]').tooltip({ trigger: 'hover' });
-    //    $("#panelReporteador").load('Visor2.html');
-    //    IniciarIdiomaint();
-    //} else {
-    //    window.location.href = "../default.aspx";
-    //}
+   
     var JensaCookie = getCookie("JensaCookie");
 
     if (JensaCookie == null) {
@@ -35,6 +22,7 @@ $(document).ready(function () {
         ahusuario = datosSesion.Nombre;
         $('#lbluser').html(ahusuario /*+ " | "*/);
         $('#lbluser2').html(ahusuario /*+ " | "*/);
+        $('#userspan').html(ahusuario /*+ " | "*/);        
         $('[data-bs-toggle="tooltip"]').tooltip({ trigger: 'hover' });
         $("#panelReporteador").load('Visor2.html');
         //IniciarIdiomaint();
@@ -47,10 +35,182 @@ $(document).ready(function () {
     });
     GetTipoCambioAPI();
     QueFechaEs();
-
+    const myModalEl = document.getElementById('ModalCharge')
+    myModalEl.addEventListener('show.bs.modal', event => {
+        totalSpnCargos = 0;
+        ComboSelect2BasicolocalCargos("txtresp", "Select", "-1");
+        ComboSelectAvanceV4("txtcharge", "Select a Charge", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cto_gastos', 'Id', 'Descrpcion', '', '', '');
+        CargarCargosReferencia();
+    })
 
 });
+function AbriCargos(Control, or = 0, Bodega = null, ReferenciaS = null, ClienteID = null) {
+    $("#spncontrol").html(Control);
+    if (or == 1) {
+        $("#txtclienteid").val(ClienteID);
+        $("#spnreferencia").html(ReferenciaS);
+    }    
+    $('#ModalCharge').modal('show');
+}
 
+
+var totalSpnCargos = 0;
+function AccionCargo(Opcion, ID) {
+    var del = 0;
+    if (Opcion == 2) {
+        del = 1;
+    }
+    try {
+        var data = { datos: JSON.stringify(CrearObj(del, ID)) };
+        consumirAjax("POST", "../services/Jensa.asmx/AbmCharges", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+            if (respuesta.Success === true) {
+                var msh = 'was added.';
+                if (respuesta.ErrorMessage == "UPDATE") {
+                    msh = 'was updated.';
+                }
+                MensajeToast("Success", "Charge " + msh + " succesfully", "success");
+                CargarCargosReferencia();
+            } else {
+                MensajeToast("Error", respuesta.ErrorMessage, "error");
+            }
+        });
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+}
+
+function ImpresionRecibo(ID) {
+    var params = {};
+    params.StrReferencia = $("#spncontrol").html();
+    params.ClienteID = ID;
+    params.StrBodega = 1;
+    try {
+        var data = { datos: JSON.stringify(params) };
+
+        consumirAjax("POST", "../services/Jensa.asmx/ChargeInvoice", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+            if (respuesta.Success == false) {
+            } else {
+                $("#framereporte").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
+                $("#ModalReporteador").modal('show');
+            }
+        });
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+}
+
+function ImpresionRecibos() {
+    var params = {};
+    params.StrReferencia = $("#spncontrol").html();
+    params.ClienteID = 0;
+    params.StrBodega = 1;
+    try {
+        var data = { datos: JSON.stringify(params) };
+
+        consumirAjax("POST", "../services/Jensa.asmx/ChargeInvoice", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+            if (respuesta.Success == false) {
+
+
+            } else {
+                $("#framereporte").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
+                $("#ModalReporteador").modal('show');
+            }
+        });
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+}
+
+function CrearObj(Del, ID) {
+    var ElementoCargo = {};
+    ElementoCargo.StrUsuario = datosSesion.ID;
+    ElementoCargo.Delete = Del;
+    ElementoCargo.ID = ID;
+    ElementoCargo.Bodega = 1;
+    ElementoCargo.ClienteID = $("#txtClienteID").val();
+    ElementoCargo.Control = $("#spncontrol").html().trim();
+    ElementoCargo.Referencia = $("#spnreferencia").html().trim();
+    ElementoCargo.Mpg = "";
+    if (ID > 0) {
+        ElementoCargo.Cantidad = $("#txtcantidad" + ID).val();
+        ElementoCargo.Para = $("#txtresps" + ID).val();
+        ElementoCargo.Responsable = $("#txtrespd" + ID).val();
+        //ElementoCargo.Mpg = $("#txtmpg" + ID).val();
+        ElementoCargo.Concepto = 0;
+    } else {
+        ElementoCargo.Concepto = $("#txtcharge").val();
+        ElementoCargo.Cantidad = $("#txtcantidad").val();
+        ElementoCargo.Para = $("#txtto").val();
+        ElementoCargo.Responsable = $("#txtresp").val();
+        //ElementoCargo.Mpg = $("#txtmpg").val();
+    }
+    return ElementoCargo;
+}
+function CargarCargosReferencia() {
+    $('#bodycargos').children().remove();
+    totalSpnCargos = 0;
+    $("#totalcargosspn").html(totalSpnCargos);
+    var ResultCargos = AjaxCallSinMSJ('POST', '../services/Jensa.asmx/GetCharges', JSON.stringify({ Control: $("#spncontrol").html() }), false, true);
+    if (ResultCargos) {
+        if (ResultCargos.length > 0) {
+
+
+            $.map(ResultCargos, (item, key) => {
+
+                var html = "<tr>" +
+                    "<td style='font-size:smaller'><label>" + item.Concepto + "</label></td>" +
+                    "<td style='font-size:smaller;'><input type='text' class='form-control' id='txtcantidad" + item.ID + "' value='" + item.Cantidad + "' /></td>" +
+                    "<td style='font-size:smaller;'><input type='text' class='form-control' readonly id='txtcosto" + item.ID + "' value='" + item.Costo + "' /></td>" +
+                    "<td style='font-size:smaller;'><input type='text' class='form-control' readonly id='txttotal" + item.ID + "' value='" + item.Total + "' /></td>" +
+                    "<td style='font-size:smaller'><input type='text' class='form-control' id='txtresps" + item.ID + "' value='" + item.Para + "' /></td>" +
+                    "<td style='font-size:smaller;'>" +
+                    "<select type='text' class='form-control' id='txtrespd" + item.ID + "' value='" + item.Responsable + "'>";
+                //console.log(item.Responsable);
+                if (item.Responsable == 1) {
+                    html += "<option value='1' selected>Customer</option>" +
+                        "<option value= '2'>Supplier</option>" +
+                        "<option value= '3'>Forwarding</option>";
+                } else if (item.Responsable == 2) {
+                    html += "<option value='1'>Customer</option>" +
+                        "<option value= '2' selected>Supplier</option>" +
+                        "<option value= '3'>Forwarding</option>";
+                } else {
+                    html += "<option value='1'>Customer</option>" +
+                        "<option value= '2' >Supplier</option>" +
+                        "<option value= '3' selected> Forwarding</option>";
+                }
+
+                html += "</select>" +
+                    "</td>" +
+                    //  "<td style='font-size:smaller;'><input type='text' class='form-control' id='txtmpg" + item.ID + "' value='" + item.Mpg + "' /></td>" +
+                    "<td style='font-size:smaller; '>" +
+                    "<div class='btn-group btn-group-sm' role='group' aria-label='Small button group'>" +
+                    "<button type='button' class='btn btn-outline-success' onclick='AccionCargo(1," + item.ID + ")'><span class='fas fa-save'></span></button>" +
+                    "<button type='button' class='btn btn-outline-danger' onclick='AccionCargo(2," + item.ID + ")'><span class='fas fa-trash'></span></button>" +
+                    "<button type='button' class='btn btn-outline-primary' onclick='ImpresionRecibo(" + item.ID + ")'><span class='fas fa-print'></span></button>" +
+                    "</div>" +
+                    "</td>" +
+                    "</tr>";
+                //  console.log(html);
+                totalSpnCargos += item.Total;
+                $('#bodycargos').append(html);
+            });
+            $("#totalcargosspn").html(totalSpnCargos);
+        }
+    }
+}
 function buscaCia() {
     try {
         consumirAjax("POST", "../services/Jensa.asmx/buscaNomCIA", "", (result) => {

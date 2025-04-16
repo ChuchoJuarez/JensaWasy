@@ -34,7 +34,8 @@ CREATE PROCEDURE SP_UI_Entrada
     @Fecha_Descar DATE = NULL,
     @IniD VARCHAR(8) = NULL,
     @FinD VARCHAR(8) = NULL,
-    @CAPTURAFINALIZADA BIT = NULL
+    @CAPTURAFINALIZADA BIT = NULL,
+    @Transbordo bit =0
 )
 WITH ENCRYPTION
 AS
@@ -47,13 +48,15 @@ BEGIN TRY
             control, bodegaId, fecha_llegada, hora_llegada, cliente, bl, factura,
             referencia_cliente, entrada, linea, caja, sellos, comentarios, total_tarimas,
             USER_ADD, numero_orden, po, danada, pl,
-            UnidadG, Status, Directo, Total_Tarimas2, Fecha_Descargo, IniD, FinD, CAPTURAFINALIZADA,gate_pass
+            UnidadG, Status, Directo, Total_Tarimas2, Fecha_Descargo, IniD, FinD,
+            CAPTURAFINALIZADA,gate_pass, Transbordo
         )
         VALUES (
             @control, @bodegaId, @fecha_llegada, @hora_llegada, @cliente, @bl, @factura,
             @referencia_cliente, @entrada, @linea, @caja, @sellos, @comentarios, @total_tarimas,
             @USER, @numero_orden, @po, @danada, @pl,
-            @UnidadG, @Status, @Directo, @Total_Tarimas2, @Fecha_Descar, @IniD, @FinD, @CAPTURAFINALIZADA,@gate_pass
+            @UnidadG, @Status, @Directo, @Total_Tarimas2, @Fecha_Descar, 
+            getdate(), @FinD, @CAPTURAFINALIZADA,@gate_pass, @Transbordo
         );
 		SELECT @ID = SCOPE_IDENTITY()
 
@@ -81,6 +84,7 @@ BEGIN TRY
             USER_UPDATE = @USER,
             DATE_UPDATE = getdate(),
             numero_orden = @numero_orden,
+            gate_pass = @gate_pass,
             po = @po,
             danada = @danada,
             pl = @pl,
@@ -89,11 +93,18 @@ BEGIN TRY
             Directo = @Directo,
             Total_Tarimas2 = @Total_Tarimas2,
             Fecha_Descargo = @Fecha_Descar,
-            IniD = @IniD,
-            FinD = @FinD,
-            CAPTURAFINALIZADA = @CAPTURAFINALIZADA
+            CAPTURAFINALIZADA = @CAPTURAFINALIZADA,
+            Transbordo = @Transbordo
         WHERE ID = @ID;
-		Select 1 as Exito, 'Updated Entry successfully' as Descripcion
+        if @CAPTURAFINALIZADA = 1
+        begin
+         UPDATE Entrada
+         SET FinD =getdate()
+         WHERE ID = @ID;
+        end 
+
+
+		Select 1 as Exito, convert(varchar(10),@ID)+ '-Updated Entry successfully' as Descripcion
     END
     ELSE IF @Accion = 'DELETE'
     BEGIN

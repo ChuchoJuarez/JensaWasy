@@ -171,7 +171,7 @@
 
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal"><span class="fas fa-times"></span>&nbsp;Cerrar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span class="fas fa-times"></span>&nbsp;Cerrar</button>
             </div>
         </div>
     </div>

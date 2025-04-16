@@ -18,7 +18,7 @@ using System.Configuration;
 public class Llegada
 {
     public string NumOperacion;
-    public string NumVehiculo;
+    public string Caja;
     public string NumVehiculoTrk;    
     public int TipoVehiculo;
     public int Linea;
@@ -32,7 +32,13 @@ public class Llegada
     public string LicenciaChofer;
     public string TelChofer;
     public int Umc;
+    public int Motivo;
+    public string Placas_Caja;
+    public string Placas_truck;
+    public string Sello;
     public Llegada_files[] FilesLlegada;
-
-
+    public string OC="";
+    public int User = 0;
+    public int Id = 0;
+    public int Del = 0;
 }
