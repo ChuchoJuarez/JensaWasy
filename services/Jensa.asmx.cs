@@ -17,7 +17,6 @@ using Org.BouncyCastle.Asn1.Crmf;
 using System.Web.Script.Serialization;
 using Newtonsoft.Json.Linq;
 using System.Web.DynamicData;
-using Pdf417DecoderLibrary;
 using System.Drawing;
 using ZXing;
 using ZXing.Common;
