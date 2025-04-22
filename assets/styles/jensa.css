@@ -1375,3 +1375,72 @@ table.dataTable.table-striped > tbody > tr.even.selected > * {
 .colored-toast .swal2-html-container {
     color: black;
 }
+/* Estilos para el carrusel en móviles */
+@media (max-width: 768px) {
+    .swal-carousel-popup {
+        padding: 0;
+        max-width: 95%;
+    }
+
+    .swal-carousel-container {
+        overflow: hidden;
+    }
+
+    #fotosCarousel {
+        max-height: 70vh;
+    }
+
+        #fotosCarousel .carousel-item img {
+            max-height: 60vh;
+            object-fit: contain;
+        }
+
+        #fotosCarousel .btn-danger {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.8rem;
+        }
+}
+
+/* Estilos para el carrusel */
+.custom-carousel-popup {
+    max-width: 100%;
+}
+
+.carousel-indicators {
+    bottom: auto;
+    top: 10px;
+    margin-bottom: 15px;
+}
+
+    .carousel-indicators [data-bs-target] {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin: 0 4px;
+    }
+
+.img-carousel {
+    max-height: 60vh;
+    object-fit: contain;
+}
+
+/* Estilos específicos para móviles */
+@media (max-width: 768px) {
+    .custom-carousel-popup {
+        padding: 0.5rem;
+    }
+
+    .carousel-indicators {
+        top: 5px;
+    }
+
+    .btn-danger {
+        padding: 0.35rem 0.7rem;
+        font-size: 0.9rem;
+        margin-bottom: 25px !important;
+    }
+
+    .position-absolute.bottom-0 {
+        bottom: 15px !important;
+    }
+}

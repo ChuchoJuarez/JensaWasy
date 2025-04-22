@@ -4,7 +4,11 @@ $(document).ready(function () {
     ArrayFiles = [];
     SetDialogs();
     InicializaCamara();
-    $('#selectdispositivos').select2();
+   /* $('#selectdispositivos').select2({
+        width: '100%',
+        dropdownAutoWidth: true,
+    }
+    );*/
     $('#divselectdispositivos').css('display', 'none');
     if (location.protocol === 'https:') {
         $('#divselectdispositivos').css('display', '');
@@ -12,6 +16,20 @@ $(document).ready(function () {
     if ((location.hostname === "localhost") || (location.hostname === "127.0.0.1")) {
         $('#divselectdispositivos').css('display', '');
     }
+    $('#btnAceptarFoto').click(function () {
+        if (bytesfoto) {
+            GetFile(bytesfoto, $("#txtReferenciaid").val());
+            $('#modaltomarfotos').modal('hide');
+        }
+    });
+
+    $('#btnCancelarFoto').click(function () {
+        $('#verVideo').css('display', '');
+        $('#verGaleria').css('display', 'none');
+        $('#fotogaleria').attr('src', '');
+        $video.play();
+        $('#btnAceptarFoto').hide();
+    });
 });
 function InicializaCamara() {
    /* $('#modaltomarfotos').on('hidden.bs.modal', function () {
@@ -82,18 +100,30 @@ function SetDialogs() {
     });
 }
 function TomarFoto() {
-    $Sonido.play();
-    //Pausar reproducción
-    $video.pause();
-    //Obtener contexto del canvas y dibujar sobre él
-    var contexto = $canvas.getContext("2d");
-    $canvas.width = $video.videoWidth + 800;
-    $canvas.height = $video.videoHeight + 400;
-    contexto.drawImage($video, 0, 0, $canvas.width, $canvas.height);
-     bytesfoto = $canvas.toDataURL("image/jpeg", 1); //Esta es la foto, en base 64
-    //console.log(bytesfoto);
-    GetFile(bytesfoto, $("#txtReferenciaid").val());
-  //  $('#spamcuentafotos').html((parseInt($('#spamcuentafotos').html()) + 1));
+    try {
+        $Sonido.play();
+        $video.pause();
+
+        var contexto = $canvas.getContext("2d");
+        $canvas.width = $video.videoWidth;
+        $canvas.height = $video.videoHeight;
+        contexto.drawImage($video, 0, 0, $canvas.width, $canvas.height);
+
+        bytesfoto = $canvas.toDataURL("image/jpeg", 1);
+
+        // Mostrar la foto tomada en el visor de galería
+        $('#verVideo').css('display', 'none');
+        $('#verGaleria').css('display', '');
+        $('#fotogaleria').attr('src', bytesfoto);
+
+        // No cerrar el modal automáticamente
+        // GetFile(bytesfoto, $("#txtReferenciaid").val()); // Esto lo moveremos a un botón "Aceptar"
+        $('#btnAceptarFoto').show();
+
+    } catch (e) {
+        console.error('Error al tomar foto:', e);
+        MensajeToast("Error", "Could not take photo", "error");
+    }
 }
 function getBase64(file, Num) {
     $('#verVideo').css('display', 'none');
@@ -149,8 +179,6 @@ function _getUserMedia() {
 function inciarVideo(idcontrol, desc, Typo) {
     $("#txtReferenciaid").val(desc);
     $("#txttypof").val(Typo);
-    /*console.log(idcontrol);
-    console.log(desc, location.protocol);*/
     try {
 
         if (location.protocol !== 'https:') {
@@ -170,7 +198,7 @@ function inciarVideo(idcontrol, desc, Typo) {
 
 
     } catch (e) {
-        alert('iniciar camara....' + e);
+        //alert('iniciar camara....' + e);
     }
 
 
@@ -179,6 +207,14 @@ function inciarVideo(idcontrol, desc, Typo) {
 function mostrarVideo(idcontrol, desc) {
 
     try {
+        const isUnsecureHTTP = location.protocol !== 'https:' &&
+            !(location.hostname === "localhost" || location.hostname === "127.0.0.1");
+
+        if (iOS() || isUnsecureHTTP) {
+            NoCamara(idcontrol, desc);
+            return;
+        }
+
         const $listaDeDispositivos = document.querySelector("#selectdispositivos");
         const llenarSelectConDispositivosDisponibles = () => {
             navigator
@@ -292,7 +328,8 @@ function mostrarVideo(idcontrol, desc) {
             alert("We're sorry, your browser does not support this capability.");
         }
     } catch (e) {
-        alert('Starting Camera....' + e);
+        console.error('Error al mostrar video:', e);
+        NoCamara(idcontrol, desc);
     }
 }
 

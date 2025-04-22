@@ -510,7 +510,9 @@ function GetFile(BArchivo, Tipo) {
     }
     $('#modaltomarfotos').modal('hide');
     if ($("#txttypof").val() == "CodeLic") {
-        var data = { ImgB64: BArchivo, Typo: $('input[name="radiotyplic"]:checked').val() };
+        $('#txtlicencia').html('Please take the front side of the license with your face');
+        inciarVideo('', $('#txt_num_truck').val(), 'Front License');
+      /*var data = { ImgB64: BArchivo, Typo: $('input[name="radiotyplic"]:checked').val() };
 
         consumirAjax("POST", "services/Jensa.asmx/LeerLicencia", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
@@ -526,7 +528,7 @@ function GetFile(BArchivo, Tipo) {
                 inciarVideo('', $('#txt_num_truck').val(), 'Front License');
             
            
-        });
+        });*/
 
     }
 
@@ -548,7 +550,7 @@ function VerFotos() {
 function mostrarCarousel(fotos) {
     let carouselHTML = `
     <div id="fotosCarousel" class="carousel slide" data-bs-ride="carousel">
-        <div class="carousel-indicators">`;
+        <div class="carousel-indicators mb-2">`;  // Añadí mb-2 para margen inferior
 
     // Añadir indicadores
     fotos.forEach((foto, index) => {
@@ -560,14 +562,20 @@ function mostrarCarousel(fotos) {
     // Añadir items del carrusel con botón de eliminar
     fotos.forEach((foto, index) => {
         carouselHTML += `
-        <div class="carousel-item ${index === 0 ? 'active' : ''}">
-            <img src="${foto.b64}" class="d-block w-100" alt="${foto.typef}">
+        <div class="carousel-item ${index === 0 ? 'active' : ''} position-relative">
+            <img src="${foto.b64}" class="d-block w-100 img-carousel" alt="${foto.typef}">
+            
+            <!-- Contenedor del botón con posición ajustada -->
+            <div class="position-absolute bottom-0 start-0 end-0 pb-4 mb-3 text-center">
+                <button class="btn btn-danger btn-sm shadow-sm" onclick="eliminarFoto(${foto.iden})">
+                    <i class="fas fa-trash me-1"></i> Delete
+                </button>
+            </div>
+            
+            <!-- Texto descriptivo solo en desktop -->
             <div class="carousel-caption d-none d-md-block">
                 <h5>${foto.typef}</h5>
                 <p>${foto.name}</p>
-                <button class="btn btn-danger btn-sm mt-2" onclick="eliminarFoto(${foto.iden})">
-                    <i class="fas fa-trash"></i> Delete
-                </button>
             </div>
         </div>`;
     });
@@ -588,16 +596,35 @@ function mostrarCarousel(fotos) {
     Swal.fire({
         title: 'Photos Gallery',
         html: carouselHTML,
-        width: '80%',
+        width: window.innerWidth <= 768 ? '95%' : '80%',
         showCloseButton: true,
         showConfirmButton: false,
+        customClass: {
+            popup: 'custom-carousel-popup'
+        },
         didOpen: () => {
             // Inicializar el carrusel de Bootstrap
             new bootstrap.Carousel(document.getElementById('fotosCarousel'));
+
+            // Ajustes específicos para móviles
+            if (window.innerWidth <= 768) {
+                const carousel = document.getElementById('fotosCarousel');
+                carousel.style.maxHeight = '70vh';
+
+                // Ajustar posición de los indicadores
+                const indicators = carousel.querySelector('.carousel-indicators');
+                indicators.style.bottom = 'auto';
+                indicators.style.top = '10px';
+
+                // Ajustar margen del botón
+                const deleteButtons = carousel.querySelectorAll('.btn-danger');
+                deleteButtons.forEach(btn => {
+                    btn.style.marginBottom = '20px';
+                });
+            }
         }
     });
 }
-
 // Función para eliminar foto (ahora es global)
 function eliminarFoto(iden) {
     Swal.fire({
@@ -607,6 +634,9 @@ function eliminarFoto(iden) {
         showDenyButton: true,
         confirmButtonText: 'Yes, delete',
         denyButtonText: 'Cancel',
+        customClass: {
+            container: 'swal-confirm-container'
+        }
     }).then((result) => {
         if (result.isConfirmed) {
             // Eliminar la foto del FilesArray
@@ -615,16 +645,24 @@ function eliminarFoto(iden) {
             // Eliminar la fila correspondiente en la tabla
             $(`#trfile${iden}`).remove();
 
-            MensajeToast("Success", "Photo deleted successfully", "success");
+            // Mostrar mensaje de éxito
+            Swal.fire({
+                title: 'Deleted!',
+                text: 'Photo deleted successfully',
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+            });
 
             // Volver a cargar el carrusel con las fotos actualizadas
             const fotosActualizadas = FilesArray.filter(file => file.tipofile == 1 || file.tipofile == 6);
 
             if (fotosActualizadas.length === 0) {
                 Swal.close();
-                MensajeToast("Information", "All photos have been deleted", "info");
             } else {
-                mostrarCarousel(fotosActualizadas);
+                setTimeout(() => {
+                    mostrarCarousel(fotosActualizadas);
+                }, 1500);
             }
         }
     });
