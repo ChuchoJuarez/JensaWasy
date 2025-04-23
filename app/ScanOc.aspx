@@ -11,7 +11,7 @@
                 <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-3">Trailer: &nbsp;<b id="lblcaja"></b></div>
                 <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-3" id="dvCamara" style="display:none">
                     <select id="ddlDocumento" class="form-control limpiaDdl" name="ddlDocumento" style="width: 50%;"></select>
-                    <button type="button" id="btnCamera" class="btn btn-outline-success btn-block" onclick="inciarVideo($('#ddlDocumento option:selected').val(), $('#txtNoControl').val())"><span class='fa fa-camera'></span>&nbsp;Open Camera</button>
+                    <button type="button" id="btnCamera" class="btn btn-outline-success btn-block" onclick="iniciarVideo($('#ddlDocumento option:selected').val(), $('#txtNoControl').val())"><span class='fa fa-camera'></span>&nbsp;Open Camera</button>
                 </div>
             </div>
             <div class="row p-2">

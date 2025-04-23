@@ -338,7 +338,7 @@ function ZoomElemet(ID, Tipo, Nombrepersona, IReg) {
 function EdicionData() {
     if ($("#lblModalVistaPRevia").html().includes("Foto")) {
         $('#ModalVistaPRevia').modal('hide');
-        inciarVideo($("#idreg").val(), $("#lblModalVistaPRevia").html().split('De')[1]);
+        iniciarVideo($("#idreg").val(), $("#lblModalVistaPRevia").html().split('De')[1]);
     } else if ($("#lblModalVistaPRevia").html().includes("Firma")) {
         $('#ModalVistaPRevia').modal('hide');
         LanzarFirma();

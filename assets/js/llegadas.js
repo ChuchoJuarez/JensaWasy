@@ -464,7 +464,7 @@ function FotoLicencia() {
         //var ObjR = CrearLlegadaObject();        
             $("#divlicencias").css('display', '');
             $('#txtlicencia').html('Please take the back side of the license');
-            inciarVideo('', $('#txt_num_truck').val(), 'CodeLic');
+            iniciarVideo('', $('#txt_num_truck').val(), 'CodeLic');
                
     } catch (e) {
         MensajeToast('Error', e.message, 'error');
@@ -492,46 +492,46 @@ function ImprimeCaratula(Id) {
     }
 }
 function GetFile(BArchivo, Tipo) {
-    ttf = 1;
-    if ($("#txttypof").val() == "CodeLic") {
-        ttf = 6;
-    }
-    const found = FilesArray.some(el => el.tipofile === ttf);
-    if (!found) {
-        var regsfw = $('#tblfiles tr').length;
-        var obarrn = {
-            iden: (regsfw + 1),
+    try {
+        ttf = 1;
+        if ($("#txttypof").val() == "CodeLic") {
+            ttf = 6;
+        }
+
+        // Crear un objeto para la nueva foto
+        var newFile = {
+            iden: FilesArray.length + 1,
             typef: 'image/jpeg',
             b64: BArchivo,
             name: Tipo,
             tipofile: ttf
+        };
+
+        // Verificar si ya existe una foto del mismo tipo
+        const existingIndex = FilesArray.findIndex(file => file.tipofile === ttf);
+
+        if (existingIndex >= 0) {
+            // Reemplazar la foto existente
+            FilesArray[existingIndex] = newFile;
+        } else {
+            // Agregar nueva foto
+            FilesArray.push(newFile);
         }
-        FilesArray.push(obarrn);
+
+        // Actualizar la interfaz si es necesario
+        if (ttf === 6) { // Si es foto de licencia
+            $('#txtlicencia').html('Please take the front side of the license with your face');
+            iniciarVideo('', $('#txt_num_truck').val(), 'Front License');
+        }
+
+        console.log("FilesArray actualizado:", FilesArray); // Para depuración
+
+    } catch (e) {
+        console.error("Error en GetFile:", e);
+        MensajeToast("Error", "Could not save photo", "error");
     }
+
     $('#modaltomarfotos').modal('hide');
-    if ($("#txttypof").val() == "CodeLic") {
-        $('#txtlicencia').html('Please take the front side of the license with your face');
-        inciarVideo('', $('#txt_num_truck').val(), 'Front License');
-      /*var data = { ImgB64: BArchivo, Typo: $('input[name="radiotyplic"]:checked').val() };
-
-        consumirAjax("POST", "services/Jensa.asmx/LeerLicencia", JSON.stringify(data), (result) => {
-            var respuesta = JSON.parse(result);
-
-            if (respuesta[0].Exito == "1") {
-                MensajeToast('Success', 'Data is set', 'success');
-
-            } else {
-                MensajeToast('Error', respuesta[0].Descripcion, 'error');
-            }
-
-                $('#txtlicencia').html('Please take the front side of the license with your face');
-                inciarVideo('', $('#txt_num_truck').val(), 'Front License');
-            
-           
-        });*/
-
-    }
-
 }
 function VerFotos() {
     // Filtrar solo las fotos de tipo 1 y 6

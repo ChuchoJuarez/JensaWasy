@@ -418,7 +418,7 @@
                                 </div>
                                 <div class="row p-2">
                                     <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                        <button type="button" id="btnCamera" class="btn btn-outline-success btn-block" onclick="inciarVideo($('#ddlDocumento option:selected').val(), $('#txtNoControl').val())"><span class='fa fa-camera'></span>&nbsp;Open Camera</button>
+                                        <button type="button" id="btnCamera" class="btn btn-outline-success btn-block" onclick="iniciarVideo($('#ddlDocumento option:selected').val(), $('#txtNoControl').val())"><span class='fa fa-camera'></span>&nbsp;Open Camera</button>
                                         <button style="display: none;" type="button" class="btn appFondo" id="btnSaveDocument" data-toggle="tooltip" data-placement="top" title="Save"><i class="fas fa-save"></i>&nbsp;Save</button>
                                     </div>
                                 </div>

@@ -4,11 +4,11 @@ $(document).ready(function () {
     ArrayFiles = [];
     SetDialogs();
     InicializaCamara();
-   /* $('#selectdispositivos').select2({
-        width: '100%',
-        dropdownAutoWidth: true,
-    }
-    );*/
+    /* $('#selectdispositivos').select2({
+         width: '100%',
+         dropdownAutoWidth: true,
+     }
+     );*/
     $('#divselectdispositivos').css('display', 'none');
     if (location.protocol === 'https:') {
         $('#divselectdispositivos').css('display', '');
@@ -30,26 +30,37 @@ $(document).ready(function () {
         $video.play();
         $('#btnAceptarFoto').hide();
     });
+
 });
 function InicializaCamara() {
-   /* $('#modaltomarfotos').on('hidden.bs.modal', function () {
-        $strem.getTracks().forEach(function (track) { track.stop(); })
-        if ($('#spamcuentafotos').html() > 0) {
-            ArchivosCargados();
-        }
-    });*/
+    /* $('#modaltomarfotos').on('hidden.bs.modal', function () {
+         $strem.getTracks().forEach(function (track) { track.stop(); })
+         if ($('#spamcuentafotos').html() > 0) {
+             ArchivosCargados();
+         }
+     });*/
     $('#modaltomarfotos').on('hidden.bs.modal', function () {
-       // console.log(bytesfoto);
-        if (location.protocol === 'https:') {
-            $strem.getTracks().forEach(function (track) { track.stop(); })
+        if ($strem) {
+            $strem.getTracks().forEach(function (track) {
+                track.stop(); // Detener cada track
+                track.enabled = false; // Deshabilitar el track
+            });
+            $strem = null; // Limpiar la referencia
         }
-        if ((location.hostname === "localhost") || (location.hostname === "127.0.0.1")) {
-            $strem.getTracks().forEach(function (track) { track.stop(); });
+
+        // Limpiar el elemento de video
+        $video = document.getElementById("video");
+        if ($video) {
+            $video.pause();
+            $video.srcObject = null;
         }
-        
-       /* if ($('#spamcuentafotos').html() > 0) {
-            ArchivosCargados();
-        }*/
+
+        // Limpiar el canvas
+        $canvas = document.getElementById("canvas");
+        if ($canvas) {
+            const context = $canvas.getContext('2d');
+            context.clearRect(0, 0, $canvas.width, $canvas.height);
+        }
     });
     $('#modaltomarfotos').on('shown.bs.modal', function () {
         // console.log(bytesfoto);
@@ -76,16 +87,40 @@ function InicializaCamara() {
         TomarFoto();
     });
     $("#filesgaleria").change(function (e) {
-        if (location.protocol === 'https:') {
-            $strem.getTracks().forEach(function (track) { track.stop(); })
-        }
-        if ((location.hostname === "localhost") || (location.hostname === "127.0.0.1")) {
-            $strem.getTracks().forEach(function (track) { track.stop(); })
-        }
-        var files = $('#filesgaleria')[0].files;
-        for (var i = 0, f; f = files[i]; i++) {
-            getBase64(f, (parseInt($('#spamcuentafotos').html()) + 1));
-          //  $('#spamcuentafotos').html((parseInt($('#spamcuentafotos').html()) + 1));
+        try {
+            // Detener la cámara si está activa
+            if ($strem) {
+                $strem.getTracks().forEach(function (track) { track.stop(); });
+            }
+
+            var files = e.target.files;
+            if (!files || files.length === 0) return;
+
+            // Procesar cada archivo seleccionado
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+
+                // Verificar si es una imagen
+                if (!file.type.match('image.*')) {
+                    MensajeToast("Error", "Only images are allowed", "error");
+                    continue;
+                }
+
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    $('#verVideo').css('display', 'none');
+                    $('#verGaleria').css('display', '');
+                    $('#fotogaleria').attr('src', e.target.result);
+
+                    // Guardar la foto en el array
+                    GetFile(e.target.result, file.name);
+                };
+                reader.readAsDataURL(file);
+            }
+
+        } catch (error) {
+            console.error("Error al procesar archivo:", error);
+            MensajeToast("Error", "Could not process file", "error");
         }
     });
 }
@@ -101,24 +136,36 @@ function SetDialogs() {
 }
 function TomarFoto() {
     try {
-        $Sonido.play();
+        if (!$video || !$canvas) {
+            console.error("Elementos de cámara no inicializados");
+            return;
+        }
+
+        // Reproducir sonido
+        if ($Sonido) $Sonido.play();
+
+        // Pausar el video
         $video.pause();
 
-        var contexto = $canvas.getContext("2d");
+        // Configurar canvas
         $canvas.width = $video.videoWidth;
         $canvas.height = $video.videoHeight;
+        var contexto = $canvas.getContext("2d");
         contexto.drawImage($video, 0, 0, $canvas.width, $canvas.height);
 
-        bytesfoto = $canvas.toDataURL("image/jpeg", 1);
+        // Obtener la foto en base64
+        bytesfoto = $canvas.toDataURL("image/jpeg", 0.8);
 
-        // Mostrar la foto tomada en el visor de galería
+        // Mostrar la foto tomada
         $('#verVideo').css('display', 'none');
         $('#verGaleria').css('display', '');
         $('#fotogaleria').attr('src', bytesfoto);
 
-        // No cerrar el modal automáticamente
-        // GetFile(bytesfoto, $("#txtReferenciaid").val()); // Esto lo moveremos a un botón "Aceptar"
-        $('#btnAceptarFoto').show();
+        // Mostrar botón de aceptar con animación suave
+        $('#btnAceptarFoto').fadeIn(200).css({
+            'display': 'inline-flex',
+            'align-items': 'center'
+        });
 
     } catch (e) {
         console.error('Error al tomar foto:', e);
@@ -140,7 +187,7 @@ function getBase64(file, Num) {
             EsFile = false;
             $('#fotogaleria').attr('src', reader.result);
             GetFile(reader.result, $("#txtReferenciaid").val());
-          
+
 
         } else {
             GetFile(reader.result, $("#txtReferenciaid").val());
@@ -168,7 +215,7 @@ function EliminarFotos(ID) {
 
     $("#div_" + ID).remove();
     //fotunumgralres = $('#spamcuentafotos').html();
-   // $('#spamcuentafotos').html(parseInt(fotunumgralres) - 1);
+    // $('#spamcuentafotos').html(parseInt(fotunumgralres) - 1);
 }
 function tieneSoporteUserMedia() {
     return !!(navigator.getUserMedia || (navigator.mozGetUserMedia || navigator.mediaDevices.getUserMedia) || navigator.webkitGetUserMedia || navigator.msGetUserMedia)
@@ -176,11 +223,10 @@ function tieneSoporteUserMedia() {
 function _getUserMedia() {
     return (navigator.getUserMedia || (navigator.mozGetUserMedia || navigator.mediaDevices.getUserMedia) || navigator.webkitGetUserMedia || navigator.msGetUserMedia).apply(navigator, arguments);
 }
-function inciarVideo(idcontrol, desc, Typo) {
+function iniciarVideo(idcontrol, desc, Typo) {
     $("#txtReferenciaid").val(desc);
     $("#txttypof").val(Typo);
     try {
-
         if (location.protocol !== 'https:') {
             if ((location.hostname === "localhost") || (location.hostname === "127.0.0.1")) {
                 mostrarVideo(idcontrol, desc);
@@ -190,23 +236,20 @@ function inciarVideo(idcontrol, desc, Typo) {
             }
         } else {
             if (iOS()) {
-                NoCamara(idcontrol, desc);
+                // Para iOS, mostramos el botón de inicio de cámara
+                mostrarVideo(idcontrol, desc);
             } else {
                 mostrarVideo(idcontrol, desc);
             }
         }
-
-
     } catch (e) {
-        //alert('iniciar camara....' + e);
+        console.error('Error al iniciar video:', e);
+        NoCamara(idcontrol, desc);
     }
-
-
 }
-
 function mostrarVideo(idcontrol, desc) {
-
     try {
+        // 1. Verificar compatibilidad y seguridad
         const isUnsecureHTTP = location.protocol !== 'https:' &&
             !(location.hostname === "localhost" || location.hostname === "127.0.0.1");
 
@@ -216,124 +259,156 @@ function mostrarVideo(idcontrol, desc) {
         }
 
         const $listaDeDispositivos = document.querySelector("#selectdispositivos");
-        const llenarSelectConDispositivosDisponibles = () => {
-            navigator
-                .mediaDevices
-                .enumerateDevices()
-                .then(function (dispositivos) {
-                    const dispositivosDeVideo = [];
-                    dispositivos.forEach(function (dispositivo) {
-                        const tipo = dispositivo.kind;
-                        if (tipo === "videoinput") {
-                            dispositivosDeVideo.push(dispositivo);
-                        }
-                    });
 
-                    // Vemos si encontramos algún dispositivo, y en caso de que si, entonces llamamos a la función
+        // 2. Verificar soporte para mediaDevices
+        if (!tieneSoporteUserMedia()) {
+            alert("We're sorry, your browser does not support this capability.");
+            return;
+        }
+
+        // 3. Función para mostrar el stream de video (CORREGIDA)
+        const mostrarStream = (idDeDispositivo) => {
+            // Detener cualquier stream existente
+            if ($strem) {
+                $strem.getTracks().forEach(track => track.stop());
+            }
+
+            const constraints = {
+                video: {
+                    deviceId: idDeDispositivo ? { exact: idDeDispositivo } : undefined,
+                    facingMode: 'environment'
+                }
+            };
+
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(function (streamObtenido) {
+                    // Configurar elementos multimedia
+                    $video = document.getElementById("video");
+                    $canvas = document.getElementById("canvas");
+                    $Sonido = document.getElementById('clickcamara');
+
+                    // Asignar stream
+                    $video.srcObject = streamObtenido;
+                    $strem = streamObtenido;
+
+                    // Configurar interfaz
+                    $("#modaltomarfotosLabel").html(desc);
+                    $("#modaltomarfotosPartida").html(" ");
+                    $("#txtcontrolid").val(idcontrol);
+
+                    // MOSTRAR EL MODAL PRIMERO (esto es lo que faltaba)
+                    $('#modaltomarfotos').modal('show');
+
+                    // Manejar evento de metadata loaded para iOS
+                    $video.onloadedmetadata = () => {
+                        $video.play().catch(e => {
+                            console.error("Error al reproducir video:", e);
+                            NoCamara(idcontrol, desc);
+                        });
+                    };
+
+                    // Llenar select de dispositivos después de obtener permisos
+                    llenarSelectConDispositivosDisponibles();
+
+                    // Manejar cambio de dispositivo
+                    $listaDeDispositivos.onchange = () => {
+                        if ($strem) {
+                            $strem.getTracks().forEach(track => track.stop());
+                        }
+                        mostrarStream($listaDeDispositivos.value);
+                    };
+                })
+                .catch(function (error) {
+                    console.error("Error al acceder a la cámara:", error);
+                    NoCamara(idcontrol, desc);
+                });
+        };
+
+        // 4. Función para llenar select de dispositivos
+        const llenarSelectConDispositivosDisponibles = () => {
+            navigator.mediaDevices.enumerateDevices()
+                .then(function (dispositivos) {
+                    const dispositivosDeVideo = dispositivos.filter(d => d.kind === "videoinput");
+
                     if (dispositivosDeVideo.length > 0) {
-                        // Llenar el select de las camaras disponibles
                         $("#selectdispositivos").empty();
                         const optioni = document.createElement('option');
                         optioni.value = -1;
                         optioni.text = "Select Source";
                         $listaDeDispositivos.appendChild(optioni);
-                        dispositivosDeVideo.forEach(dispositivo => {
+
+                        // Agregar dispositivos y marcar el primero como seleccionado
+                        dispositivosDeVideo.forEach((dispositivo, index) => {
                             const option = document.createElement('option');
                             option.value = dispositivo.deviceId;
-                            option.text = dispositivo.label;
+                            option.text = dispositivo.label || `Cámara ${index + 1}`;
+
+                            if (index === 0) {
+                                option.selected = true;
+                            }
+
                             $listaDeDispositivos.appendChild(option);
                         });
                     }
+                })
+                .catch(error => {
+                    console.error("Error enumerando dispositivos:", error);
                 });
-        }
-        if (tieneSoporteUserMedia()) {
-            navigator
-                .mediaDevices
-                .enumerateDevices()
-                .then(function (dispositivos) {
-                    // Vamos a filtrarlos y guardar aquí los de vídeo
-                    const dispositivosDeVideo = [];
-                    // Recorrer y filtrar por dispositvo de video
-                    dispositivos.forEach(function (dispositivo) {
-                        const tipo = dispositivo.kind;
-                        if (tipo === "videoinput") {
-                            dispositivosDeVideo.push(dispositivo);
+        };
+
+        // 5. Manejo especial para iOS
+        if (iOS()) {
+            // En iOS, necesitamos que la cámara se active con un gesto del usuario
+            $('#verVideo').html(`
+                <div class="text-center py-4">
+                    <button class="btn btn-primary btn-lg" id="btnStartCamera">
+                        <i class="fas fa-camera me-2"></i> Start Camera
+                    </button>
+                </div>
+            `);
+
+            $('#btnStartCamera').on('click', function () {
+                $(this).prop('disabled', true);
+
+                // Primero enumerar dispositivos
+                navigator.mediaDevices.enumerateDevices()
+                    .then(function (dispositivos) {
+                        const dispositivosDeVideo = dispositivos.filter(d => d.kind === "videoinput");
+
+                        if (dispositivosDeVideo.length > 0) {
+                            mostrarStream(dispositivosDeVideo[0].deviceId);
+                        } else {
+                            throw new Error("No video devices found");
                         }
+                    })
+                    .catch(error => {
+                        console.error("Error enumerando dispositivos:", error);
+                        NoCamara(idcontrol, desc);
                     });
-                    // Vemos si encontramos algún dispositivo, y en caso de que si, entonces llamamos a la función
-                    // y le pasamos el id de dispositivo
-                    if (dispositivosDeVideo.length > 0) {
-                        // Mostrar stream con el ID del primer dispositivo, luego el usuario puede cambiar
-                        dispositivosDeVideo.reverse();
-                        mostrarStream(dispositivosDeVideo[0].deviceId);
-                    }
-                });
-            const mostrarStream = idDeDispositivo => {
-                _getUserMedia(
-                    {
-                        video: {
-                            // Justo aquí indicamos cuál dispositivo usar EL QUE ESTA SELECCIONADO
-                            deviceId: idDeDispositivo,
-                        }
-                    },
-                    function (streamObtenido) {
-                        // Aquí ya tenemos permisos, ahora sí llenamos el select,
-                        // pues si no, no nos daría el nombre de los dispositivos
-                        llenarSelectConDispositivosDisponibles();
-
-                        // Escuchar cuando seleccionen otra opción y entonces llamar a esta función
-                        $listaDeDispositivos.onchange = () => {
-                            // Detener el stream
-                            if (stream) {
-                                stream.getTracks().forEach(function (track) {
-                                    track.stop();
-                                });
-                            }
-                            // Mostrar el nuevo stream con el dispositivo seleccionado
-                            mostrarStream($listaDeDispositivos.value);
-                        }
-                        // Simple asignación
-                        stream = streamObtenido;
-                        // Mandamos el stream de la cámara al elemento de vídeo
-                        $video = document.getElementById("video");
-                        $canvas = document.getElementById("canvas");
-                        $Sonido = document.getElementById('clickcamara');
-                        $video.srcObject = stream;
-                        $strem = stream;
-                        $video.play();
-                        $("#modaltomarfotosLabel").html(desc);
-                        $("#modaltomarfotosPartida").html(" ");
-
-                        $("#txtcontrolid").val(idcontrol);
-                        var conteofoto = 0
-                        DataJs = GetDataJson();
-                        if (DataJs) {
-                            if (Object.keys(DataJs).length > 0) {
-                                conteofoto = Object.keys(DataJs).length
-                            };
-                        }
-
-                       // $('#spamcuentafotos').html(conteofoto); //Contador de Fotos ==CERO REINICIO==
-                        $('#listpics').html("");//Se LIMPIA LISTADO DE FOTOS
-                        $('#listfiles').html("");//Se limpia listado de archivos
-                        document.getElementById("filesgaleria").value = "";
-                        $('#modaltomarfotos').modal('show');
-
-                    }, function (error) {
-                        console.log("Error: Access denied: ", error);
-                        //$estado.innerHTML = "We can not access the camera.";
-                    });
-            }
+            });
         } else {
-            alert("We're sorry, your browser does not support this capability.");
+            // Para otros dispositivos, iniciamos directamente
+            navigator.mediaDevices.enumerateDevices()
+                .then(function (dispositivos) {
+                    const dispositivosDeVideo = dispositivos.filter(d => d.kind === "videoinput");
+
+                    if (dispositivosDeVideo.length > 0) {
+                        mostrarStream(dispositivosDeVideo[0].deviceId);
+                    } else {
+                        throw new Error("No video devices found");
+                    }
+                })
+                .catch(error => {
+                    console.error("Error enumerando dispositivos:", error);
+                    NoCamara(idcontrol, desc);
+                });
         }
+
     } catch (e) {
         console.error('Error al mostrar video:', e);
         NoCamara(idcontrol, desc);
     }
 }
-
-
 function NoCamara(idcontrol, desc, sFactura) {
     $('#verVideo').css('display', 'none');
     $('#verGaleria').css('display', '');
@@ -407,13 +482,13 @@ function ArchivosCargados() {
             doctype = $('#F_tipoDoc').val();
             console.log("doctype:" + doctype);
 
-             SendDataDigital($(this).attr('src'),
-                $("#modaltomarfotosLabel").html() +  "_" + $(this).attr('id') +  "." + extension,
+            SendDataDigital($(this).attr('src'),
+                $("#modaltomarfotosLabel").html() + "_" + $(this).attr('id') + "." + extension,
                 $("#modaltomarfotosLabel").html(),
                 doctype,
                 datosSesion[0].strNombreUsuario,
                 notas,
-                $("#modaltomarfotosLabel").html() +  "_" + $(this).attr('id'), 0,'');
+                $("#modaltomarfotosLabel").html() + "_" + $(this).attr('id'), 0, '');
             Consecutivo++;
         });
     }
@@ -427,7 +502,7 @@ function imageToDataUri(img, Num, EsFile) {
     var ctxs = canvas.getContext('2d');
 
     console.log(img);
-   
+
     base_image = new Image();
     base_image.crossOrigin = "anonymous";
     base_image.outerHTML;

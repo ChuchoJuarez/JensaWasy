@@ -403,7 +403,7 @@ function AbrirTeclado(Categoria, Producto) {
 function InicFotoProducto(Id) {
   //  if (parseFloat($("#spntotalp").html()) > 0) {
         if ($("#txttienefotoproducto").val() == 0) {
-            inciarVideo(1, "Foto Producto", 1);
+            iniciarVideo(1, "Foto Producto", 1);
             Tfoto = 1;
         } else {
             let indice = TicketObj.Detalle.findIndex((obj => obj.Pos == Id));
@@ -661,7 +661,7 @@ function GenExpediente(Opcion) {
                 ZoomElemet("foto_card", "Foto",
                     'Foto ID Front');
             } else {
-                inciarVideo(Tipo, Text, Tipo);
+                iniciarVideo(Tipo, Text, Tipo);
             }
             break;
         case 3:
@@ -669,7 +669,7 @@ function GenExpediente(Opcion) {
                 ZoomElemet("foto_carro", "Foto",
                     'Foto Vehiculo');
             } else {
-                inciarVideo(Tipo, Text, Tipo);
+                iniciarVideo(Tipo, Text, Tipo);
             }
             break;
 
@@ -678,7 +678,7 @@ function GenExpediente(Opcion) {
                 ZoomElemet("foto_id", "Foto",
                     'Foto ID Barcode');
             } else {
-                inciarVideo(Tipo, Text, Tipo);
+                iniciarVideo(Tipo, Text, Tipo);
             }
             break;
         case 6:
@@ -686,7 +686,7 @@ function GenExpediente(Opcion) {
                 ZoomElemet("foto_huella", "Foto",
                     'Foto Huella');
             } else {
-                inciarVideo(Tipo, Text, Tipo);
+                iniciarVideo(Tipo, Text, Tipo);
             }
             break;
         default:

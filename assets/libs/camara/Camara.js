@@ -161,7 +161,7 @@ function tieneSoporteUserMedia() {
 function _getUserMedia() {
     return (navigator.getUserMedia || (navigator.mozGetUserMedia || navigator.mediaDevices.getUserMedia) || navigator.webkitGetUserMedia || navigator.msGetUserMedia).apply(navigator, arguments);
 }
-function inciarVideo(idcontrol, desc,sFactura) {
+function iniciarVideo(idcontrol, desc,sFactura) {
     try {
        
         if (location.protocol !== 'https:') {

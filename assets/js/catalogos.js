@@ -420,7 +420,7 @@ function InicFoto() {
         if ($("#txtxcliente1nom").val().length > 0) {
             if ($("#txttienefoto").val() == 0) {
            
-                inciarVideo($("#txtreg").val(), $("#txtxcliente1nom").val() + ' ' + $("#txtcliente2nom").val() + ' ' + $("#txtclienteapellidos").val(),0);
+                iniciarVideo($("#txtreg").val(), $("#txtxcliente1nom").val() + ' ' + $("#txtcliente2nom").val() + ' ' + $("#txtclienteapellidos").val(),0);
             } else {
                 ZoomElemet("txtfotocliente", "Foto",
                     $("#txtxcliente1nom").val() + ' ' + $("#txtcliente2nom").val() +

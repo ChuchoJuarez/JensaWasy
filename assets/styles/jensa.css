@@ -1444,3 +1444,33 @@ table.dataTable.table-striped > tbody > tr.even.selected > * {
         bottom: 15px !important;
     }
 }
+/* Agrega esto en tu archivo CSS o en un style tag en el head */
+.modal-header {
+    position: relative;
+    min-height: 60px; /* Asegura espacio suficiente */
+}
+
+.modal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    flex-wrap: wrap; /* Para manejar mejor el responsive */
+}
+
+.btn-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    margin: 0; /* Elimina márgenes por defecto */
+}
+
+/* Estilo para el botón de aceptar cuando está visible */
+#btnAceptarFoto {
+    order: 1; /* Controla el orden en el flexbox */
+    margin-left: auto; /* Lo empuja a la derecha */
+}
+
+#btnCancelarFoto {
+    order: 2;
+}
