@@ -72,7 +72,7 @@ function InicializaCamara() {
             $btnCamaraFrontal = $('#btnCamaraFrontal');
 
             if (iOS()) {
-                $('#divCamaraSelector').show();
+               // $('#divCamaraSelector').show();
             }
 
             // Resetear estado para iOS
