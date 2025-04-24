@@ -1,6 +1,6 @@
 ﻿var bytesfoto = "";
 var $video, $canvas, $boton, $estado, $strem, $Sonido; var ArrayFiles = []
-var camaraActual = 'environment'; // 'environment' (trasera) o 'user' (frontal)
+var camaraActual = 'user'; // 'environment' (trasera) o 'user' (frontal)
 var $btnCamaraTrasera, $btnCamaraFrontal;
 
 $(document).ready(function () {
@@ -86,7 +86,7 @@ function InicializaCamara() {
                 `);
             }
         }
-        $btnCamaraTrasera.click(function () {
+      /*  $btnCamaraTrasera.click(function () {
             if (camaraActual !== 'environment') {
                 camaraActual = 'environment';
                 $btnCamaraTrasera.addClass('active');
@@ -102,7 +102,7 @@ function InicializaCamara() {
                 $btnCamaraTrasera.removeClass('active');
                 reiniciarCamara();
             }
-        });
+        });*/
         detenerCamara();
 
         // Limpiar foto actual

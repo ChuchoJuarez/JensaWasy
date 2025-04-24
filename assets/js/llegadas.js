@@ -462,10 +462,10 @@ function GetPass() {
 function FotoLicencia() {
     try {
         //var ObjR = CrearLlegadaObject();        
-            $("#divlicencias").css('display', '');
-            $('#txtlicencia').html('Please take the back side of your license');
-            iniciarVideo('', $('#txt_num_truck').val(), 'CodeLic');
-               
+        $("#divlicencias").css('display', '');
+        $('#txtlicencia').html('Please take the back side of your license');
+        iniciarVideo('', $('#txt_num_truck').val(), 'CodeLic');
+
     } catch (e) {
         MensajeToast('Error', e.message, 'error');
     }
@@ -519,7 +519,7 @@ function GetFile(BArchivo, Tipo) {
         }
 
         // Actualizar la interfaz si es necesario
-       
+
         if (typeof ttf !== 'undefined' && ttf === 6) {
             // Esperar 500ms para asegurar que el modal se cerró completamente
             setTimeout(function () {
