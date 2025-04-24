@@ -1474,3 +1474,45 @@ table.dataTable.table-striped > tbody > tr.even.selected > * {
 #btnCancelarFoto {
     order: 2;
 }
+/* Estilos específicos para iOS */
+.ios-camera-prompt {
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    margin: 10px 0;
+}
+
+/* Asegura que el video mantenga relación de aspecto */
+video {
+    width: 100%;
+    height: auto;
+    background-color: #000;
+}
+
+/* Botón de captura para iOS */
+.btn-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+#divCamaraSelector .btn-group {
+    width: 100%;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+#divCamaraSelector .btn {
+    flex: 1;
+}
+
+    #divCamaraSelector .btn i {
+        pointer-events: none;
+    }
+
+    #divCamaraSelector .btn.active {
+        background-color: #0d6efd;
+        color: white;
+        border-color: #0d6efd;
+    }

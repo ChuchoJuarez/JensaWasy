@@ -463,7 +463,7 @@ function FotoLicencia() {
     try {
         //var ObjR = CrearLlegadaObject();        
             $("#divlicencias").css('display', '');
-            $('#txtlicencia').html('Please take the back side of the license');
+            $('#txtlicencia').html('Please take the back side of your license');
             iniciarVideo('', $('#txt_num_truck').val(), 'CodeLic');
                
     } catch (e) {
@@ -519,12 +519,19 @@ function GetFile(BArchivo, Tipo) {
         }
 
         // Actualizar la interfaz si es necesario
-        if (ttf === 6) { // Si es foto de licencia
-            $('#txtlicencia').html('Please take the front side of the license with your face');
-            iniciarVideo('', $('#txt_num_truck').val(), 'Front License');
+       
+        if (typeof ttf !== 'undefined' && ttf === 6) {
+            // Esperar 500ms para asegurar que el modal se cerró completamente
+            setTimeout(function () {
+                // Cambiar el mensaje para la segunda foto
+                $('#txtlicencia').html('Now please take the front side of the license with your face');
+
+                // Volver a abrir el modal para la segunda foto
+                iniciarVideo('', $('#txt_num_truck').val(), 'Back License');
+            }, 500);
         }
 
-        console.log("FilesArray actualizado:", FilesArray); // Para depuración
+        //console.log("FilesArray actualizado:", FilesArray); // Para depuración
 
     } catch (e) {
         console.error("Error en GetFile:", e);
