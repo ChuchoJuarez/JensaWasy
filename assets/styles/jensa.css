@@ -1575,3 +1575,7 @@ video {
         color: white;
         border-color: #0d6efd;
     }
+.sb-sidenav-dark .sb-sidenav-menu .sb-sidenav-menu-heading {
+    color: DodgerBlue !important;
+    font-size: 10pt !important
+}

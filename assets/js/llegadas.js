@@ -470,6 +470,18 @@ function FotoLicencia() {
         MensajeToast('Error', e.message, 'error');
     }
 }
+function esIOS() {
+    return [
+        'iPad Simulator',
+        'iPhone Simulator',
+        'iPod Simulator',
+        'iPad',
+        'iPhone',
+        'iPod'
+    ].includes(navigator.platform)
+        // iPad on iOS 13+ detection
+        || (navigator.userAgent.includes("Mac") && "ontouchend" in document);
+}
 function ImprimeCaratula(Id) {
     try {
         var data = {
@@ -482,6 +494,7 @@ function ImprimeCaratula(Id) {
             } else {
                 $("#framereporte").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
                 $("#ModalReporteador").modal('show');
+                descargarPDF(respuesta.Response);
             }
         });
     } catch (error) {
@@ -490,6 +503,36 @@ function ImprimeCaratula(Id) {
             Stack: error.stack
         });
     }
+}
+function descargarPDF(base64Data, nombreArchivo = 'documento.pdf') {
+    const link = document.createElement('a');
+    link.href = 'data:application/pdf;base64,' + base64Data;
+    link.download = nombreArchivo;
+    link.style.display = 'none';
+
+    // Usamos setTimeout para asegurar que funciona incluso en Safari
+    setTimeout(() => {
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // Para Edge/IE
+        if (window.navigator.msSaveOrOpenBlob) {
+            const blob = base64ToBlob(base64Data);
+            window.navigator.msSaveOrOpenBlob(blob, nombreArchivo);
+        }
+    }, 100);
+}
+function base64ToBlob(base64) {
+    const binaryString = window.atob(base64);
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
+
+    for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+    }
+
+    return new Blob([bytes], { type: 'application/pdf' });
 }
 function GetFile(BArchivo, Tipo) {
     try {

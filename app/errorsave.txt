@@ -229,3 +229,24 @@ Valor de tiempo de espera caducado. El periodo de tiempo de espera se agotó al 
 Valor de tiempo de espera caducado. El periodo de tiempo de espera se agotó al intentar consumir la confirmación del protocolo de enlace previo al inicio de sesión. El motivo podría ser que se produjo un error en el protocolo de enlace o que el servidor no pudo responder a tiempo.  El tiempo invertido al intentar conectarse a este servidor fue: [Previo al inicio de sesión] inicialización=8463; protocolo de enlace=6549;      Valor de tiempo de espera caducado. El periodo de tiempo de espera se agotó al intentar consumir la confirmación del protocolo de enlace previo al inicio de sesión. El motivo podría ser que se produjo un error en el protocolo de enlace o que el servidor no pudo responder a tiempo.  El tiempo invertido al intentar conectarse a este servidor fue: [Previo al inicio de sesión] inicialización=8463; protocolo de enlace=6549; 
 Valor de tiempo de espera caducado. El periodo de tiempo de espera se agotó al intentar consumir la confirmación del protocolo de enlace previo al inicio de sesión. El motivo podría ser que se produjo un error en el protocolo de enlace o que el servidor no pudo responder a tiempo.  El tiempo invertido al intentar conectarse a este servidor fue: [Previo al inicio de sesión] inicialización=8463; protocolo de enlace=6549;      Valor de tiempo de espera caducado. El periodo de tiempo de espera se agotó al intentar consumir la confirmación del protocolo de enlace previo al inicio de sesión. El motivo podría ser que se produjo un error en el protocolo de enlace o que el servidor no pudo responder a tiempo.  El tiempo invertido al intentar conectarse a este servidor fue: [Previo al inicio de sesión] inicialización=8463; protocolo de enlace=6549; 
 Valor de tiempo de espera caducado. El periodo de tiempo de espera se agotó al intentar consumir la confirmación del protocolo de enlace previo al inicio de sesión. El motivo podría ser que se produjo un error en el protocolo de enlace o que el servidor no pudo responder a tiempo.  El tiempo invertido al intentar conectarse a este servidor fue: [Previo al inicio de sesión] inicialización=8463; protocolo de enlace=6549;      Valor de tiempo de espera caducado. El periodo de tiempo de espera se agotó al intentar consumir la confirmación del protocolo de enlace previo al inicio de sesión. El motivo podría ser que se produjo un error en el protocolo de enlace o que el servidor no pudo responder a tiempo.  El tiempo invertido al intentar conectarse a este servidor fue: [Previo al inicio de sesión] inicialización=8463; protocolo de enlace=6549; 
+ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es conectando.     ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es conectando.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
