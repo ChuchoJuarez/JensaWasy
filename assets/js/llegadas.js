@@ -440,7 +440,7 @@ function GetPass() {
                     $('#txtllegadaid').val(0);
                     $('#txtpallets').val(0);
                     if (Tokeninfo == undefined) {
-                        ImprimeCaratula(DataResults[0].Descripcion.split('-')[0]);
+                        ImprimeCaratula(DataResults[0].Descripcion.split('-')[0], DataResults[0].Descripcion.split('-')[2]);
                     } else {
                         MensajeToast('Atencion/Atention', DataResults[0].Descripcion, tipo);
                         window.location = "../app/Llegadas.aspx";
@@ -482,7 +482,7 @@ function esIOS() {
         // iPad on iOS 13+ detection
         || (navigator.userAgent.includes("Mac") && "ontouchend" in document);
 }
-function ImprimeCaratula(Id) {
+function ImprimeCaratula(Id,Folio) {
     try {
         var data = {
             IdCaratula: Id,
@@ -494,7 +494,7 @@ function ImprimeCaratula(Id) {
             } else {
                 $("#framereporte").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
                 $("#ModalReporteador").modal('show');
-                descargarPDF(respuesta.Response);
+                descargarPDF(respuesta.Response, Folio+".pdf");
             }
         });
     } catch (error) {
@@ -505,26 +505,31 @@ function ImprimeCaratula(Id) {
     }
 }
 function descargarPDF(base64Data, nombreArchivo = 'documento.pdf') {
-    const link = document.createElement('a');
-    link.href = 'data:application/pdf;base64,' + base64Data;
-    link.download = nombreArchivo;
-    link.style.display = 'none';
+    // Convertir base64 a Blob primero
+    const blob = base64ToBlob(base64Data);
+    const url = URL.createObjectURL(blob);
 
-    // Usamos setTimeout para asegurar que funciona incluso en Safari
-    setTimeout(() => {
+    // Para iOS - enfoque alternativo
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+        // Abrir en nueva pestaña (Safari mostrará la opción de compartir/descargar)
+        window.open(url, '_blank');
+    } else {
+        // Método normal para otros navegadores
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = nombreArchivo;
+        link.style.display = 'none';
         document.body.appendChild(link);
         link.click();
-        document.body.removeChild(link);
-
-        // Para Edge/IE
-        if (window.navigator.msSaveOrOpenBlob) {
-            const blob = base64ToBlob(base64Data);
-            window.navigator.msSaveOrOpenBlob(blob, nombreArchivo);
-        }
-    }, 100);
+        setTimeout(() => {
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }, 100);
+    }
 }
+
 function base64ToBlob(base64) {
-    const binaryString = window.atob(base64);
+    const binaryString = atob(base64);
     const len = binaryString.length;
     const bytes = new Uint8Array(len);
 
@@ -541,7 +546,6 @@ function GetFile(BArchivo, Tipo) {
             ttf = 6;
         }
 
-        // Crear un objeto para la nueva foto
         var newFile = {
             iden: FilesArray.length + 1,
             typef: 'image/jpeg',
@@ -550,38 +554,38 @@ function GetFile(BArchivo, Tipo) {
             tipofile: ttf
         };
 
-        // Verificar si ya existe una foto del mismo tipo
         const existingIndex = FilesArray.findIndex(file => file.tipofile === ttf);
 
         if (existingIndex >= 0) {
-            // Reemplazar la foto existente
             FilesArray[existingIndex] = newFile;
         } else {
-            // Agregar nueva foto
             FilesArray.push(newFile);
         }
 
-        // Actualizar la interfaz si es necesario
-
         if (typeof ttf !== 'undefined' && ttf === 6) {
-            // Esperar 500ms para asegurar que el modal se cerró completamente
-            setTimeout(function () {
+            // Esperar a que el modal se oculte completamente
+            $('#modaltomarfotos').one('hidden.bs.modal', async function () {
                 // Cambiar el mensaje para la segunda foto
                 $('#txtlicencia').html('Now please take the front side of the license with your face');
 
+                // Esperar breve momento antes de reabrir
+                await new Promise(resolve => setTimeout(resolve, 300));
+
                 // Volver a abrir el modal para la segunda foto
                 iniciarVideo('', $('#txt_num_truck').val(), 'Back License');
-            }, 500);
-        }
+            });
 
-        //console.log("FilesArray actualizado:", FilesArray); // Para depuración
+            // Cerrar modal
+            $('#modaltomarfotos').modal('hide');
+        } else {
+            $('#modaltomarfotos').modal('hide');
+        }
 
     } catch (e) {
         console.error("Error en GetFile:", e);
         MensajeToast("Error", "Could not save photo", "error");
+        $('#modaltomarfotos').modal('hide');
     }
-
-    $('#modaltomarfotos').modal('hide');
 }
 function VerFotos() {
     // Filtrar solo las fotos de tipo 1 y 6

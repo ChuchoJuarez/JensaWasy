@@ -201,129 +201,97 @@ function iOS() {
 function mostrarVideo(idcontrol, desc, sFactura) {
     try {
         const $listaDeDispositivos = document.querySelector("#selectdispositivos");
-        const llenarSelectConDispositivosDisponibles = () => {
-            navigator
-                .mediaDevices
-                .enumerateDevices()
-                .then(function (dispositivos) {
-                    const dispositivosDeVideo = [];
-                    dispositivos.forEach(function (dispositivo) {
-                        const tipo = dispositivo.kind;
-                        if (tipo === "videoinput") {
-                            dispositivosDeVideo.push(dispositivo);
-                        }
-                    });
 
-                    // Vemos si encontramos algún dispositivo, y en caso de que si, entonces llamamos a la función
-                    if (dispositivosDeVideo.length > 0) {
-                        // Llenar el select de las camaras disponibles
-                        $("#selectdispositivos").empty();
-                        const optioni = document.createElement('option');
-                        optioni.value = -1;
-                        optioni.text = "Seleccione Camara";
-                        $listaDeDispositivos.appendChild(optioni);
-                        dispositivosDeVideo.forEach(dispositivo => {
-                            const option = document.createElement('option');
-                            option.value = dispositivo.deviceId;
-                            option.text = dispositivo.label;
-                            $listaDeDispositivos.appendChild(option);
-                        });
-                    }
-                });
+        // 1. Detener el stream anterior si existe
+        if (window.currentStream) {
+            window.currentStream.getTracks().forEach(track => track.stop());
+            window.currentStream = null;
         }
-        if (tieneSoporteUserMedia()) {
-            navigator
-                .mediaDevices
-                .enumerateDevices()
-                .then(function (dispositivos) {
-                    // Vamos a filtrarlos y guardar aquí los de vídeo
-                    const dispositivosDeVideo = [];
-                    // Recorrer y filtrar por dispositvo de video
-                    dispositivos.forEach(function (dispositivo) {
-                        const tipo = dispositivo.kind;
-                        if (tipo === "videoinput") {
-                            dispositivosDeVideo.push(dispositivo);
-                        }
-                    });
-                    // Vemos si encontramos algún dispositivo, y en caso de que si, entonces llamamos a la función
-                    // y le pasamos el id de dispositivo
-                    if (dispositivosDeVideo.length > 0) {
-                        // Mostrar stream con el ID del primer dispositivo, luego el usuario puede cambiar
-                        dispositivosDeVideo.reverse();
-                        mostrarStream(dispositivosDeVideo[0].deviceId);
-                    }
+
+        // 2. Función para llenar el select y seleccionar la cámara trasera por defecto
+        const llenarSelectConDispositivosDisponibles = async () => {
+            try {
+                const dispositivos = await navigator.mediaDevices.enumerateDevices();
+                const camaras = dispositivos.filter(d => d.kind === "videoinput");
+
+                // Limpiar y llenar el select
+                $listaDeDispositivos.innerHTML = '';
+                camaras.forEach(camara => {
+                    const option = document.createElement('option');
+                    option.value = camara.deviceId;
+                    option.text = camara.label || `Cámara ${$listaDeDispositivos.options.length + 1}`;
+                    $listaDeDispositivos.appendChild(option);
                 });
-            const mostrarStream = idDeDispositivo => {
-                _getUserMedia(
-                    {
-                        video: {
-                            // Justo aquí indicamos cuál dispositivo usar EL QUE ESTA SELECCIONADO
-                            deviceId: idDeDispositivo,
-                        }
-                    },
-                    function (streamObtenido) {
-                        // Aquí ya tenemos permisos, ahora sí llenamos el select,
-                        // pues si no, no nos daría el nombre de los dispositivos
-                        llenarSelectConDispositivosDisponibles();
 
-                        // Escuchar cuando seleccionen otra opción y entonces llamar a esta función
-                        $listaDeDispositivos.onchange = () => {
-                            // Detener el stream
-                            if (stream) {
-                                stream.getTracks().forEach(function (track) {
-                                    track.stop();
-                                });
-                            }
-                            // Mostrar el nuevo stream con el dispositivo seleccionado
-                            mostrarStream($listaDeDispositivos.value);
-                        }
-                        // Simple asignación
-                        stream = streamObtenido;
-                        // Mandamos el stream de la cámara al elemento de vídeo
-                        $video = document.getElementById("video");
-                        $canvas = document.getElementById("canvas");
-                        $Sonido = document.getElementById('clickcamara');
-                        $video.srcObject = stream;
-                        $strem = stream;
-                        $video.play();
-                        $("#modaltomarfotosLabel").html(desc);
-                        $("#modaltomarfotosPartida").html(" ");
-
-                        if (idcontrol > 0) {
-                            $("#modaltomarfotosPartida").html("     Factura: " + sFactura + "  Partida: " + idcontrol  + " ");
-
-                        };
-
-                        
-
-                        $("#txtcontrolid").val(idcontrol);
-                        $("#txtFactura").val(sFactura);
-                        var conteofoto = 0
-                        DataJs = GetDataJson();
-                        if (DataJs) {
-                            if (Object.keys(DataJs).length > 0) {
-                                conteofoto = Object.keys(DataJs).length
-                            };
-                        }
-
-                        $('#spamcuentafotos').html(conteofoto); //Contador de Fotos ==CERO REINICIO==
-                        $('#listpics').html("");//Se LIMPIA LISTADO DE FOTOS
-                        $('#listfiles').html("");//Se limpia listado de archivos
-                        document.getElementById("filesgaleria").value = "";
-                        $('#modaltomarfotos').modal('show');
-
-                    }, function (error) {
-                        console.log("Permiso denegado o error: ", error);
-                        $estado.innerHTML = "No se puede acceder a la cámara, o no diste permiso.";
-                    });
+                // Seleccionar la cámara trasera si existe (etiqueta contiene "back" o "rear")
+                const camaraTrasera = camaras.find(c =>
+                    c.label.toLowerCase().includes("back") ||
+                    c.label.toLowerCase().includes("rear")
+                );
+                return camaraTrasera?.deviceId || camaras[0]?.deviceId || null;
+            } catch (error) {
+                console.error("Error al enumerar cámaras:", error);
+                return null;
             }
-        } else {
-            alert("Lo siento. Tu navegador no soporta esta característica");
-        }
-    } catch (e) {
-        alert('iniciar camara....' + e);
-    }
+        };
 
+        // 3. Función para iniciar el stream con la cámara seleccionada
+        const mostrarStream = async (deviceId = null) => {
+            const constraints = {
+                video: {
+                    ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
+                    // Priorizar "environment" (trasera) si no hay deviceId (móviles)
+                    ...(!deviceId && { facingMode: "environment" })
+                }
+            };
+
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia(constraints);
+                window.currentStream = stream;
+                $video.srcObject = stream;
+                await $video.play();
+
+                // Actualizar el select para reflejar la cámara activa
+                const [track] = stream.getVideoTracks();
+                const settings = track.getSettings();
+                if (settings.deviceId && $listaDeDispositivos) {
+                    $listaDeDispositivos.value = settings.deviceId;
+                }
+            } catch (error) {
+                console.error("Error al acceder a la cámara:", error);
+                // Fallback: intentar con cualquier cámara
+                if (error.name === "OverconstrainedError") {
+                    await mostrarStream(); // Sin deviceId, usa facingMode
+                }
+            }
+        };
+
+        // 4. Iniciar la cámara
+        llenarSelectConDispositivosDisponibles()
+            .then(deviceId => mostrarStream(deviceId))
+            .catch(error => console.error("Error al enumerar dispositivos:", error));
+
+    } catch (e) {
+        console.error("Error en mostrarVideo:", e);
+        alert("Error al iniciar la cámara: " + e.message);
+    }
+}
+
+function cambiarCamaraIOS() {
+    if (!window.currentStream) return;
+
+    const tracks = window.currentStream.getVideoTracks();
+    if (tracks.length === 0) return;
+
+    const track = tracks[0];
+    const settings = track.getSettings();
+    const newFacingMode = settings.facingMode === "user" ? "environment" : "user";
+
+    track.applyConstraints({
+        facingMode: newFacingMode
+    }).catch(error => {
+        console.error("Error al cambiar cámara en iOS:", error);
+    });
 }
 function NoCamara(idcontrol, desc, sFactura) {
    

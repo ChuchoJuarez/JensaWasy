@@ -77,7 +77,7 @@ DECLARE @ID BIGINT
 				@Sello
 				)
 				SELECT @ID = SCOPE_IDENTITY()				
-				Select 1 as Exito,convert(varchar(10),@ID)+ '-Register is successfully' as Descripcion
+				Select 1 as Exito,convert(varchar(10),@ID)+ '-Register is successfully-'+@NumOperacion as Descripcion
 
 
 end 
@@ -113,7 +113,7 @@ UPDATE Llegadas_registro Set
 				sello = @Sello
 				where id = @LlegadaID
 				update [Patio_anden] set ocupado = 1 where id = @Dock
-				Select 1 as Exito,convert(varchar(10),@LlegadaID)+ '-Updated is successfully' as Descripcion
+				Select 1 as Exito,convert(varchar(10),@LlegadaID)+ '-Updated is successfully-'+@NumOperacion as Descripcion
 end
 
 end

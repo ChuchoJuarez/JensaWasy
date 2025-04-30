@@ -59,6 +59,17 @@
             </div>
         </div>
         <div class="row p-1" id="divregistro">
+            <div class="align-items-center" id="cargandod" style="display: none">
+                <strong class="text-primary">Loading...</strong>
+                <div class="spinner-grow text-primary p-2" role="status">
+                </div>
+                <div class="spinner-grow text-primary p-2" role="status">
+                </div>
+                <div class="spinner-grow text-primary p-2" role="status">
+                </div>
+                <div class="spinner-grow text-primary p-2" role="status">
+                </div>
+            </div>
             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12" id="divoperador">
                 <div class="row mb-3">
                     <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
@@ -345,26 +356,26 @@
         </div>
 
     </div>
-     <div class="modal fade" id="ModalFotos" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="ModalVistaPRevia" aria-hidden="true">
-     <div class="modal-dialog modal-lg">
-         <div class="modal-content">
-             <div class="modal-header">
-                 <h5 class="modal-title"><b id="lbomodaldocs"></b></h5>
-                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-             </div>
-             <div class="modal-body">
-                 <div class="container">
-                     <div class="table-responsive" id="tblfotos"></div>
-                 </div>
-             </div>
-             <div class="modal-footer">
-                 <button type="button" class="btn btn-warning" onclick="EdicionData()" d="btnaccionedicion"><span class="fas fa-refresh"></span>&nbsp;<span id="leyendabtn"></span></button>
-                 <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
-             </div>
-         </div>
-     </div>
+    <div class="modal fade" id="ModalFotos" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" role="dialog" aria-labelledby="ModalVistaPRevia" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><b id="lbomodaldocs"></b></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="container">
+                        <div class="table-responsive" id="tblfotos"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-warning" onclick="EdicionData()" d="btnaccionedicion"><span class="fas fa-refresh"></span>&nbsp;<span id="leyendabtn"></span></button>
+                    <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
 
- </div>
+    </div>
     <div id="contencamara"></div>
     <div id="panelmodal"></div>
     <div id="panelmodal2"></div>
@@ -395,7 +406,7 @@
 <script src="assets/libs/daterangepicker.js"></script>
 <script src="assets/libs/Charts/Chart.js"></script>
 <script src="assets/libs/tooltipconfirm/jConfirm.js"></script>
-<script src="assets/libs/camara/RKtCamara.js"></script>
+<script src="assets/libs/camara/RKtCamara.js?v=1.0.2"></script>
 <script src="assets/libs/signature_pad.umd.min.js"></script>
 <script src="https://code.highcharts.com/highcharts.js"></script>
 <script src="assets/libs/Responsive-3.0.3/js/dataTables.responsive.min.js"></script>
@@ -408,6 +419,6 @@
 <script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
 <script src="assets/libs/dict.js"></script>
 <script src="assets/libs/jquery.translate.js"></script>
-<script src="assets/libs/AjaxUtil-2.5.js"></script>
-<script src="assets/js/llegadas.js"></script>
+<script src="assets/libs/AjaxUtil-2.5.js?v=1.0.2"></script>
+<script src="assets/js/llegadas.js?v=1.0.2"></script>
 </html>

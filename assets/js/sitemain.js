@@ -18,6 +18,7 @@ $(document).ready(function () {
 
     if (Sesion) {
         datosSesion = JSON.parse(localStorage.session);
+        ConfiguracionDePerfil(datosSesion);
         buscaCia();
         ahusuario = datosSesion.Nombre;
         $('#lbluser').html(ahusuario /*+ " | "*/);
@@ -44,6 +45,9 @@ $(document).ready(function () {
     })
 
 });
+function ConfiguracionDePerfil(Sesion) {
+
+}
 function AbriCargos(Control, or = 0, Bodega = null, ReferenciaS = null, ClienteID = null) {
     $("#spncontrol").html(Control);
     if (or == 1) {

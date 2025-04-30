@@ -1,16 +1,18 @@
 ﻿$(document).ready(function () {
     $('#pagename').html('Usuarios');
     SetEvents();
-    ComboSelectAvanceV4("txtoficina", "Selecione Oficina", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Oficinas', 'Id', 'Nombre', '', '', '');
-    ComboSelectAvanceV4("txttusuario", "Seleccione Tipo Usuario", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Cto_Tipo_User', 'Id', 'Descripcion', '', '', '');
+    ComboSelectAvanceV4("txtoficina", "Selecione office", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Oficinas', 'Id', 'Nombre', '', '', '');
+    ComboSelectAvanceV4("txttusuario", "Selec user type", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Cto_Tipo_User', 'Id', 'Descripcion', '', '', '');
+    ComboSelectAvanceV4("txtarea", "Select a area", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Areas', 'Id', 'Descripcion', '', '', '');
+
     $("#txtoficina").val(datosSesion.Oficina).trigger('change');
     CargarListado();
    
 });
 function CargarAreas() {
-    if ($("#txtoficina").val() != null && $("#txtoficina").val() > 0) {
-        ComboSelectAvanceV4("txtarea", "Seleccione Area", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Areas', 'Id', 'Nombre', 'Oficina', $("#txtoficina").val(), '');
-    }
+    //if ($("#txtoficina").val() != null && $("#txtoficina").val() > 0) {
+    //    ComboSelectAvanceV4("txtarea", "Seleccione Area", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Areas', 'Id', 'Nombre', 'Oficina', $("#txtoficina").val(), '');
+    //}
     
 }
 function CargarListado() {

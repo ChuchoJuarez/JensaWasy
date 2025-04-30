@@ -1,6 +1,6 @@
 ﻿var bytesfoto = "";
 var $video, $canvas, $boton, $estado, $strem, $Sonido; var ArrayFiles = []
-var camaraActual = 'user'; // 'environment' (trasera) o 'user' (frontal)
+var camaraActual = 'environment'; // 'environment' (trasera) o 'user' (frontal)
 var $btnCamaraTrasera, $btnCamaraFrontal;
 
 $(document).ready(function () {
@@ -68,13 +68,9 @@ function InicializaCamara() {
                     console.error("Error al limpiar canvas:", e);
                 }
             }
-            $btnCamaraTrasera = $('#btnCamaraTrasera');
-            $btnCamaraFrontal = $('#btnCamaraFrontal');
 
-            if (iOS()) {
-               // $('#divCamaraSelector').show();
-            }
 
+         
             // Resetear estado para iOS
             if (iOS()) {
                 $('#verVideo').html(`
@@ -86,23 +82,7 @@ function InicializaCamara() {
                 `);
             }
         }
-      /*  $btnCamaraTrasera.click(function () {
-            if (camaraActual !== 'environment') {
-                camaraActual = 'environment';
-                $btnCamaraTrasera.addClass('active');
-                $btnCamaraFrontal.removeClass('active');
-                reiniciarCamara();
-            }
-        });
-
-        $btnCamaraFrontal.click(function () {
-            if (camaraActual !== 'user') {
-                camaraActual = 'user';
-                $btnCamaraFrontal.addClass('active');
-                $btnCamaraTrasera.removeClass('active');
-                reiniciarCamara();
-            }
-        });*/
+          
         detenerCamara();
 
         // Limpiar foto actual
@@ -129,6 +109,31 @@ function InicializaCamara() {
             TomarFoto();
         });
     }
+    if (iOS()) {
+        $('#divCamaraSelector').show();
+        $('#divselectdispositivos').hide();
+        $btnCamaraTrasera = $('#btnCamaraTrasera');
+        $btnCamaraFrontal = $('#btnCamaraFrontal');
+        $btnCamaraTrasera.click(function () {
+            if (camaraActual !== 'environment') {
+                camaraActual = 'environment';
+                $btnCamaraTrasera.addClass('active');
+                $btnCamaraFrontal.removeClass('active');
+                reiniciarCamara();
+            }
+        });
+
+        $btnCamaraFrontal.click(function () {
+            if (camaraActual !== 'user') {
+                camaraActual = 'user';
+                $btnCamaraFrontal.addClass('active');
+                $btnCamaraTrasera.removeClass('active');
+                reiniciarCamara();
+            }
+        });
+    } 
+
+   
 
     $("#filesgaleria").change(function (e) {
         // Mantener el código original del cambio de archivos
@@ -372,17 +377,39 @@ function llenarSelectConDispositivosDisponibles() {
 
             if (dispositivosDeVideo.length > 0) {
                 $("#selectdispositivos").empty();
-                const optioni = document.createElement('option');
-                optioni.value = -1;
-                optioni.text = "Select Source";
-                $listaDeDispositivos.appendChild(optioni);
 
+                // Crear y añadir las opciones
                 dispositivosDeVideo.forEach((dispositivo, index) => {
                     const option = document.createElement('option');
                     option.value = dispositivo.deviceId;
                     option.text = dispositivo.label || `Camera ${index + 1}`;
                     $listaDeDispositivos.appendChild(option);
                 });
+
+                // Seleccionar automáticamente la primera opción (índice 0)
+                $listaDeDispositivos.selectedIndex = 0;
+
+                // Obtener el deviceId del primer dispositivo
+                const primerDeviceId = dispositivosDeVideo[0].deviceId;
+
+                // Iniciar directamente con el primer dispositivo
+                const constraints = {
+                    video: {
+                        deviceId: { exact: primerDeviceId },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                };
+
+                navigator.mediaDevices.getUserMedia(constraints)
+                    .then(function (stream) {
+                        $video.srcObject = stream;
+                        $strem = stream;
+                        $video.play();
+                    })
+                    .catch(function (error) {
+                        console.error("Error al iniciar dispositivo:", error);
+                    });
 
                 // Manejar cambio de dispositivo
                 $listaDeDispositivos.onchange = () => {
@@ -413,6 +440,22 @@ function llenarSelectConDispositivosDisponibles() {
         .catch(error => {
             console.error("Error enumerando dispositivos:", error);
         });
+}
+function cambiarCamaraIOS() {
+    if (!window.currentStream) return;
+
+    const tracks = window.currentStream.getVideoTracks();
+    if (tracks.length === 0) return;
+
+    const track = tracks[0];
+    const settings = track.getSettings();
+    const newFacingMode = settings.facingMode === "user" ? "environment" : "user";
+
+    track.applyConstraints({
+        facingMode: newFacingMode
+    }).catch(error => {
+        console.error("Error al cambiar cámara en iOS:", error);
+    });
 }
 
 // Función para obtener mensajes de error
@@ -720,17 +763,6 @@ function GetDataJson() {
     }
     return ArchivosJson;
 }
-//function asignaDoc() {
-
-//    $('#F_tipoDoc').val("D001");
-
-//    $('.campoNoEditableF').prop('disabled', true);
-//    if ($('#F_tipoDoc').val() != "") {
-//        $('.campoNoEditableF').prop('disabled', false);
-
-//    };
-//}
-
 function close() {
     console.log("aaa");
 }
