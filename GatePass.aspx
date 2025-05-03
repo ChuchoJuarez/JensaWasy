@@ -79,10 +79,13 @@
                         </select>
 
                     </div>
-                    <div class="col-12 col-sm-12 col-md-9 col-lg-9 col-xl-9">
+                    <div class="col-12 col-sm-12 col-md-7 col-lg-7 col-xl-7">
                         <label for="txtcarrier" data-trn-key="txtcarrier_reg" class="form-label trn">Carrier</label>
                         <select class="form-control" name="Linea/Carrier" required="required" id="txtcarrier">
                         </select>
+                    </div>
+                    <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2 d-flex align-items-end justify-content-sm-end justify-content-lx-start justify-content-lg-start mt-1">
+                        <button class="btn btn-warning" id="btnnewcarrier"><span class="fa fa-plus"></span></button>
                     </div>
                 </div>
                 <div class="row mb-3">
@@ -277,6 +280,8 @@
                 </div>
             </div>
         </div>
+
+    </div>
         <div class="modal fade" id="modaverfile" data-backdrop="static" data-keyboard="false" aria-labelledby="modadocsucix" aria-hidden="true">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">

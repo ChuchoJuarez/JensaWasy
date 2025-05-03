@@ -51,10 +51,28 @@ namespace TrazabilidadJansa
                             }
                             else
                             {
-                                FormsAuthentication.RedirectFromLoginPage(txtPassword.Value.ToString(), false);
-                            }                            
+                                if (int.Parse(Sesion.Rows[0]["Tipo"].ToString()) < 4)
+                                {
+                                    FormsAuthentication.RedirectFromLoginPage(txtPassword.Value.ToString(), false);
+                                }
+                                else
+                                {
+                                    if (int.Parse(Sesion.Rows[0]["Area"].ToString()) == 6)
+                                    {
+                                        Response.Redirect("app/Entradas.aspx", true);
+                                    }
+                                    else if(int.Parse(Sesion.Rows[0]["Area"].ToString()) > 6)
+                                    {
+                                        Response.Redirect("app/Llegadas.aspx", true);
+                                    }
+                                    else {
+                                        FormsAuthentication.RedirectFromLoginPage(txtPassword.Value.ToString(), false);
+                                    }
+                                }
+
+                            }
                         }
-                       
+
                     }
                     else
                     {

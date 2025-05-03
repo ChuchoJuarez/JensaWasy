@@ -17,10 +17,10 @@ namespace TrazabilidadJansa.clases
 
         public static string GenerarReporteMexus(string nomarch, DataTable dt, string Pallet, string StrBodega, string StrNoControl = "")
         {
-            string kuser = System.Configuration.ConfigurationManager.AppSettings["kuser"];
+            float anchoEtiqueta = 4.5f * 72; // 3 pulgadas de ancho
+            float altoEtiqueta = 5.5f * 72;  // 2 pulgadas de alto (ajusta según tu etiqueta)
 
-
-            var pgSize = new Rectangle(216, 288);
+            var pgSize = new Rectangle(anchoEtiqueta, altoEtiqueta);
             Document document = new Document(pgSize, 2, 2, 6, 2);
             var mem = new MemoryStream();
             string valor = "";
@@ -66,35 +66,13 @@ namespace TrazabilidadJansa.clases
                         table.AddCell(cell);
                     }
 
-                    if (kuser == "MEXUS")
-                    {
-                        //numero_control_orden
-                        cell = new PdfPCell(new Paragraph(dr["numero_control_orden"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 20, Font.BOLD)));
-                        cell.Border = Rectangle.NO_BORDER;
-                        cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                        table.AddCell(cell);
-
-                    }
-                    else if (kuser == "LAREDO")
-                    {
-
-                        cell = new PdfPCell(new Paragraph(StrNoControl, FontFactory.GetFont(FontFactory.COURIER, 20, Font.BOLD)));
-                        cell.Border = Rectangle.NO_BORDER;
-                        cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                        table.AddCell(cell);
-                    }
-                    else
-                    {
-                        cell = new PdfPCell(new Paragraph(dr["no_pallet"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 20, Font.BOLD)));
-                        cell.Border = Rectangle.NO_BORDER;
-                        cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                        table.AddCell(cell);
-
-                    }
+                    cell = new PdfPCell(new Paragraph(dr["no_pallet"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 20, Font.BOLD)));
+                    cell.Border = Rectangle.NO_BORDER;
+                    cell.HorizontalAlignment = Element.ALIGN_CENTER;
+                    table.AddCell(cell);
 
 
-
-                    cell = new PdfPCell(new Paragraph("Date: " + dr["fecha_gen"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                    cell = new PdfPCell(new Paragraph("Date: " + dr["fecha_gen"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                     cell.Border = Rectangle.NO_BORDER;
                     cell.HorizontalAlignment = Element.ALIGN_LEFT;
                     table.AddCell(cell);
@@ -103,47 +81,15 @@ namespace TrazabilidadJansa.clases
                     {
 
 
-                        if (kuser == "MEXUS")
-                        {
-                            cell = new PdfPCell(new Paragraph("Part: " + dr["no_parte"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
-                            cell.Border = Rectangle.NO_BORDER;
-                            cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                            table.AddCell(cell);
-
-
-                            cell = new PdfPCell(new Paragraph("Description: " + dr["descripcion"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
-                            cell.Border = Rectangle.NO_BORDER;
-                            cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                            table.AddCell(cell);
-
-                            cell = new PdfPCell(new Paragraph("Bundle #: " + (i + 1) + "/" + dr["quantityBundle"].ToString() + "    Unit: " + dr["DescB"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
-                            cell.Border = Rectangle.NO_BORDER;
-                            cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                            table.AddCell(cell);
-
-                            cell = new PdfPCell(new Paragraph("Quantity: " + (Int32.Parse(dr["cantidad_salida"].ToString()) / Int32.Parse(dr["quantityBundle"].ToString())) + "   Unit: " + dr["unitDescription"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
-                            cell.Border = Rectangle.NO_BORDER;
-                            cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                            table.AddCell(cell);
-
-
-
-                        }
-                        else
-                        {
-                            cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Bundle: " + dr["Qty2"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
-                            cell.Border = Rectangle.NO_BORDER;
-                            cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                            table.AddCell(cell);
-                        }
-
-
-
+                        cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Bundle: " + dr["Qty2"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
+                        cell.Border = Rectangle.NO_BORDER;
+                        cell.HorizontalAlignment = Element.ALIGN_LEFT;
+                        table.AddCell(cell);
 
                     }
                     else
                     {
-                        cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Qty: " + dr["Qty"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                        cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Qty: " + dr["Qty"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                         cell.Border = Rectangle.NO_BORDER;
                         cell.HorizontalAlignment = Element.ALIGN_LEFT;
                         table.AddCell(cell);
@@ -195,15 +141,15 @@ namespace TrazabilidadJansa.clases
                     cell.HorizontalAlignment = Element.ALIGN_CENTER;
                     table.AddCell(cell);
 
-                    cell = new PdfPCell(new Paragraph("Customer: " + dr["Nom"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                    cell = new PdfPCell(new Paragraph("Customer: " + dr["Nom"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                     cell.Border = Rectangle.NO_BORDER;
                     cell.HorizontalAlignment = Element.ALIGN_LEFT;
                     table.AddCell(cell);
-                    cell = new PdfPCell(new Paragraph("Carrier: " + dr["Nombre"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                    cell = new PdfPCell(new Paragraph("Carrier: " + dr["Nombre"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                     cell.Border = Rectangle.NO_BORDER;
                     cell.HorizontalAlignment = Element.ALIGN_LEFT;
                     table.AddCell(cell);
-                    cell = new PdfPCell(new Paragraph("Trailer: " + dr["caja"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                    cell = new PdfPCell(new Paragraph("Trailer: " + dr["caja"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                     cell.Border = Rectangle.NO_BORDER;
                     cell.HorizontalAlignment = Element.ALIGN_LEFT;
                     table.AddCell(cell);
@@ -286,7 +232,7 @@ namespace TrazabilidadJansa.clases
 
 
 
-                cell = new PdfPCell(new Paragraph("Date: " + dr["fecha_gen"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                cell = new PdfPCell(new Paragraph("Date: " + dr["fecha_gen"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 table.AddCell(cell);
@@ -297,12 +243,12 @@ namespace TrazabilidadJansa.clases
 
                     if (kuser == "MEXUS")
                     {
-                        cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                        cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                         cell.Border = Rectangle.NO_BORDER;
                         cell.HorizontalAlignment = Element.ALIGN_LEFT;
                         table.AddCell(cell);
 
-                        cell = new PdfPCell(new Paragraph("Bundle: " + dr["quantityBundle"].ToString() + "    Unit: " + dr["DescB"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                        cell = new PdfPCell(new Paragraph("Bundle: " + dr["quantityBundle"].ToString() + "    Unit: " + dr["DescB"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                         cell.Border = Rectangle.NO_BORDER;
                         cell.HorizontalAlignment = Element.ALIGN_LEFT;
                         table.AddCell(cell);
@@ -310,7 +256,7 @@ namespace TrazabilidadJansa.clases
                     }
                     else
                     {
-                        cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Bundle: " + dr["Qty2"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                        cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Bundle: " + dr["Qty2"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                         cell.Border = Rectangle.NO_BORDER;
                         cell.HorizontalAlignment = Element.ALIGN_LEFT;
                         table.AddCell(cell);
@@ -322,7 +268,7 @@ namespace TrazabilidadJansa.clases
                 }
                 else
                 {
-                    cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Qty: " + dr["Qty"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                    cell = new PdfPCell(new Paragraph("Hour: " + dr["hora_gen"].ToString() + "   Qty: " + dr["Qty"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                     cell.Border = Rectangle.NO_BORDER;
                     cell.HorizontalAlignment = Element.ALIGN_LEFT;
                     table.AddCell(cell);
@@ -371,15 +317,15 @@ namespace TrazabilidadJansa.clases
                 cell.HorizontalAlignment = Element.ALIGN_CENTER;
                 table.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph("Customer: " + dr["Nom"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                cell = new PdfPCell(new Paragraph("Customer: " + dr["Nom"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 table.AddCell(cell);
-                cell = new PdfPCell(new Paragraph("Carrier: " + dr["Nombre"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                cell = new PdfPCell(new Paragraph("Carrier: " + dr["Nombre"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 table.AddCell(cell);
-                cell = new PdfPCell(new Paragraph("Trailer: " + dr["caja"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                cell = new PdfPCell(new Paragraph("Trailer: " + dr["caja"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
                 table.AddCell(cell);

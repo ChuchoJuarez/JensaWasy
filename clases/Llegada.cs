@@ -19,8 +19,8 @@ public class Llegada
 {
     public string NumOperacion;
     public string Caja;
-    public string NumVehiculoTrk;    
-    public int TipoVehiculo;
+    public string NumVehiculoTrk;
+    public int? TipoVehiculo { get; set; } = 0;
     public int Linea;
     public string Nombre_Chofer;
     public int Pallets;

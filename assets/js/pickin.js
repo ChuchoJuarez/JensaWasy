@@ -7,7 +7,7 @@ $(document).ready(function () {
         '../services/Jensa.asmx/CargarCatalogo', 'ConsignatariosBodega',
         'Id', 'Nombre', '','', '');
     IniciaFechas();
-
+    CargarListado();
 
 });
 function IniciaFechas() {

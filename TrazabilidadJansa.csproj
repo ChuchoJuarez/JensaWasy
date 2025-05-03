@@ -119,8 +119,9 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="app\Build.html" />
     <Content Include="app\CatalogoBasico.html" />
+    <Content Include="app\CatalogosFast.html" />
+    <Content Include="app\Catalogs.aspx" />
     <Content Include="app\ConfigCliente.aspx" />
     <Content Include="app\css.html" />
     <Content Include="app\dashboard.aspx" />
@@ -2098,6 +2099,13 @@
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="app\Catalogs.aspx.cs">
+      <DependentUpon>Catalogs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Catalogs.aspx.designer.cs">
+      <DependentUpon>Catalogs.aspx</DependentUpon>
+    </Compile>
     <Compile Include="app\ConfigCliente.aspx.cs">
       <DependentUpon>ConfigCliente.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>

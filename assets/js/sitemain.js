@@ -46,7 +46,75 @@ $(document).ready(function () {
 
 });
 function ConfiguracionDePerfil(Sesion) {
+    console.log(Sesion);
 
+    // Obtener todos los elementos del menú
+    const menuHeadings = document.querySelectorAll('.sb-sidenav-menu-heading');
+    const navLinks = document.querySelectorAll('.nav-link');
+
+    // Si el tipo es menor que 4, mostrar todo y salir
+    if (parseInt(Sesion.Tipo) < 4) {
+        return; // Mostrar todo (ya está visible por defecto)
+    }
+
+    // Ocultar todo primero
+    menuHeadings.forEach(heading => heading.style.display = 'none');
+    navLinks.forEach(link => link.style.display = 'none');
+
+    // Mostrar RB Entry Report siempre (de la sección Core)
+
+
+    // Mostrar secciones según el área
+    const area = parseInt(Sesion.Area);
+
+    // Área 5: YARD y RB Entry Report (ya mostrado)
+    if (area === 5) {
+
+        document.querySelector('.nav-link[href="../app/home.aspx"]').style.display = '';
+        // Mostrar encabezado YARD
+        document.querySelectorAll('.sb-sidenav-menu-heading')[1].style.display = '';
+
+        // Mostrar links de YARD
+        document.querySelector('.nav-link[href="../app/Llegadas.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/salidas.aspx"]').style.display = '';
+    }
+    // Área 6: WMS y YARD
+    else if (area === 6) {
+        // Mostrar encabezados YARD y WMS
+        document.querySelectorAll('.sb-sidenav-menu-heading')[1].style.display = '';
+        document.querySelectorAll('.sb-sidenav-menu-heading')[2].style.display = '';
+
+        // Mostrar links de YARD
+        document.querySelector('.nav-link[href="../app/Llegadas.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/salidas.aspx"]').style.display = '';
+
+        // Mostrar links de WMS
+        document.querySelector('.nav-link[href="../app/Entrada.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Entradas.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Packing.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Packings.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Ocs.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Inventario.aspx"]').style.display = '';
+    }
+    // Área 7: Solo WMS
+    else if (area === 7) {
+        // Mostrar encabezado WMS
+        document.querySelectorAll('.sb-sidenav-menu-heading')[2].style.display = '';
+
+        // Mostrar links de WMS
+        document.querySelector('.nav-link[href="../app/Entrada.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Entradas.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Packing.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Packings.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Ocs.aspx"]').style.display = '';
+        document.querySelector('.nav-link[href="../app/Inventario.aspx"]').style.display = '';
+    }
+
+    // Para cualquier área, si el tipo no es <4, ocultar Configs
+    document.querySelectorAll('.sb-sidenav-menu-heading')[3].style.display = 'none';
+    document.querySelector('.nav-link[href="../app/ConfigCliente.aspx"]').style.display = 'none';
+    document.querySelector('.nav-link[data-bs-target="#collapseLayouts"]').style.display = 'none';
+    document.querySelector('#collapseLayouts').style.display = 'none';
 }
 function AbriCargos(Control, or = 0, Bodega = null, ReferenciaS = null, ClienteID = null) {
     $("#spncontrol").html(Control);

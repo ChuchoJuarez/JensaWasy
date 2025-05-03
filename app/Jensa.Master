@@ -32,31 +32,7 @@
                 </label>
                 &nbsp;
             </li>
-            <li class="nav-item dropdown" style="display: none">
-                <div class="dropdown">
-                    <a class="rounded dropdown-toggle me-3 text-center text-white fw-bold" data-bs-toggle="dropdown" aria-expanded="false" href="#">
-                        <img class="rounded dropdown-toggle me-3"
-                            style="height: 25px; width: 25px" src="../assets/img/account.png" />
-                        <span><strong id="lbluser" class="text-white fw-bold"></strong></span>
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#"><span class="	fas fa-user-cog"></span>&nbsp;<span class="trn" data-trn-key="spn_perfil">Perfil</span> </a></li>
-                        <li>
-                            <hr class="dropdown-divider">
-                        </li>
-                        <li>
-                            <form runat="server" class="dropdown-item">
-                                <button type="submit" value="0" name="btnLogOut"
-                                    id="btnLogOut" class="btn btn-link text-dark">
-                                    <i class="fa fa-sign-out-alt"></i>&nbsp; <span class="trn" data-trn-key="spn_logout">Cerrar Sesion</span>
-                                </button>
-                            </form>
-                            <%--<a class="dropdown-item" href="javascript:void(0);"><span class="	fas fa-sign-out-alt"></span>&nbsp;<span class="trn" data-trn-key="spn_logout">Cerrar sesion</span> </a>--%>
 
-                        </li>
-                    </ul>
-                </div>
-            </li>
 
             <li class="nav-item ">
                 <label style="cursor: pointer" onclick="VerCamarasPuentes()">&nbsp;&nbsp;U.S. & Mexico Bridge Cameras&nbsp;<span class="fas fa-video text-white"></span></label>
@@ -82,6 +58,31 @@
                 <i class="far fa-calendar-alt"></i>&nbsp;
          <label id="monfecha"></label>
             </li>
+            <li class="nav-item dropdown">
+                <div class="dropdown">
+                    <a class="rounded dropdown-toggle me-3 text-center text-white fw-bold" data-bs-toggle="dropdown" aria-expanded="false" href="#">
+                        <img class="rounded dropdown-toggle me-3"
+                            style="height: 25px; width: 25px" src="../assets/img/account.png" />
+                        <span><strong id="lbluser" class="text-white fw-bold"></strong></span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#"><span class="	fas fa-user-cog"></span>&nbsp;<span class="trn" data-trn-key="spn_perfil">My Profile</span> </a></li>
+                        <li>
+                            <hr class="dropdown-divider">
+                        </li>
+                        <li>
+                            <form runat="server" class="dropdown-item">
+                                <button type="submit" value="0" name="btnLogOut"
+                                    id="btnLogOut" class="btn btn-link text-white">
+                                    <i class="fa fa-sign-out-alt "></i>&nbsp; <span class="trn" data-trn-key="spn_logout">Log Out</span>
+                                </button>
+                            </form>
+                            <%--<a class="dropdown-item" href="javascript:void(0);"><span class="	fas fa-sign-out-alt"></span>&nbsp;<span class="trn" data-trn-key="spn_logout">Cerrar sesion</span> </a>--%>
+
+                        </li>
+                    </ul>
+                </div>
+            </li>
         </ul>
     </nav>
 
@@ -94,7 +95,7 @@
                         <a class="nav-link" href="../app/home.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-calendar-check"></i></div>
                             RB Entry Report
-                            </a>
+                        </a>
                         <a class="nav-link" href="../app/dashboard.aspx">
                             <div class="sb-nav-link-icon"><i class="fab fa-trello"></i></div>
                             Dashboard
@@ -102,16 +103,16 @@
                         <a class="nav-link disabled" href="#">
                             <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
                             Reports
-                      </a>
+                        </a>
                         <div class="sb-sidenav-menu-heading">Yard</div>
                         <a class="nav-link" href="../app/Llegadas.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
                             Yard Monitor
-                           </a>
+                        </a>
                         <a class="nav-link" href="../app/salidas.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-shipping-fast"></i></div>
                             Dispatchs
-                         </a>
+                        </a>
                         <div class="sb-sidenav-menu-heading">Wms</div>
                         <a class="nav-link" href="../app/Entrada.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fas fa-pallet"></i></div>
@@ -120,23 +121,23 @@
                         <a class="nav-link" href="../app/Entradas.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
                             In's Monitor
-                         </a>
+                        </a>
                         <a class="nav-link" href="../app/Packing.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
                             Pick List
-                         </a>
+                        </a>
                         <a class="nav-link" href="../app/Packings.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
                             Pick List Monitor
-                             </a>
+                        </a>
                         <a class="nav-link" href="../app/Ocs.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fas fa-clipboard-check"></i></div>
                             Loading Order
-                         </a>
+                        </a>
                         <a class="nav-link" href="../app/Inventario.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fas fa-boxes"></i></div>
                             Inventory
-                         </a>
+                        </a>
                         <div class="sb-sidenav-menu-heading">Configs</div>
                         <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
                             <div class="sb-nav-link-icon"><i class="fas fa-folder-open"></i></div>
@@ -145,10 +146,17 @@
                         </a>
                         <div class="collapse" id="collapseLayouts" aria-labelledby="headingOne" data-bs-parent="#sidenavAccordion">
                             <nav class="sb-sidenav-menu-nested nav">
-                                <a class="nav-link" href="../app/usuarios.aspx"><div class="sb-nav-link-icon"><i class="fas fa-users"></i></div> Users</a>                                
+                                <a class="nav-link" href="../app/usuarios.aspx">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                                    Users</a>
                             </nav>
                         </div>
-                        <a class="nav-link" href="../app/ConfigCliente.aspx"><div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>Customer Configs</a>
+                        <a class="nav-link" href="../app/ConfigCliente.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
+                            Customer Configs</a>
+                        <a class="nav-link" href="../app/Catalogs.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>
+                            Catalogs</a>
                     </div>
                 </div>
                 <div class="sb-sidenav-footer">

@@ -5,7 +5,7 @@ END
 GO
 CREATE PROCEDURE SP_I_Despacho
 (
-@GatePass as varchar(15),
+@GatePass as varchar(15), 
 @Caja as varchar(10),
 @NumTruck as varchar(12),
 @Motivo as int,			
@@ -58,8 +58,14 @@ DECLARE @ID BIGINT
 				)
 				SELECT @ID = SCOPE_IDENTITY()
 				UPDATE Llegadas_registro set Fecha_salida= getdate(), salio=1, salida = @ID where NumOperacion = @GatePass
-				update [Patio_anden] set ocupado = 0 where id = (select dock from Llegadas_registro where numvehiculo = @Caja and isnull(salio,0)=0)
-				update OrdenesDeCarga set fecha_salida_real = getdate(), despachada=1 where Folio = @Oc
+				if len(TRIM(@Caja)) > 0
+				begin 
+				 update [Patio_anden] set ocupado = 0 where id = (select dock from Llegadas_registro where numvehiculo = @Caja and isnull(salio,0)=0)
+				end 
+				if len(TRIM(@Oc)) > 0
+				begin 
+				  update OrdenesDeCarga set fecha_salida_real = getdate(), despachada=1 where Folio = @Oc
+				end
 				Select 1 as Exito,convert(varchar(10),@ID)+ '-Out is successfully' as Descripcion
 COMMIT TRANSACTION 
 END TRY  

@@ -12,12 +12,15 @@
         inputsc.setAttribute('required', 'required');
     });
     $('#txtconcaja').change(function () {
-       
+        // Desmarca el checkbox txtcargada y actualiza su toggle
+        $('#txtcargada').prop('checked', false).bootstrapToggle('off');
+
         if ($(this).prop('checked')) {
             $('#divconcaja').show();
         } else {
             $('#divconcaja').hide();
-        }  
+        }
+
         const inputs = document.querySelectorAll('.inputs-condicionales-caja');
         inputs.forEach(input => {
             if ($(this).prop('checked')) {
@@ -26,7 +29,9 @@
                 input.removeAttribute('required');
             }
         });
-    })
+    });
+
+
     $('#txtcargada').change(function () {
         if ($(this).prop('checked')) {
             $('#divcargada').show();
@@ -146,7 +151,7 @@ function CrearDespachoObject() {
     Despacho.Placas_truck = $('#txt_placas_truck').val();
     Despacho.Motivo = $("#txtconcaja").is(':checked') ? 4 : 5;
     Despacho.Sello = $('#txtsellos').val();
-    Despacho.TipoVehiculo = $('#txtipo').val();
+    Despacho.TipoVehiculo = $("#txtipo").val() == null ? 0 : $("#txtipo").val();
     Despacho.Linea = $('#txtcarrier').val();
     Despacho.Vacia = $("#txtcargada").is(':checked') ? 0:1;  
     Despacho.OC = $("#txtoc").val();  

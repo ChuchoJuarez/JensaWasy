@@ -3,7 +3,6 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <div>
         <div class="container-fluid">
             <div class="row">
                 <div id="contenedorEntrada" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
@@ -239,7 +238,7 @@
         </div>
 
 
-        <div class="modal fade" id="ModalDetalle" tabindex="-1" aria-hidden="true">
+        <div class="modal fade" id="ModalDetalle" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
             <div class="modal-dialog modal-xl">
                 <div class="modal-content">
                     <div class="modal-header">

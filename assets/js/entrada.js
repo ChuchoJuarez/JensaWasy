@@ -301,6 +301,7 @@ function BuscarDataPass() {
             $("#txtCaja").val(respuesta[0].NumVehiculo);
             $("#txtTotalTarimas").val(respuesta[0].Pallets);
             $("#txtFechaEnt").val(DateSqlISO(respuesta[0].FechaReg));
+            $("#txtSellos").val(respuesta[0].Sello);
             CagarPackingDePass(respuesta[0].Id);
 
         } else {
@@ -476,11 +477,12 @@ function SetDataParte(Parte) {
 function ImprimeEtiquetas() {
 
     try {
-        if ($('#txthastabulto').val() > $('#txtTotalTarimas').val().replace(',', '')) {
+        console.log($('#txtTotalTarimas').val())
+        if ($('#txthastabulto').val() > parseInt($('#txtTotalTarimas').val())) {
             MensajeToast('Atention', 'the final number of labels cannot be greater than the total number of bundles', 'warning');
             return;
         }
-        if ($('#txtdesdebulto').val() > $('#txthastabulto').val()) {
+        if ($('#txtdesdebulto').val() > parseInt($('#txthastabulto').val())) {
             MensajeToast('Atention', 'the from number of labels cannot be greater than the to number', 'warning');
 
             return;
@@ -707,7 +709,7 @@ function CrearObjetoDetalle() {
     inventariovivo.no_parte_c = $("#txtPartNumP").val();
     inventariovivo.rma = "";
     inventariovivo.Packlist = $("#txtpacklist").val();
-    inventariovivo.Cliente = $("#dllcliente").val();
+    inventariovivo.Cliente = $("#dllcliente").val() == null ? 0 : $("#dllcliente").val();
     inventariovivo.cantidad_bulto = $("#txtCantidadb").val();
     inventariovivo.unidad_bulto = $("#ddlUnidadb").val();
     inventariovivo.unidad_bultotxt = $("#ddlUnidadb option:selected").text();

@@ -17,6 +17,14 @@ $(document).ready(function () {
             }
         }
     });
+    $("#txtdriver").on('focus', function (e) {
+        if (FilesArray.length == 0 && Tokeninfo == undefined) {
+            MensajeToast('Atencion/Atention', "The photo license is required", 'warning');
+            return;
+        }
+    });
+
+    
     $("#docsfiles").on('change', function (e) {
         var files = $('#docsfiles')[0].files;
         $("#idfilename").html(files[0].name);
@@ -587,6 +595,9 @@ function GetFile(BArchivo, Tipo) {
         $('#modaltomarfotos').modal('hide');
     }
 }
+function AddCarrier() {
+
+}
 function VerFotos() {
     // Filtrar solo las fotos de tipo 1 y 6
     let fotos = FilesArray.filter(file => file.tipofile == 1 || file.tipofile == 6);
@@ -601,6 +612,7 @@ function VerFotos() {
 }
 
 // Función para mostrar el carrusel (ahora es accesible globalmente)
+
 function mostrarCarousel(fotos) {
     let carouselHTML = `
     <div id="fotosCarousel" class="carousel slide" data-bs-ride="carousel">
