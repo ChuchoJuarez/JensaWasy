@@ -24,10 +24,43 @@ namespace TrazabilidadJansa.clases
         public string OPCION { get; set; }
         public string TIPOMOD { get; set; }
         public int USUARIO { get; set; }
-        public DateTime FECHA { get; set; }
+        public string FECHA { get; set; }
         public string NOTA { get; set; }
         public int Del { get; set; }
         public int Select { get; set; }
+    }
+    public class Transfer
+    {
+        public int Del { get; set; }
+        public int Select { get; set; }
+        public int traClave { get; set; }
+        public string tranombre { get; set; }
+        public string tradireccion { get; set; }
+        public string traciudad { get; set; }
+        public string traEstado { get; set; }
+        public string traCP { get; set; }
+        public string tratelefono { get; set; }
+        public string trafax { get; set; }
+        public string tracontacto { get; set; }
+        public string traemail { get; set; }
+        public string OBS { get; set; }
+        public string RFC { get; set; }
+        public string CURP { get; set; }
+        public string CLAVE_PAIS { get; set; }
+        public string IDENTIFICADOR { get; set; }
+        public string ULTIMA_MOD { get; set; }
+        public int USUARIO_ID { get; set; }
+        public string CAAT { get; set; }
+        public string SCAC { get; set; }
+        public bool FLEREMAUT { get; set; }
+        public string SCAC_CODE { get; set; }
+        public string TRANUM { get; set; }
+        public bool ACTIVO { get; set; }
+        public bool CTPAT { get; set; }
+        public string Date_ADD { get; set; }
+        public int User_ADD { get; set; }
+        public string CTPATCODE { get; set; }
+        public int EXPRESS { get; set; }
     }
     public class CargosBodega
     {
@@ -37,9 +70,9 @@ namespace TrazabilidadJansa.clases
         public decimal Cantidad { get; set; }
         public string Para { get; set; }
         public int Responsable { get; set; }
-        public DateTime Date_Add { get; set; }
+        public string Date_Add { get; set; }
         public int User_Add { get; set; }
-        public DateTime Date_Update { get; set; }
+        public string Date_Update { get; set; }
         public int User_Update { get; set; }
         public int Bodega { get; set; }
         public bool ACTIVO { get; set; }
@@ -67,9 +100,9 @@ namespace TrazabilidadJansa.clases
         public string CONTACTONombre { get; set; }
         public bool Activo { get; set; }
         public int USER_ADD { get; set; }
-        public DateTime DATE_ADD { get; set; }
+        public string DATE_ADD { get; set; }
         public int USER_UPDATE { get; set; }
-        public DateTime DATE_UPDATE { get; set; }
+        public string DATE_UPDATE { get; set; }
         public string SUPPLIERCODI { get; set; }
     }
     public class LineasBodega
@@ -84,15 +117,16 @@ namespace TrazabilidadJansa.clases
         public string Contacto { get; set; }
         public string Telefono { get; set; }
         public string Email { get; set; }
-        public DateTime Fecha_reg { get; set; }
+        public string Fecha_reg { get; set; }
         public int UserInsert { get; set; }
-        public DateTime Fecha_Up { get; set; }
+        public string Fecha_Up { get; set; }
         public int UserUP { get; set; }
         public string Edo { get; set; }
         public string Pais { get; set; }
         public bool Activo { get; set; }
         public string SCAC { get; set; }
     }
+
     public class Sucursales
     {
         public int Del { get; set; }
@@ -113,9 +147,9 @@ namespace TrazabilidadJansa.clases
         public string prefijod { get; set; }
         public string sufijod { get; set; }
         public int USER_ADD { get; set; }
-        public DateTime DATE_ADD { get; set; }
+        public string DATE_ADD { get; set; }
         public int USER_UPDATE { get; set; }
-        public DateTime DATE_UPDATE { get; set; }
+        public string DATE_UPDATE { get; set; }
         public string prefijoC { get; set; }
         public int OCs { get; set; }
         public string Lo_Susursal { get; set; }
@@ -130,9 +164,9 @@ namespace TrazabilidadJansa.clases
         public string numparte { get; set; }
         public string numeroparteprov { get; set; }
         public int USER_ADD { get; set; }
-        public DateTime DATE_ADD { get; set; }
+        public string DATE_ADD { get; set; }
         public int USER_UPDATE { get; set; }
-        public DateTime DATE_UPDATE { get; set; }
+        public string DATE_UPDATE { get; set; }
         public decimal weightlbs { get; set; }
         public bool Activo { get; set; }
         public int Cliente_ID { get; set; }
@@ -154,9 +188,9 @@ namespace TrazabilidadJansa.clases
         public int ID { get; set; }
         public string descripcion { get; set; }
         public int USER_ADD { get; set; }
-        public DateTime DATE_ADD { get; set; }
+        public string DATE_ADD { get; set; }
         public int USER_UPDATE { get; set; }
-        public DateTime DATE_UPDATE { get; set; }
+        public string DATE_UPDATE { get; set; }
         public bool Activo { get; set; }
         public int BodegaID { get; set; }
     }
@@ -167,9 +201,9 @@ namespace TrazabilidadJansa.clases
         public int ID { get; set; }
         public string descripcion { get; set; }
         public int USER_ADD { get; set; }
-        public DateTime DATE_ADD { get; set; }
+        public string DATE_ADD { get; set; }
         public int USER_UPDATE { get; set; }
-        public DateTime DATE_UPDATE { get; set; }
+        public string DATE_UPDATE { get; set; }
         public bool Activo { get; set; }
         public int SeccionID { get; set; }
     }
@@ -181,9 +215,9 @@ namespace TrazabilidadJansa.clases
         public string Descrpcion { get; set; }
         public string Codi { get; set; }
         public int User_ADD { get; set; }
-        public DateTime Date_ADD { get; set; }
+        public string Date_ADD { get; set; }
         public int User_Update { get; set; }
-        public DateTime Date_Update { get; set; }
+        public string Date_Update { get; set; }
         public decimal Costo { get; set; }
     }
     public class ClavesPNC
@@ -215,7 +249,7 @@ namespace TrazabilidadJansa.clases
 
         public string gatepass { get; set; }
         public int total_tarimas { get; set; }
-        public int USER { get; set; }       
+        public int USER { get; set; }
         public string numero_orden { get; set; }
         public string po { get; set; }
         public bool danada { get; set; }
@@ -241,18 +275,18 @@ namespace TrazabilidadJansa.clases
         public int Carrier { get; set; }
         public string Caja { get; set; }
         public int UserAdd { get; set; }
-        public DateTime DateADD { get; set; }
+        public string DateADD { get; set; }
         public bool Activa { get; set; }
-        public DateTime Fecha_Update { get; set; }
-        public DateTime Fecha_Cierre { get; set; }
+        public string Fecha_Update { get; set; }
+        public string Fecha_Cierre { get; set; }
         public int Cliente { get; set; }
         public int UserUpdate { get; set; }
         public int UserCierra { get; set; }
         public int Bodega { get; set; }
         public bool Cancelada { get; set; }
         public int User_Cancela { get; set; }
-        public DateTime Fecha_Cancela { get; set; }
-        public DateTime Fecha_salida_real { get; set; }
+        public string Fecha_Cancela { get; set; }
+        public string Fecha_salida_real { get; set; }
         public string Hora_Salida_real { get; set; }
     }
     public class inventarioDesalida
@@ -267,7 +301,7 @@ namespace TrazabilidadJansa.clases
         public int unidad { get; set; }
         public double Cantidad_Salida { get; set; }
         public string no_pallet { get; set; }
-        public DateTime DateAdd { get; set; }
+        public string DateAdd { get; set; }
         public int UserAdd { get; set; }
         public int Bodega { get; set; }
         public double Peso { get; set; }
@@ -291,14 +325,14 @@ namespace TrazabilidadJansa.clases
         public int Select { get; set; }
         public int ID { get; set; }
         public string no_pallet { get; set; }
-        public DateTime fecha_cierre { get; set; }
+        public string fecha_cierre { get; set; }
         public int USER_ADD { get; set; }
-        public DateTime DATE_ADD { get; set; }
+        public string DATE_ADD { get; set; }
         public int USER_UPDATE { get; set; }
-        public DateTime DATE_UPDATE { get; set; }
-        public DateTime dispatched_date { get; set; }
+        public string DATE_UPDATE { get; set; }
+        public string dispatched_date { get; set; }
         public int dispatched_user { get; set; }
-        public DateTime departure_date { get; set; }
+        public string departure_date { get; set; }
         public int departure_user { get; set; }
         public int Orden_carga { get; set; }
         public int TipoBulto { get; set; }
@@ -315,7 +349,7 @@ namespace TrazabilidadJansa.clases
         public int ID { get; set; }
         public string no_control { get; set; }
         public int bodega { get; set; }
-        public DateTime fecha_salida { get; set; }
+        public string fecha_salida { get; set; }
         public string hora_salida { get; set; }
         public int cliente { get; set; }
         public int linea { get; set; }
@@ -323,29 +357,29 @@ namespace TrazabilidadJansa.clases
         public string placas { get; set; }
         public string sellos { get; set; }
         public int USER_ADD { get; set; }
-        public DateTime DATE_ADD { get; set; }
+        public string DATE_ADD { get; set; }
         public int USER_UPDATE { get; set; }
-        public DateTime DATE_UPDATE { get; set; }
+        public string DATE_UPDATE { get; set; }
         public bool cancelado { get; set; }
-        public DateTime date_start_validateSNP { get; set; }
-        public DateTime date_end_validateSNP { get; set; }
+        public string date_start_validateSNP { get; set; }
+        public string date_end_validateSNP { get; set; }
         public int user_validateSNP { get; set; }
-        public DateTime date_start_validateSNI { get; set; }
-        public DateTime date_end_validateSNI { get; set; }
+        public string date_start_validateSNI { get; set; }
+        public string date_end_validateSNI { get; set; }
         public int user_validateSNI { get; set; }
         public string trackingBOL { get; set; }
         public string gps { get; set; }
-        public DateTime departure_date { get; set; }
+        public string departure_date { get; set; }
         public int user_cancel { get; set; }
         public int user_departure { get; set; }
         public string especial_instructions { get; set; }
         public string shipto { get; set; }
         public string packing { get; set; }
-        public DateTime print_pick_list_date { get; set; }
-        public DateTime print_packing_slip_date { get; set; }
+        public string print_pick_list_date { get; set; }
+        public string print_packing_slip_date { get; set; }
         public int Consignatario { get; set; }
         public bool Finalizada { get; set; }
-        public DateTime Fecha_fin { get; set; }
+        public string Fecha_fin { get; set; }
         public int TipoF { get; set; }
         public string OC { get; set; }
         public bool GenBodega { get; set; }
@@ -370,9 +404,9 @@ namespace TrazabilidadJansa.clases
         public int Dias { get; set; }
         public decimal Costo { get; set; }
         public int User_ADD { get; set; }
-        public DateTime Date_add { get; set; }
+        public string Date_add { get; set; }
         public int User_Update { get; set; }
-        public DateTime Date_Update { get; set; }
+        public string Date_Update { get; set; }
         public int TipoTarifa_as { get; set; }
     }
     public class TipoTarifas
@@ -384,9 +418,9 @@ namespace TrazabilidadJansa.clases
         public string Descripcion { get; set; }
         public string Clave { get; set; }
         public int User_ADD { get; set; }
-        public DateTime Date_add { get; set; }
+        public string Date_add { get; set; }
         public int User_Update { get; set; }
-        public DateTime Date_Update { get; set; }
+        public string Date_Update { get; set; }
     }
     public class Fleteras
     {
@@ -409,7 +443,7 @@ namespace TrazabilidadJansa.clases
         public string ISR { get; set; }
         public bool PARA_ARTEVA { get; set; }
         public string CLAVE_ARTEVA { get; set; }
-        public DateTime ULTIMA_MOD { get; set; }
+        public string ULTIMA_MOD { get; set; }
         public string PROVEEDOR8 { get; set; }
         public int USUARIO_ID { get; set; }
         public string FLE_DOW { get; set; }
@@ -441,7 +475,7 @@ namespace TrazabilidadJansa.clases
         public string no_controlS { get; set; }
         public double cantidad_salida { get; set; }
         public int USER { get; set; }
-    
+
         public string no_pallet { get; set; }
         public string no_parte_c { get; set; }
         public string rma { get; set; }

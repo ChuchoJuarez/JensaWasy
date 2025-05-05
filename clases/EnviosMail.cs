@@ -7,13 +7,15 @@ using System.Net;
 using System.Net.Mail;
 using System.Net.Mime;
 using System.IO;
-using System.Web.Configuration;
+using System.Configuration;
 using System.Net.Configuration;
 
-namespace TrazabilidadJansa.clases { 
+
+
+namespace TrazabilidadJansa.clases {
     public class EnviosMail
     {
-        static string imagen = "<img height='120' width='190' src=\"cid:logomail\" />";
+        static string imagen = "<img height='75' width='75' aling='left' src=\"cid:logomail\" />";
         public static execpcion SendMail(string mensaje, string subject, string cc, string to,
             bool adjuntosmultiplie, string adjuntos, bool AdjuntosBytes, List<Archivo> AdjuntosM,
             string template, string TituloHeader, string bcc, string EmailEnvioMask)
@@ -29,12 +31,12 @@ namespace TrazabilidadJansa.clases {
                 else
                 {
                     body = "<html></html>";
-                }                
+                }
                 AlternateView avHtml = AlternateView.CreateAlternateViewFromString
                 (body, null, MediaTypeNames.Text.Html);
-                string ruta = HttpContext.Current.Server.MapPath("~/assets/img/");
-                LinkedResource logomail = new LinkedResource(Path.Combine(ruta, "logo_empresa.png"),
-                    MediaTypeNames.Image.Jpeg);               
+                string ruta = System.Configuration.ConfigurationManager.AppSettings["RutaTemplateMail"].ToString();
+                LinkedResource logomail = new LinkedResource(Path.Combine(ruta, "Logo.png"),
+                    MediaTypeNames.Image.Jpeg);
                 logomail.ContentId = "logomail";
                 avHtml.LinkedResources.Add(logomail);
                 MailMessage Mail = new MailMessage();
@@ -48,13 +50,14 @@ namespace TrazabilidadJansa.clases {
                  @"<img src=""cid:{0}"" />", logomail.ContentId);
                 Mail.Body = body;
                 Mail.IsBodyHtml = true;
-                if (AdjuntosBytes) {
+                if (AdjuntosBytes)
+                {
                     if (AdjuntosM.Count > 0)
                     {
                         foreach (Archivo Archivo in AdjuntosM)
                         {
-                            byte[] bytes = Convert.FromBase64String(Archivo.Base64);                           
-                            Mail.Attachments.Add(new Attachment(new MemoryStream(bytes),Archivo.FileName,Archivo.ContenType));
+                            byte[] bytes = Convert.FromBase64String(Archivo.Base64);
+                            Mail.Attachments.Add(new Attachment(new MemoryStream(bytes), Archivo.FileName, Archivo.ContenType));
                         }
                     }
                 }
@@ -75,7 +78,10 @@ namespace TrazabilidadJansa.clases {
                             Mail.Attachments.Add(new Attachment(adjuntos));
                         }
                     }
-                }               
+                }
+                ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls
+                                    | SecurityProtocolType.Tls11
+                                    | SecurityProtocolType.Tls12;
                 SmtpClient Cliente = CrearClienteSMTP();
                 Cliente.Send(Mail);
                 Mail.Dispose();
@@ -94,7 +100,7 @@ namespace TrazabilidadJansa.clases {
         {
 
             string body = string.Empty;
-            string ruta = HttpContext.Current.Server.MapPath("~/HtmlNotificaciones/");
+            string ruta = System.Configuration.ConfigurationManager.AppSettings["RutaTemplateMail"].ToString();
             using (StreamReader reader = new StreamReader(Path.Combine(ruta, template)))
             {
                 body = reader.ReadToEnd();
@@ -104,35 +110,49 @@ namespace TrazabilidadJansa.clases {
             body = body.Replace("{message}", message);
             body = body.Replace("{title}", Titulo);
             body = body.Replace("{despedida}", GenerarSaludoDespedida(false));
-            body = body.Replace("{Url}", "");
+            //body = body.Replace("{Url}", "");
             return body;
 
         }
 
         private static SmtpClient CrearClienteSMTP()
         {
-            System.Configuration.Configuration Configuracion;
-            Configuracion = WebConfigurationManager.OpenWebConfiguration(HttpContext.Current.Request.ApplicationPath);
-            MailSettingsSectionGroup ConfiguracionMail;
-            ConfiguracionMail = (MailSettingsSectionGroup)Configuracion.GetSectionGroup("system.net/mailSettings");
+            // Usar WebConfigurationManager para aplicaciones web
+            var smtpSection = (System.Net.Configuration.SmtpSection)System.Web.Configuration.WebConfigurationManager.GetSection("system.net/mailSettings/smtp");
 
-            string SMTP = ConfiguracionMail.Smtp.Network.Host;
-            int PUERTO = ConfiguracionMail.Smtp.Network.Port;   
-            
-            SmtpClient Cliente = new SmtpClient(SMTP, PUERTO);            
-            Cliente.EnableSsl = ConfiguracionMail.Smtp.Network.EnableSsl;
-            Cliente.DeliveryMethod = SmtpDeliveryMethod.Network;
-            Cliente.UseDefaultCredentials = true;
-            Cliente.Credentials = new NetworkCredential(ConfiguracionMail.Smtp.Network.UserName, ConfiguracionMail.Smtp.Network.Password);
-            return Cliente;
-        }       
+            if (smtpSection == null)
+            {
+                throw new ConfigurationErrorsException("No se encontró la configuración SMTP");
+            }
+
+            SmtpClient cliente = new SmtpClient(smtpSection.Network.Host, smtpSection.Network.Port)
+            {
+                EnableSsl = smtpSection.Network.EnableSsl,
+                DeliveryMethod = SmtpDeliveryMethod.Network,
+                UseDefaultCredentials = false, // Mejor práctica: establecer en false
+                Credentials = new NetworkCredential(
+                    smtpSection.Network.UserName,
+                    smtpSection.Network.Password)
+            };
+
+            return cliente;
+        }
         private static MailAddress GetFrom(string MASK)
         {
-            System.Configuration.Configuration Configuracion;
-            Configuracion = WebConfigurationManager.OpenWebConfiguration(HttpContext.Current.Request.ApplicationPath);
-            MailSettingsSectionGroup ConfiguracionMail;
-            ConfiguracionMail = (MailSettingsSectionGroup)Configuracion.GetSectionGroup("system.net/mailSettings");
-            return new MailAddress(ConfiguracionMail.Smtp.Network.UserName, MASK);
+            // Para aplicaciones web (ASP.NET)
+            var mailSettings = System.Web.Configuration.WebConfigurationManager.GetSection("system.net/mailSettings/smtp")
+                as System.Net.Configuration.SmtpSection;
+
+            if (mailSettings != null)
+            {
+                return new MailAddress(mailSettings.From, MASK);
+            }
+
+            // Fallback para otros entornos
+            var config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
+            var mailSettingsSection = config.GetSectionGroup("system.net/mailSettings") as MailSettingsSectionGroup;
+
+            return new MailAddress(mailSettingsSection?.Smtp.Network.UserName ?? "default@email.com", MASK);
         }
         private static string GenerarSaludoDespedida(bool saludo)
         {
@@ -141,20 +161,20 @@ namespace TrazabilidadJansa.clases {
             string hora = nw.ToString("HH");
             if (int.Parse(hora) > 0 && int.Parse(hora) < 12)
             {
-                if (saludo) { str = "<p  style='font-family: Verdana;font-size: 12pt; color:#267AB2;'>Buenos Dias, </p>"; }
-                else { str = "<p  style='font-family: Verdana;font-size: 10pt; color:#267AB2;'>Que tenga excelente dia! </p>"; }
+                if (saludo) { str = "<p  style='font-family: Verdana;font-size: 12pt; color:#267AB2;'>Good morning, </p>"; }
+                else { str = "<p  style='font-family: Verdana;font-size: 10pt; color:#267AB2;'>Have an nice day! </p>"; }
             }
             else if (int.Parse(hora) >= 12 && int.Parse(hora) < 20)
             {
-                if (saludo) { str = "<p  style='font-family: Verdana;font-size: 12pt; color:#267AB2;'>Buenas Tardes, </p>"; }
-                else { str = "<p  style='font-family: Verdana;font-size: 10pt; color:#267AB2;'>Que tenga excelente tarde! </p>"; }
+                if (saludo) { str = "<p  style='font-family: Verdana;font-size: 12pt; color:#267AB2;'>Good afternoon, </p>"; }
+                else { str = "<p  style='font-family: Verdana;font-size: 10pt; color:#267AB2;'>Have an nice afternoon! </p>"; }
             }
             else
             {
-                if (saludo) { str = "<p  style='font-family: Verdana;font-size: 12pt; color:#267AB2;'>Buenas Noches, </p> "; }
-                else { str = "<p  style='font-family: Verdana;font-size: 10pt; color:#267AB2;'>Que tenga excelente noche! </p> "; }
+                if (saludo) { str = "<p  style='font-family: Verdana;font-size: 12pt; color:#267AB2;'>Good evening, </p> "; }
+                else { str = "<p  style='font-family: Verdana;font-size: 10pt; color:#267AB2;'>Have an nice evening! </p> "; }
             }
             return str;
-        }      
+        }
     }
 }

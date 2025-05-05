@@ -393,6 +393,7 @@
 
         </div>
     </footer>
+        <!-- #include file="app/CatalogosExpress.html" -->
 </body>
 <script src="assets/libs/jquery-3.3.1.min.js"></script>
 <script src="assets/libs/jquery-ui.min.js"></script>
@@ -426,4 +427,5 @@
 <script src="assets/libs/jquery.translate.js"></script>
 <script src="assets/libs/AjaxUtil-2.5.js?v=1.0.2"></script>
 <script src="assets/js/llegadas.js?v=1.0.2"></script>
+<script src="assets/js/catalogos.js?v=1.0.2"></script>
 </html>

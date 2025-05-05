@@ -32,7 +32,7 @@ namespace TrazabilidadJansa.services
     [System.ComponentModel.ToolboxItem(false)]
     // Para permitir que se llame a este servicio web desde un script, usando ASP.NET AJAX, quite la marca de comentario de la línea siguiente. 
     [System.Web.Script.Services.ScriptService]
-    public class Jensa : System.Web.Services.WebService
+    public partial class Jensa : System.Web.Services.WebService
     {
 
         StandardResponse resp = new StandardResponse();
@@ -602,6 +602,7 @@ namespace TrazabilidadJansa.services
                 data.SetParameters("@Sello", parametros.Sello);
                 data.SetParameters("@LlegadaID", parametros.Id);
                 data.SetParameters("@Del", parametros.Del);
+                data.SetParameters("@Asigno", parametros.User);
                 Resp = data.GetDataTable();
                 if (Resp.Rows.Count > 0)
                 {
