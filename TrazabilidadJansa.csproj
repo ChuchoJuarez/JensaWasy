@@ -120,7 +120,8 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="app\CatalogoBasico.html" />
-    <Content Include="app\CatalogosFast.html" />
+    <Content Include="app\CatalogosBody\Carrier.html" />
+    <Content Include="app\CatalogosExpress.html" />
     <Content Include="app\Catalogs.aspx" />
     <Content Include="app\ConfigCliente.aspx" />
     <Content Include="app\css.html" />
@@ -2033,6 +2034,27 @@
     <Content Include="libs\System.Web.Entity.xml" />
     <Content Include="libs\WinSCPnet.dll" />
     <Content Include="services\Jensa.asmx" />
+    <Content Include="sql\sp_Cliente.sql" />
+    <Content Include="sql\sp_Transfer.sql" />
+    <Content Include="sql\sp_NumPartes.sql" />
+    <Content Include="sql\sp_cto_unidad.sql" />
+    <Content Include="sql\sp_SeccionesBodega.sql" />
+    <Content Include="sql\sp_LineasBodega.sql" />
+    <Content Include="sql\sp_PATIO.sql" />
+    <Content Include="sql\sp_Oficinas.sql" />
+    <Content Include="sql\sp_Racks.sql" />
+    <Content Include="sql\sp_cto_motivos.sql" />
+    <Content Include="sql\sp_cto_tipo_filespass.sql" />
+    <Content Include="sql\sp_Cto_Tipo_FileCliente.sql" />
+    <Content Include="sql\sp_Patio_anden.sql" />
+    <Content Include="sql\sp_Transportistas.sql" />
+    <Content Include="sql\sp_Proveedores.sql" />
+    <Content Include="sql\sp_Llegadas_bodega_patio.sql" />
+    <Content Include="sql\sp_CONTENEDORES.sql" />
+    <Content Include="sql\sp_Fleteras.sql" />
+    <Content Include="sql\sp_cto_gastos.sql" />
+    <Content Include="sql\sp_TipoTarifas.sql" />
+    <Content Include="sql\sp_Sucursales.sql" />
     <Content Include="sql\spD_DDataLlegada.sql" />
     <Content Include="sql\spS_chargesreport.sql" />
     <Content Include="sql\spS_Invoicechargewms.sql" />
@@ -2410,6 +2432,9 @@
     <Content Include="assets\Playfair_Display\static\PlayfairDisplay-SemiBoldItalic.ttf" />
     <None Include="packages.config" />
     <Content Include="services\Jensa.ashx" />
+    <Compile Include="services\Jensa.Catalogos.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

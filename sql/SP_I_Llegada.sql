@@ -24,7 +24,8 @@ CREATE PROCEDURE SP_I_Llegada
 @NumTruck as varchar(12),
 @Sello as varchar(50),
 @LlegadaID as int = 0,
-@Del as int = 0
+@Del as int = 0,
+@Asigno as int
 )
 WITH ENCRYPTION
 AS
@@ -54,7 +55,8 @@ DECLARE @ID BIGINT
 				PlacasCaja,
 				Motivo,
 				NumTruck, 
-				sello
+				sello, 
+				Asigno
 				)
 				values (
 				@NumOperacion ,
@@ -74,7 +76,8 @@ DECLARE @ID BIGINT
 				@PlacasCaja,
 				@Motivo,
 				@NumTruck,
-				@Sello
+				@Sello,
+				@Asigno
 				)
 				SELECT @ID = SCOPE_IDENTITY()				
 				Select 1 as Exito,convert(varchar(10),@ID)+ '-Register is successfully-'+@NumOperacion as Descripcion

@@ -1,0 +1,65 @@
+﻿<div class="modal fade" id="modalcatexpress" data-backdrop="static" data-keyboard="false" aria-labelledby="modadocsucix" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    &nbsp;<span id="actioncat"></span>&nbsp;<span id="CatalogoName"></span>
+                </h5>
+                <input type="hidden" id="txtidcat" value="0" />
+                <input type="hidden" id="txturl" value="" />
+                <input type="hidden" id="txtexpress" value="0" />
+            </div>
+            <div class="modal-body">
+                
+                <div class="row p-1">
+                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <div class="row p-1">
+                                    <div class="col-12 col-sm-12 col-md-9 col-lg-9 col-xl-9">
+                                        <div class="form-check form-switch">
+                                            <input class="form-check-input" type="checkbox" id="chkactivo" checked>
+                                            <label class="form-check-label" for="chkactivo">Active</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                                        <div class="input-group mb-3">
+                                            <span class="input-group-text" id="txtreglbl">Id</span>
+                                            <input type="text" id="txtidcon" value="0" disabled="disabled" class="form-control" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body text-dark" id="bodycatalog" style="height: 400px; overflow-y: scroll;">
+                            </div>
+                            <div class="card-footer bg-light">
+                                <div class="row p-1">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-end">
+                                        <button type="button" id="btnnew" class="btn btn-outline-primary">
+                                            <span class="fas fa-plus"></span>&nbsp;New
+                                        </button>
+                                        <button type="button" id="btnedit" class="btn btn-outline-warning">
+                                            <span class="fas fa-edit"></span>&nbsp;Edit
+                                        </button>
+                                        <button type="button" id="btnsave" class="btn btn-outline-success">
+                                            <span class="fas fa-save"></span>&nbsp;Save
+                                        </button>
+                                        <button type="button" id="btndelete" class="btn btn-outline-danger">
+                                            <span class="fas fa-trash"></span>&nbsp;Delete
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span class="fas fa-times"></span>&nbsp;Close</button>
+           </div>
+        </div>
+    </div>
+</div>
+
+

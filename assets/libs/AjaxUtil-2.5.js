@@ -60,6 +60,15 @@ function localStoragefn(dt) {
         }
     });
 };
+function OpenCatalogo(Config) {
+
+    $("#txturl").val(Config.Url);
+    $("#actioncat").html(Config.ActionText);
+    $("#CatalogoName").html(Config.Descripcion);
+    $("#txtidcat").val(Config.Id);
+    $("#txtexpress").val(Config.Express);    
+    $("#modalcatexpress").modal('show');
+}
 
 function CargarTablaGenericaV4FxOC(PostData, Tabla, Url, Configuracion,
     Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", multiselect = 'os') {
@@ -3749,6 +3758,54 @@ function CargarTablaPendientesGlosa(PostData, Tabla, Url, Configuracion, Selecci
                 });
             }
         }
+    }
+}
+function crearObjetoEntidad(entidad, mapeoCampos = {}, arrays = [], valoresFijos = {}) {
+    try {
+        var objeto = {};
+
+        // 1. Asignar valores del mapeo de campos (pueden ser selectores o valores directos)
+        for (var propiedad in mapeoCampos) {
+            var valorOrSelector = mapeoCampos[propiedad];
+
+            // Si el valor empieza con # o . asumimos que es un selector
+            if (typeof valorOrSelector === 'string' && (valorOrSelector.startsWith('#') || valorOrSelector.startsWith('.'))) {
+                // Es un selector HTML
+                var selector = valorOrSelector;
+
+                if ($(selector).is(':checkbox')) {
+                    objeto[propiedad] = $(selector).is(':checked');
+                } else if ($(selector).is('select')) {
+                    objeto[propiedad] = $(selector).val() || 0;
+                } else {
+                    var valor = $(selector).val();
+                    objeto[propiedad] = valor === "" ? null : valor;
+                }
+            } else {
+                // Es un valor directo
+                objeto[propiedad] = valorOrSelector;
+            }
+        }
+
+        // 2. Asignar arrays si existen
+        arrays.forEach(arr => {
+            objeto[arr.nombre] = arr.valor;
+        });
+
+        // 3. Asignar valores fijos (tienen máxima prioridad)
+        for (var key in valoresFijos) {
+            objeto[key] = valoresFijos[key];
+        }
+
+        // 4. Asignar Acción basada en ID (INSERT/UPDATE)
+        objeto.Accion = (objeto.ID === "0" || objeto.ID === 0 || !objeto.ID) ? "INSERT" : "UPDATE";
+
+        return objeto;
+
+    } catch (e) {
+        console.error("Error al crear objeto " + entidad + ":", e);
+        MensajeToast('Error', 'Error al crear objeto ' + entidad, 'error');
+        return null;
     }
 }
 function getDatosSucursalE(ListaPref, pref) {

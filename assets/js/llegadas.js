@@ -24,6 +24,10 @@ $(document).ready(function () {
         }
     });
 
+    var btnaddaccier = document.getElementById('btnnewcarrier');
+    btnaddaccier.onclick = function () {
+        AddCarrier();
+    };
     
     $("#docsfiles").on('change', function (e) {
         var files = $('#docsfiles')[0].files;
@@ -389,6 +393,7 @@ function CrearLlegadaObject() {
     Llegada.TelChofer = $("#txtdriverph").val();
     Llegada.LicenciaChofer = $('#txtdriverlic').val();
     Llegada.Umc = $("#txtptipo").val() == null ? 0 : $("#txtptipo").val();
+    Llegada.User = (typeof datosSesion === 'undefined' || !datosSesion || datosSesion.Id === undefined) ? 0 : datosSesion.Id;
     Llegada.Guias = ListadoGuias();
     Llegada.FilesLlegada = FilesArray;
     return Llegada;
@@ -597,7 +602,16 @@ function GetFile(BArchivo, Tipo) {
     }
 }
 function AddCarrier() {
-
+    var Config = {
+        Id: 1,
+        Descripcion: "Carrier",
+        Url: "AbmTransfer",
+        Permisos: "",
+        ActionText: "Add",
+        Desc_Esp: "Transportista",
+        Express: 1
+    }
+    OpenCatalogo(Config);
 }
 function VerFotos() {
     // Filtrar solo las fotos de tipo 1 y 6
