@@ -32,7 +32,6 @@ function setEvents() {
         return;
     }
 
-    console.log('Config.Express value:', Config.Express);
     if (Config.Express == 1) {
         btn_Editar.classList.add('oculto');
         btn_Delete.classList.add('oculto');
@@ -119,8 +118,8 @@ function RegistraElemento(Obj) {
             var respuesta = JSON.parse(result);
             if (respuesta[0].Exito == 1) {
                 if (Config.Express == 1) {
-                    if (window.location.href.indexOf('GatePass') > -1) {
-                        ComboSelectAvanceV4("txtcarrier", "Select a carrier", '-1', 'services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
+                    if (window.location.href.toLowerCase().indexOf('gatepass') > -1) {
+                        ComboSelectAvanceV4("txtcarrier", "Select a carrier", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
                         $("#txtcarrier").val(respuesta[0].Descripcion.split('-')[0]).trigger("change");
                     }
                 }

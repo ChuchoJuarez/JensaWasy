@@ -1,5 +1,6 @@
 ﻿var Detalle = [];
 var CRow = 0;
+var Tokeninfo = undefined;
 $(document).ready(function () {
    
     $('#pagename').html('Entry');
@@ -26,19 +27,36 @@ $(document).ready(function () {
             $('#txtPesoKG').val(($('#txtPeso').val() / 0.4536));
         }
     });
-    var EntraURl = getParameterByName('EID');
-    var EntradaID = 0
-    var Select = 1;
-    if (EntraURl != undefined) {
-        if (EntraURl != null) {
-            EntradaID = parseInt(EntraURl) > 0 ? parseInt(EntraURl) : 0;
-        }
+
+
+    Tokeninfo = getParameterByName('token');
+    if (Tokeninfo != undefined) {
+        var data = { Cadena: Tokeninfo, Opcion: 'DESC' };
+        consumirAjax("POST", "../services/Jensa.asmx/ConverSh", JSON.stringify(data), (result) => {
+            var result = JSON.parse(result);
+            if (result[0].Exito === "1") {
+                var CadenaArray = result[0].Descripcion;
+                EntraURl = CadenaArray.split('=')[1];
+                var EntradaID = 0
+                var Select = 1;
+                if (EntraURl != undefined) {
+                    if (EntraURl != null) {
+                        EntradaID = parseInt(EntraURl) > 0 ? parseInt(EntraURl) : 0;
+                    }
+                }
+                $("#txtEntradaId").val(EntradaID);
+                if (EntradaID == 0) {
+                    Select = 0;
+                }
+                DataEntrada(Select);
+            }
+        });
+
+    } else {
+
     }
-    $("#txtEntradaId").val(EntradaID);
-    if (EntradaID == 0) {
-        Select = 0;
-    }
-    DataEntrada(Select);
+
+
 
 });
 function LoadCharges() {
@@ -296,6 +314,10 @@ function BuscarDataPass() {
     consumirAjax("POST", "../services/Jensa.asmx/DataByPASS", JSON.stringify(dat), (result) => {
         var respuesta = JSON.parse(result);
         if (respuesta.length > 0) {
+            if (respuesta[0].Exito=="0") {
+                MensajeToast("Atention!", respuesta[0].Descripcion, 'warning');
+                return;
+            }           
             $("#dllcarrier").val(respuesta[0].Linea).trigger('change');
             $("#ddlUnidadg").val(respuesta[0].UmCPallet).trigger('change');
             $("#txtCaja").val(respuesta[0].NumVehiculo);
@@ -304,8 +326,9 @@ function BuscarDataPass() {
             $("#txtSellos").val(respuesta[0].Sello);
             CagarPackingDePass(respuesta[0].Id);
 
+
         } else {
-            MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+            MensajeToast("ATENTION", "404 NOT FOUND" , 'warning');
         }
     });
 }
@@ -777,7 +800,34 @@ function CrearObjetoDetalleBd(item) {
 
 function DataEntrada(Select, Del = 0) {
     if (Validacion("Gralentrada")) {
-        var data = { datos: JSON.stringify(CrearEntradaObject(Del, Select)) };
+        var objsend = CrearEntradaObject(Del, Select);
+
+        if (Select == 0 && Del == 0) {
+           
+            if (objsend.Detalle.length == 0) {
+                MensajeToast("ERROR", "The detail is required please enter it", 'error');
+                return;
+            }
+            var bultos_totales = $("#txtTotalTarimas").val();
+            if (bultos_totales == 0) {
+                MensajeToast("ERROR", "The total bundles/pallets entry can not be cero", 'error');
+                return;
+            }
+            const totalInventario = objsend.Detalle.reduce((sum, item) => sum + item.cantidad, 0);
+            if (totalInventario === bultos_totales) {
+              //Todo ok procede
+            } else if (totalInventario > bultos_totales) {
+                MensajeToast("ERROR", "The total bundles/pallets of the entry detail can not be more than Total bundles/pallets of entry", 'error');
+                return;
+            } else {
+                MensajeToast("ERROR", "The total bundles/pallets of the entry detail can not be less than Total bundles/pallets of entry", 'error');
+                return;
+            }
+           
+        }
+       
+
+        var data = { datos: JSON.stringify(objsend) };
         consumirAjax("POST", "../services/Jensa.asmx/AMBC_Entrada", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
             if (respuesta.length > 0) {

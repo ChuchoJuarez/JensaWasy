@@ -152,7 +152,7 @@
                                             <input id="txtPackingList" class="form-control form-control-sm limpia" placeholder="Packing List (30 characters)" name="txtPackingList" />
                                             <div class="mailbox-controls">
                                                 <button class="btn btn-rounded-right btn-primary" id="btnAddpack" type="button" data-toggle="tooltip" data-placement="top" title="Add"><i class="fas fa-plus"></i></button>
-                                                <button class="btn btn-rounded-right btn-secondary" id="btnOpenCollapse" data-toggle="collapse" data-target="#tblpcklist" type="button" data-placement="top" title="View"><i class="fas fa-eye"></i></button>
+                                                <button class="btn btn-rounded-right btn-secondary" id="btnOpenCollapse" data-bs-toggle="collapse" data-bs-target="#tblpcklist" type="button" data-bs-placement="top" title="View"><i class="fas fa-eye"></i></button>
                                                 <%--<button class="btn btn-rounded-right btn-danger" id="btnEditpcklist" data-toggle="collapse" data-target="#tblpcklist" type="button" data-placement="top" title="Delete"><i class="fas fa-trash"></i></button>--%>
                                             </div>
                                         </div>

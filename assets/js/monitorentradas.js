@@ -135,8 +135,18 @@ function Editarentry(row) {
             showCloseButton: true
         }).then((result) => {
             if (result.isConfirmed) {
-                window.location.href = "../app/Entrada.aspx?EID=" + row.Id;
-
+                var CadenaEncrypt = "EID=" + row.Id;
+                DataEncrypt = AjaxCallSinMSJ('POST', '../services/Jensa.asmx/ConverSh',
+                    "{'Cadena':'" + CadenaEncrypt + "','Opcion':'CON' }", false);
+                if (DataEncrypt) {
+                    if (DataEncrypt.length > 0) {
+                        if (DataEncrypt[0].Exito === "1") {
+                            window.location = "../app/Entrada.aspx?token=" + DataEncrypt[0].Descripcion;
+                        } else {
+                            MensajeToast("Error!", DataEncrypt[0].Descripcion, 'error');
+                        }
+                    }
+                }
             }
         })
     } catch (error) {

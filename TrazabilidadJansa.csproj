@@ -948,6 +948,8 @@
     <Content Include="assets\libs\Editor-2.0.1\js\editor.jqueryui.min.js" />
     <Content Include="assets\libs\Editor-2.0.1\js\editor.semanticui.js" />
     <Content Include="assets\libs\Editor-2.0.1\js\editor.semanticui.min.js" />
+    <Content Include="assets\libs\filesaver\FileSaver.js" />
+    <Content Include="assets\libs\filesaver\FileSaver.min.js" />
     <Content Include="assets\libs\FixedColumns-3.3.2\css\fixedColumns.bootstrap.css" />
     <Content Include="assets\libs\FixedColumns-3.3.2\css\fixedColumns.bootstrap.min.css" />
     <Content Include="assets\libs\FixedColumns-3.3.2\css\fixedColumns.bootstrap4.css" />
@@ -2430,6 +2432,7 @@
     <Content Include="assets\Playfair_Display\static\PlayfairDisplay-Regular.ttf" />
     <Content Include="assets\Playfair_Display\static\PlayfairDisplay-SemiBold.ttf" />
     <Content Include="assets\Playfair_Display\static\PlayfairDisplay-SemiBoldItalic.ttf" />
+    <Content Include="assets\libs\filesaver\FileSaver.min.js.map" />
     <None Include="packages.config" />
     <Content Include="services\Jensa.ashx" />
     <Compile Include="services\Jensa.Catalogos.cs">

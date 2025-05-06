@@ -65,11 +65,9 @@ $(document).ready(function () {
             var result = JSON.parse(result);
             if (result[0].Exito === "1") {
                 var CadenaArray = result[0].Descripcion.split('&');
-
                 userid = CadenaArray[0].split('=')[1];
                 $('#txtllegadaid').val(CadenaArray[1].split('=')[1]);
                 BuscarDataPass();
-
             }
         });
 
@@ -105,6 +103,12 @@ function BuscarDataPass() {
             $('#txtipo').val(respuesta[0].TipoVehiculo).trigger('change');
             $('#txtptipo').val(respuesta[0].UmCPallet).trigger('change');
             $('#txtdockr').val(respuesta[0].Dock);
+            if (respuesta[0].Dock.trim().length == 0) {
+                EditDock();
+                $("#divedi").addClass("oculto");
+            } else {
+                $("#divedi").removeClass("oculto");
+            }
             $('#txtcaja').val(respuesta[0].NumVehiculo);
             $('#txtsellos').val(respuesta[0].Sello);
             $('#txtcarrier').val(respuesta[0].Linea).trigger('change');
@@ -518,44 +522,39 @@ function ImprimeCaratula(Id,Folio) {
         });
     }
 }
+function base64ToBlob(base64Data) {
+    const base64WithoutPrefix = base64Data.split(',')[1] || base64Data;
+    const byteCharacters = atob(base64WithoutPrefix);
+    const byteArrays = new Uint8Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+        byteArrays[i] = byteCharacters.charCodeAt(i);
+    }
+    return new Blob([byteArrays], { type: 'application/pdf' });
+}
+
 function descargarPDF(base64Data, nombreArchivo = 'documento.pdf') {
-    // Convertir base64 a Blob primero
     const blob = base64ToBlob(base64Data);
     const url = URL.createObjectURL(blob);
 
-    // Para iOS - enfoque alternativo
-    if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-        // Abrir en nueva pestaña (Safari mostrará la opción de compartir/descargar)
-        window.open(url, '_blank');
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+        // Crear una URL con el nombre del archivo como parámetro
+        const downloadUrl = `${url}#filename=${encodeURIComponent(nombreArchivo)}`;
+        window.open(downloadUrl, '_blank');
+
+        // Instrucciones para el usuario
+        alert("Toque el ícono de compartir (↑) y seleccione 'Guardar en Archivos'. El archivo se guardará como: " + nombreArchivo);
     } else {
-        // Método normal para otros navegadores
+        // Descarga estándar para Android/PC
         const link = document.createElement('a');
         link.href = url;
         link.download = nombreArchivo;
-        link.style.display = 'none';
-        document.body.appendChild(link);
         link.click();
-        setTimeout(() => {
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-        }, 100);
     }
-}
-
-function base64ToBlob(base64) {
-    const binaryString = atob(base64);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-
-    for (let i = 0; i < len; i++) {
-        bytes[i] = binaryString.charCodeAt(i);
-    }
-
-    return new Blob([bytes], { type: 'application/pdf' });
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function GetFile(BArchivo, Tipo) {
     try {
-        ttf = 1;
+        ttf = 4;
         if ($("#txttypof").val() == "CodeLic") {
             ttf = 6;
         }
@@ -575,7 +574,7 @@ function GetFile(BArchivo, Tipo) {
         } else {
             FilesArray.push(newFile);
         }
-
+        console.log(FilesArray);
         if (typeof ttf !== 'undefined' && ttf === 6) {
             // Esperar a que el modal se oculte completamente
             $('#modaltomarfotos').one('hidden.bs.modal', async function () {
@@ -583,7 +582,7 @@ function GetFile(BArchivo, Tipo) {
                 $('#txtlicencia').html('Now please take the front side of the license with your face');
 
                 // Esperar breve momento antes de reabrir
-                await new Promise(resolve => setTimeout(resolve, 300));
+                await new Promise(resolve => setTimeout(resolve, 800));
 
                 // Volver a abrir el modal para la segunda foto
                 iniciarVideo('', $('#txt_num_truck').val(), 'Back License');
@@ -615,7 +614,7 @@ function AddCarrier() {
 }
 function VerFotos() {
     // Filtrar solo las fotos de tipo 1 y 6
-    let fotos = FilesArray.filter(file => file.tipofile == 1 || file.tipofile == 6);
+    let fotos = FilesArray.filter(file => file.tipofile == 4 || file.tipofile == 6);
 
     if (fotos.length === 0) {
         MensajeToast("Information", "No photos found in the files array", "info");
@@ -736,7 +735,7 @@ function eliminarFoto(iden) {
             });
 
             // Volver a cargar el carrusel con las fotos actualizadas
-            const fotosActualizadas = FilesArray.filter(file => file.tipofile == 1 || file.tipofile == 6);
+            const fotosActualizadas = FilesArray.filter(file => file.tipofile == 4 || file.tipofile == 6);
 
             if (fotosActualizadas.length === 0) {
                 Swal.close();
@@ -752,5 +751,5 @@ function ReturnMonitorYard() {
     window.location = "../app/Llegadas.aspx";
 }
 function EditDock() {
-    $("#txtdock").removeByAttr('disabled');
+    $("#txtdock").removeAttr('disabled');
 }

@@ -46,7 +46,7 @@ $(document).ready(function () {
 
 });
 function ConfiguracionDePerfil(Sesion) {
-    console.log(Sesion);
+    //console.log(Sesion);
 
     // Obtener todos los elementos del menú
     const menuHeadings = document.querySelectorAll('.sb-sidenav-menu-heading');

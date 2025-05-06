@@ -95,6 +95,9 @@ end
 else 
 
 begin 
+DECLARE @PuertaActual varchar(5) 
+
+select @PuertaActual = [Dock] from Llegadas_registro where id = @LlegadaID
 
 UPDATE Llegadas_registro Set 
 				[NumVehiculo] = @Caja,
@@ -113,8 +116,10 @@ UPDATE Llegadas_registro Set
 				PlacasCaja = @PlacasCaja,
 				Motivo= @Motivo,
 				NumTruck = @NumTruck, 
-				sello = @Sello
+				sello = @Sello,
+				asigno = @Asigno
 				where id = @LlegadaID
+				update [Patio_anden] set ocupado = 0 where id = @PuertaActual
 				update [Patio_anden] set ocupado = 1 where id = @Dock
 				Select 1 as Exito,convert(varchar(10),@LlegadaID)+ '-Updated is successfully-'+@NumOperacion as Descripcion
 end

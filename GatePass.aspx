@@ -277,7 +277,7 @@
                         </div>
 
                     </div>
-                    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4 text-center">
+                    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4 text-center oculto" id="divedi" >
                         <div class="d-grid gap-2">
                             <button id="btnEditDock" type="button" onclick="EditDock()" class="btn btn-lg btn-warning">
                                 <span class="fa fa-edit"></span>
@@ -439,6 +439,7 @@
 <script src="assets/libs/pdfmake-0.1.36/pdfmake.min.js"></script>
 <script src="assets/libs/pdfmake-0.1.36/vfs_fonts.js"></script>
 <script src="assets/libs/Charts/Chart.min.js"></script>
+<script src="assets/libs/filesaver/FileSaver.min.js"></script>
 <script src="https://cdn.jsdelivr.net/gh/gitbrent/bootstrap4-toggle@3.6.1/js/bootstrap4-toggle.min.js"></script>
 <script src="assets/libs/dict.js"></script>
 <script src="assets/libs/jquery.translate.js"></script>
