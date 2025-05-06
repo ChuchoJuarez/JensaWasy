@@ -305,9 +305,8 @@
                                 <label class="control-label labelSmall"><span class="item">Category:</span></label>
                                 <div class="input-group">
                                     <select id="ddlCategoria" style="width: 100%" class="form-control limpiaDdl" name="ddlCategoria">
-                                        <option value="-1" selected>-- Select --</option>
                                         <option value="Organico">Organic</option>
-                                        <option value="InOrganic">In Organic</option>
+                                        <option value="InOrganic" selected="selected">In Organic</option>
                                     </select>
                                 </div>
                             </div>

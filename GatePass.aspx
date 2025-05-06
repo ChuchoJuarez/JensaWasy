@@ -259,7 +259,7 @@
                     </div>
                     <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
                         <label for="txtdock" data-trn-key="txtdock_reg" class="form-label trn">Dock *</label>
-                        <select class="form-control" name="Puerta/Dock" onchange="setDockr()" id="txtdock">
+                        <select disabled="disabled" class="form-control" name="Puerta/Dock" onchange="setDockr()" id="txtdock">
                         </select>
                     </div>
                     <div class="col-12 col-sm-12 col-md-32 col-lg-2 col-xl-2">
@@ -268,11 +268,28 @@
                     </div>
                 </div>
                 <div class="row p-1">
-                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-center">
+                    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4 text-center">
                         <div class="d-grid gap-2">
                             <button id="btnDarDock" type="button" onclick="GetPass(2)" class="btn btn-lg btn-success">
-                                <span class="fa fa-check"></span>
-                                <span class="bold trn" data-trn-key="btnCheckin_reg">Set Ubication Yard</span>
+                                <span class="fas fa-save"></span>
+                                <span class="bold trn" data-trn-key="btnCheckin_reg">Save/Set Ubication</span>
+                            </button>                           
+                        </div>
+
+                    </div>
+                    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4 text-center">
+                        <div class="d-grid gap-2">
+                            <button id="btnEditDock" type="button" onclick="EditDock()" class="btn btn-lg btn-warning">
+                                <span class="fa fa-edit"></span>
+                                <span class="bold trn" data-trn-key="btnCheckin_reg">Edit</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-4 col-sm-4 col-md-4 col-lg-4 col-xl-4 text-center">
+                        <div class="d-grid gap-2">
+                            <button id="btnreturn" type="button" onclick="ReturnMonitorYard()" class="btn btn-lg btn-secondary">
+                                <span class="fas fa-undo"></span>
+                                <span class="bold trn" data-trn-key="btnCheckin_reg">Return</span>
                             </button>
                         </div>
 
@@ -282,36 +299,36 @@
         </div>
 
     </div>
-        <div class="modal fade" id="modaverfile" data-backdrop="static" data-keyboard="false" aria-labelledby="modadocsucix" aria-hidden="true">
-            <div class="modal-dialog modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header bg-primary">
-                        <h5 class="modal-title">Viewer files
-                        </h5>
-                    </div>
-                    <div class="modal-body">
-                        <div class="row p-1">
-                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                <div class="card-title" id="txtnamedoc"></div>
-                            </div>
+    <div class="modal fade" id="modaverfile" data-backdrop="static" data-keyboard="false" aria-labelledby="modadocsucix" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary">
+                    <h5 class="modal-title">Viewer files
+                    </h5>
+                </div>
+                <div class="modal-body">
+                    <div class="row p-1">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                            <div class="card-title" id="txtnamedoc"></div>
                         </div>
+                    </div>
 
-                        <div class="row p-1">
-                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
-                                <div class="container">
-                                    <iframe id="framedoc" style="width: 100%; height: 450px"></iframe>
-                                </div>
-
+                    <div class="row p-1">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                            <div class="container">
+                                <iframe id="framedoc" style="width: 100%; height: 450px"></iframe>
                             </div>
-                        </div>
 
+                        </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span class="fas fa-times"></span>&nbsp;Cerrar</button>
-                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><span class="fas fa-times"></span>&nbsp;Cerrar</button>
                 </div>
             </div>
         </div>
+    </div>
     </div>
     <div class="toast-container position-fixed top-0 end-0 p-3 ">
         <div id="liveToast" class="toast border" role="alert" aria-live="assertive" aria-atomic="true">

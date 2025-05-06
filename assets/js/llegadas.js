@@ -78,6 +78,7 @@ $(document).ready(function () {
         habilitarControlesDiv('divoperador', false);
         setRequeridosDiv('divpatio', true);
         $("#txtdock").prop('required', false);
+
     }
 });
 function BuscarDataPass() {
@@ -732,4 +733,10 @@ function eliminarFoto(iden) {
             }
         }
     });
+}
+function ReturnMonitorYard() {
+    window.location = "../app/Llegadas.aspx";
+}
+function EditDock() {
+    $("#txtdock").removeByAttr('disabled');
 }
