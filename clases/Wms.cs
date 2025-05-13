@@ -318,6 +318,9 @@ namespace TrazabilidadJansa.clases
         public string LOTE { get; set; }
         public int TARIMA { get; set; }
         public string PACKLIST { get; set; }
+        public bool DirectaOC { get; set; } = false;
+
+        public string ConsecutivoOC { get; set; } = "0";
     }
     public class Pallets
     {

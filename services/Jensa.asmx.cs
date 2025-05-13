@@ -835,8 +835,6 @@ namespace TrazabilidadJansa.services
                                     " where id =" + Det.ID_INV.ToString());
                                 if (InformacionInventario.Rows.Count > 0)
                                 {
-
-
                                     if (parametros.Directa)
                                     {
                                         for (int i = 0; i < Det.Cantidad_Salida; i++)
@@ -864,6 +862,7 @@ namespace TrazabilidadJansa.services
                                             dataginv.SetParameters("@PACKLIST", InformacionInventario.Rows[0]["packlist"]);
                                             try
                                             {
+
                                                 Pallets PalletDirecta = new Pallets
                                                 {
                                                     D3 = "N",
@@ -878,6 +877,7 @@ namespace TrazabilidadJansa.services
                                                 {
                                                     PalletNo = FD.Rows[0]["NOPALLET"].ToString();
                                                 }
+
 
                                                 if (!string.IsNullOrEmpty(PalletNo))
                                                 {

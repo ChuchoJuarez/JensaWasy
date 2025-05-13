@@ -1,11 +1,12 @@
 ﻿var Seleccionados = [];
+var directOC = false;
 $(document).ready(function () {
     $('#pagename').html('Pick list/load plan Generator');
     ComboSelectAvanceV4("ddlclientes", "Select a customer", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cliente', 'Id', 'nom', 'Activo', '1', '');
     ComboSelectAvanceV4("txtCarrier", "Select a carrier", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
     ComboSelectAvanceV4("txtConsigna", "Select a conssinge", '-1',
         '../services/Jensa.asmx/CargarCatalogo', 'ConsignatariosBodega',
-        'Id', 'Nombre', '','', '');
+        'Id', 'Nombre', '', '', '');
     IniciaFechas();
     CargarListado();
 
@@ -40,12 +41,42 @@ function IniciaFechas() {
                 "<td>" + Seleccionados[i]['Part no'] + "</td>" +
                 "<td>" + Seleccionados[i]['Description'] + "</td>" +
                 "<td>" + Seleccionados[i]['Serial'] + "</td>" +
-                "<td><input type='number' data-inicial='" + Seleccionados[i]['Quantity Available']+"' class='form-control text-primary font-weight-bolder' value='" + Seleccionados[i]['Quantity Available'] + "'/></td>" +
+                "<td><input type='number' data-inicial='" + Seleccionados[i]['Quantity Available'] + "' class='form-control text-primary font-weight-bolder' value='" + Seleccionados[i]['Quantity Available'] + "'/></td>" +
                 "<td>" + Seleccionados[i]['Unit'] + "</td>" +
                 "</tr>"
             );
         }
         $("#ModalCierrePick").modal('show');
+        directOC = false;
+    });
+    $("#btnGenpcik2").click(function () {
+        if (datatableVariable == undefined) {
+            MensajeToast("Atention", "Please load a inventory", "error");
+            return;
+        }
+        if (Seleccionados.length == 0) {
+            MensajeToast("Atention", "Please select at least one row", "error");
+            return;
+        }
+        LimpiarModal();
+        for (var i = 0; i < Seleccionados.length; i++) {
+            for (var j = 1; j <= parseInt(Seleccionados[i]['Quantity Available']); j++) {
+                $("#tbodymercancia").append(
+                    "<tr>" +
+                    "<td>" + Seleccionados[i].Id_inv + "</td>" +
+                    "<td>" + Seleccionados[i].Entry + "</td>" +
+                    "<td>" + Seleccionados[i]['Packlist'] + "</td>" +
+                    "<td>" + Seleccionados[i]['Part no'] + "</td>" +
+                    "<td>" + Seleccionados[i]['Description'] + "</td>" +
+                    "<td>" + Seleccionados[i]['Serial'] + "</td>" +
+                    "<td>" + j + "/" + Seleccionados[i]['Quantity Available'] + "</td>" +
+                    "<td>" + Seleccionados[i]['Unit'] + "</td>" +
+                    "</tr>"
+                );
+            }
+        }
+        $("#ModalCierrePick").modal('show');
+        directOC = true;
     });
 
 }
@@ -64,7 +95,7 @@ function LimpiarModal() {
     $("#txtSpecialInstructions").val('');
     $('#chkNoti').prop('checked', false);
     $('#chkDirect').prop('checked', false);
-    
+
 }
 function GenerarPick() {
     let consigna = $("#txtConsigna").val() == null ? "-1" : $("#txtConsigna").val();
@@ -107,8 +138,9 @@ function GenerarPick() {
         Directa: $("#chkDirect").is(':checked')
     };
 
-   // console.log(Salida);
-    var data = { datos: JSON.stringify(Salida) };
+     console.log(Salida);
+    /*var data = { datos: JSON.stringify(Salida) };
+
     consumirAjax("POST", "../services/Jensa.asmx/SaveSalida", JSON.stringify(data), (result) => {
         var respuesta = JSON.parse(result);
         if (respuesta.length > 0) {
@@ -116,13 +148,14 @@ function GenerarPick() {
                 CargarListado();
                 Seleccionados = [];
                 $("#ModalCierrePick").modal('hide');
+                directOC = false;
                 MensajeToast("Success", respuesta[0].Descripcion, 'success');
             } else {
                 MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
             }
 
         }
-    });
+    });*/
 }
 function GetDataMercancia() {
     var ArrayMercancia = [];
@@ -133,14 +166,18 @@ function GetDataMercancia() {
 
         var data = this.data();
         var rowNode = this.node();
-        var input = $(rowNode).find('td:eq(6) input'); // Input de cantidad
 
         // Obtener valores
-        var cantidadSalida = parseFloat(input.val()) || 0;
-        var maxDisponible = parseFloat(input.attr('data-inicial')) || 0; // Valor inicial
+        var cantidadSalida =1;
+        var maxDisponible = 1; // Valor inicial
+        if (!directOC) {
+            var input = $(rowNode).find('td:eq(6) input'); // Input de cantidad
+             cantidadSalida = parseFloat(input.val()) || 0;
+             maxDisponible = parseFloat(input.attr('data-inicial')) || 0; // Valor inicial
+        }
 
         // Validación
-        if (cantidadSalida > maxDisponible) {
+        if (cantidadSalida > maxDisponible && directOC) {
             MensajeToast("ERROR", `The output quantity cannot exceed ${maxDisponible} the available quantity.`, 'error');
             input.focus().css('border', '2px solid red');
             error = true;
@@ -168,7 +205,9 @@ function GetDataMercancia() {
             LOTE_CLIENTE: 0,
             LOTE: 0,
             TARIMA: 0,
-            PACKLIST: ""
+            PACKLIST: "",
+            DirectaOC: directOC,
+            ConsecutivoOC: (rowIdx+1)
         });
     });
 
@@ -181,10 +220,10 @@ function GetDataMercancia() {
 }
 
 function cargardatoscliente() {
-   /* ComboSelectAvanceV4("txtConsigna", "Select a conssinge", '-1',
-        '../services/Jensa.asmx/CargarCatalogo', 'ConsignatariosBodega',
-        'Id', 'Nombre', 'cliente_id', $("#ddlclientes").val(), '');
-        */
+    /* ComboSelectAvanceV4("txtConsigna", "Select a conssinge", '-1',
+         '../services/Jensa.asmx/CargarCatalogo', 'ConsignatariosBodega',
+         'Id', 'Nombre', 'cliente_id', $("#ddlclientes").val(), '');
+         */
 }
 function CargarListado() {
     ConfigTblColumns = [

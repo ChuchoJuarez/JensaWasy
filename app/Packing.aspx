@@ -13,6 +13,7 @@
             <div class="col-auto">
                 <button id="btnBuscar" class="btn btn-md btn-primary " data-placement="top" data-toggle="tooltip" title="Search/Refresh"><i class="fas fa-search"></i>&nbsp;</button>
                 <button id="btnGenpcik" class="btn btn-md btn-dark " data-placement="top" data-toggle="tooltip" title="Generate Picking"><i class="fas fa-clipboard-list"></i>&nbsp;</button>
+                <button id="btnGenpcik2" class="btn btn-md btn-secondary " data-placement="top" data-toggle="tooltip" title="Generate OC"><i class="far fa-list-alt"></i>&nbsp;</button>
             </div>
         </div>
     </div>
