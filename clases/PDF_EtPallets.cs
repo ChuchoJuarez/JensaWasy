@@ -8,21 +8,28 @@ namespace TrazabilidadJansa.clases
 {
     public class PDF_EtPallets
     {
-
         public static string GenerarReporte(string nomarch, DataTable dt, string Desde, string Hasta, string TotalBultos, string StrBodega)
         {
-            // Medidas en puntos (1 punto = 1/72 pulgada)
-            float anchoEtiqueta = 4.5f * 72; // 3 pulgadas de ancho
-            float altoEtiqueta =5.5f * 72;  // 2 pulgadas de alto (ajusta según tu etiqueta)
-
+            // Tamaño ajustado a 4x5 pulgadas (288x360 puntos)
+            float anchoEtiqueta = 4f * 72;
+            float altoEtiqueta = 5f * 72;
             var pgSize = new Rectangle(anchoEtiqueta, altoEtiqueta);
-            Document document = new Document(pgSize, 2, 2, 6, 2);
+
+            // Márgenes más ajustados
+            Document document = new Document(pgSize, 10, 10, 10, 10);
             var mem = new MemoryStream();
-            string valor = "";
             PdfWriter writer = PdfWriter.GetInstance(document, mem);
             document.Open();
 
-            bool imprimeheader = false;
+            // Fuentes optimizadas para el espacio
+            Font fontHeader = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 8, BaseColor.DARK_GRAY);
+            Font fontTitle = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 10, BaseColor.BLUE);
+            Font fontNormal = FontFactory.GetFont(FontFactory.HELVETICA, 9, BaseColor.BLACK);
+            Font fontHighlight = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 9, BaseColor.RED);
+            Font fontSmall = FontFactory.GetFont(FontFactory.HELVETICA, 8, BaseColor.BLACK);
+            Font fontTiny = FontFactory.GetFont(FontFactory.HELVETICA, 7, BaseColor.BLACK);
+
+            // Obtener información de la bodega
             SQLDBConn.Crearconexion("ConectJensa");
             DataTable Info = SQLDBConn.DevolverTabla("select Nombre as Nombre,direccion as Direccion, coordenadas as Coordenadas" +
                 " ,ciudad_estado + ' ' + pais as Cd,'Zip:' + cp as CP" +
@@ -30,157 +37,141 @@ namespace TrazabilidadJansa.clases
                 " isnull(Logo,'''') as Logo,ImprimeHeaderEtiqueta,ImprimeLogoEtiqueta" +
                 " from Bodegas where id = " + StrBodega);
 
-            if (Info.Rows.Count > 0)
+            bool imprimeheader = Info.Rows.Count > 0 && (bool)Info.Rows[0]["ImprimeHeaderEtiqueta"];
+            bool imprimeLogo = Info.Rows.Count > 0 && (bool)Info.Rows[0]["ImprimeLogoEtiqueta"];
+
+            int i = 1;
+            foreach (DataRow dr in dt.Rows)
             {
+                document.NewPage();
 
-                if ((bool)Info.Rows[0]["ImprimeHeaderEtiqueta"])
+                // Tabla principal sin bordes para ahorrar espacio
+                PdfPTable mainTable = new PdfPTable(1);
+                mainTable.WidthPercentage = 100;
+                mainTable.DefaultCell.Border = Rectangle.NO_BORDER;
+                mainTable.DefaultCell.Padding = 2;
+
+                // Encabezado compacto
+                if (imprimeheader || imprimeLogo)
                 {
-                    imprimeheader = true;
-                }
-            }
+                    PdfPCell headerCell = new PdfPCell();
+                    headerCell.Border = Rectangle.NO_BORDER;
+                    headerCell.PaddingBottom = 4;
 
-            for (int i = int.Parse(Desde); i <= int.Parse(Hasta); i++)
-            {
-
-                foreach (DataRow dr in dt.Rows)
-                {
-                    document.NewPage();
-                    Font _standardFont = new Font(Font.FontFamily.COURIER, 8, Font.NORMAL, BaseColor.BLACK);
-                    PdfPTable table;
-                    PdfPCell cell;
-                    Paragraph p = new Paragraph("");
-                    document.Add(p);
-                    table = new PdfPTable(1);
-                    table.TotalWidth = document.PageSize.Width - 25;
-                    table.LockedWidth = true;
-                    float[] widthIs = { 50f };
-                    table.SetWidthPercentage(widthIs, document.PageSize);
-                    table.DefaultCell.Border = Rectangle.RECTANGLE;
+                    PdfPTable headerTable = new PdfPTable(imprimeLogo ? 2 : 1);
+                    headerTable.WidthPercentage = 100;
 
                     if (imprimeheader)
                     {
-                        cell = new PdfPCell();
-                        cell = new PdfPCell(new Paragraph(Info.Rows[0]["Nombre"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 7, Font.BOLD)));
-                        cell.Border = 0;
-                        cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                        table.AddCell(cell);
-                        cell = new PdfPCell(new Paragraph(Info.Rows[0]["Direccion"].ToString() + " " + Info.Rows[0]["Cd"].ToString() + " " + Info.Rows[0]["CP"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 7, Font.BOLD)));
-                        cell.Border = Rectangle.NO_BORDER;
-                        cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                        table.AddCell(cell);
+                        Phrase headerPhrase = new Phrase();
+                        headerPhrase.Add(new Chunk(Info.Rows[0]["Nombre"].ToString() + "\n", fontSmall));
+                        headerPhrase.Add(new Chunk(Info.Rows[0]["Direccion"].ToString() + "\n", fontTiny));
+                        headerPhrase.Add(new Chunk(Info.Rows[0]["Cd"].ToString() + " " + Info.Rows[0]["CP"].ToString(), fontTiny));
+
+                        PdfPCell infoCell = new PdfPCell(headerPhrase);
+                        infoCell.Border = Rectangle.NO_BORDER;
+                        infoCell.HorizontalAlignment = Element.ALIGN_LEFT;
+                        headerTable.AddCell(infoCell);
                     }
-                    else
+
+                    if (imprimeLogo && Info.Rows[0]["Logo"].ToString().Length > 0)
                     {
-                        cell = new PdfPCell();
-                        cell = new PdfPCell(new Paragraph("\n ", FontFactory.GetFont(FontFactory.COURIER, 8, Font.BOLD)));
-                        cell.Border = 0;
-                        cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                        table.AddCell(cell);
-                    }
-                    if ((bool)Info.Rows[0]["ImprimeLogoEtiqueta"])
-                    {
-                        if (Info.Rows[0]["Logo"].ToString().Length > 0)
-                        {
-                            Byte[] imageBytes = Convert.FromBase64String(Info.Rows[0]["Logo"].ToString());
-                            iTextSharp.text.Image FirmaSh = iTextSharp.text.Image.GetInstance(imageBytes);
-                            FirmaSh.ScalePercent(10f);
-                            FirmaSh.SetAbsolutePosition(document.PageSize.Width - 30f, document.PageSize.Height - 25f);
-                            document.Add(FirmaSh);
-                        }
+                        Byte[] imageBytes = Convert.FromBase64String(Info.Rows[0]["Logo"].ToString());
+                        Image logo = Image.GetInstance(imageBytes);
+                        logo.ScaleToFit(75, 75); // Logo más pequeño
+
+                        PdfPCell logoCell = new PdfPCell(logo);
+                        logoCell.Border = Rectangle.NO_BORDER;
+                        logoCell.HorizontalAlignment = Element.ALIGN_RIGHT;
+                        headerTable.AddCell(logoCell);
                     }
 
-
-                    Header_Etiqueta EmpresaData = new Header_Etiqueta();
-                    document.Add(EmpresaData.HeaderEmpresa(StrBodega, document));
-                    cell = new PdfPCell();
-
-                    cell = new PdfPCell(new Paragraph("Entry: " + dr["no_control"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.BOLD)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-
-                    cell = new PdfPCell(new Paragraph("Invoice: " + dr["factura"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-
-                    cell = new PdfPCell(new Paragraph("No Order: " + dr["numero_orden"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-
-
-                    cell = new PdfPCell(new Paragraph("Arrival: " + dr["fecha_llegada"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-                    cell = new PdfPCell(new Paragraph("Customer: " + dr["Nom"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-                    cell = new PdfPCell(new Paragraph("Carrier: " + dr["Nombre"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-                    cell = new PdfPCell(new Paragraph("Trailer: " + dr["caja"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-
-                    cell = new PdfPCell(new Paragraph("", FontFactory.GetFont(FontFactory.COURIER, 14, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                    table.AddCell(cell);
-
-                    cell = new PdfPCell(new Paragraph(""));
-                    cell.BorderWidth = 1;
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                    table.AddCell(cell);
-
-                    cell = new PdfPCell(new Paragraph(""));
-                    cell.BorderWidth = 0;
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                    table.AddCell(cell);
-                    cell = new PdfPCell(new Paragraph(""));
-                    cell.BorderWidth = 0;
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                    table.AddCell(cell);
-
-                    BarcodeQRCode qrCode = new BarcodeQRCode(dr["no_control"].ToString() + AddZero(i.ToString()) + AddZero(Hasta), 100, 100, null);
-                    Image imgQr = qrCode.GetImage();
-                    imgQr.ScaleAbsolute(95f, 95f); // Tamaño ajustado para QR
-                    cell = new PdfPCell(imgQr);
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                    table.AddCell(cell);
-
-                    cell = new PdfPCell(new Paragraph(""));
-                    cell.BorderWidth = 1;
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                    table.AddCell(cell);
-
-
-                    cell = new PdfPCell(new Paragraph(i.ToString() + "/" + TotalBultos, FontFactory.GetFont(FontFactory.COURIER, 18, Font.NORMAL)));
-                    cell.Border = Rectangle.NO_BORDER;
-                    cell.HorizontalAlignment = Element.ALIGN_RIGHT;
-                    table.AddCell(cell);
-                    
-                    Paragraph p2 = new Paragraph("");
-                    document.Add(p2);
-                    document.Add(table);
+                    headerCell.AddElement(headerTable);
+                    mainTable.AddCell(headerCell);
                 }
 
+                // Información principal compacta
+                AddCompactFormattedCell(mainTable, "ENTRY", dr["no_control"].ToString(), fontTitle, fontHighlight);
+                AddCompactFormattedCell(mainTable, "INV", dr["factura"].ToString(), fontNormal, fontNormal);
+                AddCompactFormattedCell(mainTable, "ORDER", dr["numero_orden"].ToString(), fontNormal, fontNormal);
+                AddCompactFormattedCell(mainTable, "ARRIVAL", FormatDate(dr["fecha_llegada"].ToString()), fontNormal, fontNormal);
+                AddCompactFormattedCell(mainTable, "CUSTOMER", ShortenText(dr["Nom"].ToString(), 20), fontNormal, fontNormal);
+                AddCompactFormattedCell(mainTable, "CARRIER", ShortenText(dr["Nombre"].ToString(), 20), fontNormal, fontNormal);
+                AddCompactFormattedCell(mainTable, "TRAILER", dr["caja"].ToString(), fontNormal, fontNormal);
+
+                // QR más pequeño
+                BarcodeQRCode qrCode = new BarcodeQRCode(dr["no_control"].ToString() + AddZero(i.ToString()) + AddZero(dt.Rows.Count.ToString()), 80, 80, null);
+                Image imgQr = qrCode.GetImage();
+                imgQr.ScaleAbsolute(70, 70); // QR más pequeño
+
+                PdfPCell qrCell = new PdfPCell(imgQr);
+                qrCell.Border = Rectangle.NO_BORDER;
+                qrCell.HorizontalAlignment = Element.ALIGN_CENTER;
+                qrCell.PaddingTop = 2;
+                qrCell.PaddingBottom = 2;
+                mainTable.AddCell(qrCell);
+
+                // Información del producto compacta
+                AddCompactCenteredCell(mainTable, ShortenText(dr["Mercancia"].ToString(), 30), fontHighlight);
+                AddCompactCenteredCell(mainTable, $"{dr["cantidad_bulto"]} {ShortenText(dr["unidad2"].ToString(), 10)}", fontNormal);
+                AddCompactCenteredCell(mainTable, $"({dr["unidad1"].ToString()})", fontTiny);
+
+                // Número de registro más pequeño
+                PdfPCell regCell = new PdfPCell(new Phrase(dr["Regs"].ToString(), fontHighlight));
+                regCell.Border = Rectangle.NO_BORDER;
+                regCell.HorizontalAlignment = Element.ALIGN_RIGHT;
+                regCell.PaddingTop = 2;
+                mainTable.AddCell(regCell);
+
+                document.Add(mainTable);
+                i++;
             }
+
             document.Close();
             writer.Close();
 
-            var pdf = mem.ToArray();
-            return Convert.ToBase64String(pdf);
+            return Convert.ToBase64String(mem.ToArray());
         }
+
+        // Métodos auxiliares optimizados
+        private static void AddCompactFormattedCell(PdfPTable table, string label, string value, Font labelFont, Font valueFont)
+        {
+            PdfPCell cell = new PdfPCell();
+            cell.Border = Rectangle.NO_BORDER;
+            cell.Padding = 1;
+
+            Phrase phrase = new Phrase();
+            phrase.Add(new Chunk(label + ": ", labelFont));
+            phrase.Add(new Chunk(value, valueFont));
+
+            cell.AddElement(phrase);
+            table.AddCell(cell);
+        }
+
+        private static void AddCompactCenteredCell(PdfPTable table, string text, Font font)
+        {
+            PdfPCell cell = new PdfPCell(new Phrase(text, font));
+            cell.Border = Rectangle.NO_BORDER;
+            cell.HorizontalAlignment = Element.ALIGN_CENTER;
+            cell.PaddingTop = 1;
+            cell.PaddingBottom = 1;
+            table.AddCell(cell);
+        }
+
+        private static string ShortenText(string text, int maxLength)
+        {
+            return text.Length <= maxLength ? text : text.Substring(0, maxLength - 3) + "...";
+        }
+
+        private static string FormatDate(string dateStr)
+        {
+            if (DateTime.TryParse(dateStr, out DateTime date))
+            {
+                return date.ToString("MM/dd/yy");
+            }
+            return dateStr;
+        }
+
         private static string AddZero(string Bulto)
         {
             string Rturn = Bulto;

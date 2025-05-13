@@ -20,7 +20,10 @@ select * from Entrada_Packlist where entrada = @Control
 end 
 else 
 begin 
-select * from inventariovivo where  no_control = @Control
+select u1.descripcion as u1txt, u2.descripcion as u2txt,* from inventariovivo 
+left join cto_unidad u1 on u1.ID = inventariovivo.unidad
+left join cto_unidad u2 on u2.ID = inventariovivo.unidad_bulto
+where  no_control = @Control
 end 
 
 END TRY  

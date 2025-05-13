@@ -13,9 +13,9 @@
                             <div class="mailbox-controls">
                                 <!-- Check all button -->
                                 <button class="btn btn-default" id="entryDetail-btn" d type="button"><i class="fas fa-list text-dark p-1"></i>DETAILS</button>
-                                <button class="btn btn-default" id="fotos-btn" type="button"><i class="fas fa-camera text-dark p-1"></i>PICTURES</button>
+                                <button class="btn btn-default" style="display:none" id="fotos-btn" type="button"><i class="fas fa-camera text-dark p-1"></i>PICTURES</button>
                                 <button class="btn btn-default" id="labels-btn" type="button"><i class="fas fa-print text-dark p-1"></i>PRINTABLES</button>
-                                <button class="btn btn-default" id="Incident-btn" type="button"><i class="fas fa-times-circle text-dark p-1"></i>NCP</button>
+                                <button class="btn btn-default" style="display:none" id="Incident-btn" type="button"><i class="fas fa-times-circle text-dark p-1"></i>NCP</button>
                                 <div class="float-right">
                                     <div class="btn-group">
                                         <button type="button" class="btn btn-default" id="SaveEntrada">
@@ -24,16 +24,16 @@
                                         <button type="button" class="btn btn-default" id="CargosEntrada">
                                             <i class="fas fa-cash-register text-warning"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default" id="DocumentosEntrada">
+                                        <button type="button" style="display:none" class="btn btn-default" id="DocumentosEntrada">
                                             <i class="fas fa-upload text-secondary"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default" id="NuevaEntrada">
+                                        <button type="button" style="display:none" class="btn btn-default" id="NuevaEntrada">
                                             <i class="fas fa-plus text-primary"></i>
                                         </button>
                                         <button type="button" class="btn btn-default" id="CompartirEntrada" style="display: none">
                                             <i class="fas fa-share text-dark"></i>
                                         </button>
-                                        <button type="button" class="btn btn-default" id="EliminarEntrada">
+                                        <button type="button" style="display:none" class="btn btn-default" id="EliminarEntrada">
                                             <i class="far fa-trash-alt text-danger"></i>
                                         </button>
 
@@ -304,9 +304,9 @@
                             <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                                 <label class="control-label labelSmall"><span class="item">Category:</span></label>
                                 <div class="input-group">
-                                    <select id="ddlCategoria" style="width: 100%" class="form-control limpiaDdl" name="ddlCategoria">
+                                    <select id="ddlCategoria" style="width: 100%" class="form-control" name="ddlCategoria">
                                         <option value="Organico">Organic</option>
-                                        <option value="InOrganic" selected="selected">In Organic</option>
+                                        <option value="InOrganic" selected>In Organic</option>
                                     </select>
                                 </div>
                             </div>
@@ -480,7 +480,7 @@
                                     </div>
                                 </div>
                                 <div class="row p-2" id="divbultos" style="display: none">
-                                    <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
+<%--                                    <div class="col-12 col-sm-6 col-md-6 col-lg-6 col-xl-6">
                                         <div class="input-group">
                                             <span class="input-group-text">From</span>
                                             <input type="text" id="txtdesdebulto" value="1" class="form-control" />
@@ -491,10 +491,10 @@
                                             <span class="input-group-text">To</span>
                                             <input type="text" id="txthastabulto" value="1" class="form-control" />
                                         </div>
-                                    </div>
+                                    </div>--%>
                                 </div>
                                 <div class="row">
-                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
+                                    <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 p-2">
                                         <button type="button" class="btn btn-primary btn-lg btn-block" id="btnPrint" data-toggle="tooltip" data-placement="top" title="Generate Report" onclick="ImprimeEtiquetas()"><i class="fas fa-print"></i>&nbsp;Print</button>
                                     </div>
                                 </div>

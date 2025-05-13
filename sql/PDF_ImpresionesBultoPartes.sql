@@ -5,12 +5,97 @@ END
 GO
 CREATE PROCEDURE PDF_ImpresionesBultoPartes
 (
-	@noControl varchar(50) = ''
+	@noControl varchar(50) = '',
+	@Type varchar(50) = ''
 )
 WITH ENCRYPTION
 AS
 BEGIN
-	select c.Nom, l.tranombre as nombre, e.caja,e.[control] as 'no_control',
+ if @Type = 'pallet'
+ begin 
+WITH BaseData AS (
+    SELECT 
+        c.Nom, 
+        l.tranombre as nombre, 
+        e.caja,
+        e.[control] as 'no_control',
+        inv.peso/inv.cantidad as PESO,
+        e.factura,
+        e.numero_orden, 
+        e.BL,
+        e.referencia_cliente,
+        e.entrada,
+        e.gate_pass,
+        CONVERT(varchar, E.fecha_llegada, 120) AS Fecha_Llegada,
+        inv.cantidad,
+        u.descripcion AS unidad1,
+        inv.cantidad_bulto,
+        u2.descripcion AS unidad2,
+        '' as 'Referencia', 
+        e.id as ID,
+        inv.descripcion as 'Mercancia',
+        inv.no_parte,
+        inv.packlist,
+        CAST(inv.cantidad AS INT) as CantidadTotal
+    FROM Entrada e
+    LEFT JOIN inventariovivo inv ON e.[control] = inv.no_control
+    LEFT JOIN Cliente c ON e.cliente = c.id
+    LEFT JOIN [Transfer] l ON e.linea = l.traclave
+    LEFT JOIN cto_unidad u ON inv.unidad = u.id
+    LEFT JOIN cto_unidad u2 ON inv.unidad_bulto = u2.id
+    WHERE e.[control] = 'IN250512019'
+),
+Numbers AS (
+    SELECT TOP (SELECT MAX(CantidadTotal) FROM BaseData WHERE CantidadTotal IS NOT NULL)
+        ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) AS n
+    FROM sys.objects a
+    CROSS JOIN sys.objects b
+    WHERE (SELECT MAX(CantidadTotal) FROM BaseData) > 0
+),
+ExpandedData AS (
+    SELECT 
+        b.*,
+        n.n,
+        COUNT(*) OVER () AS TotalGeneral,
+        SUM(b.CantidadTotal) OVER (PARTITION BY b.no_parte) AS TotalPorParte
+    FROM BaseData b
+    CROSS APPLY (
+        SELECT TOP (b.CantidadTotal) n
+        FROM Numbers
+        ORDER BY n
+    ) AS n
+)
+
+SELECT 
+    Nom,
+    nombre,
+    caja,
+    no_control,
+    PESO,
+    factura,
+    numero_orden,
+    BL,
+    referencia_cliente,
+    entrada,
+    gate_pass,
+    Fecha_Llegada,
+    1 as cantidad,
+    unidad1,
+    cantidad_bulto,
+    unidad2,
+    Referencia,
+    ID,
+    Mercancia,
+    no_parte,
+    packlist,
+    CAST(ROW_NUMBER() OVER (ORDER BY no_parte, n) AS VARCHAR) + ' / ' + 
+    CAST(TotalGeneral AS VARCHAR)  as Regs
+FROM ExpandedData
+ORDER BY no_parte, n;
+ end
+ else
+ begin 
+  	select c.Nom, l.tranombre as nombre, e.caja,e.[control] as 'no_control',
 				sum(inv.peso) as PESO,
 				e.factura,e.numero_orden, e.BL,e.referencia_cliente, e.entrada,e.gate_pass,
 					(CONVERT(varchar, E.fecha_llegada, 120))
@@ -25,6 +110,8 @@ BEGIN
 				where e.[control] = @noControl
 				group by  e.fecha_llegada,c.Nom, l.tranombre, e.caja,e.[control],e.factura,e.numero_orden,
 				e.BL,e.referencia_cliente, e.entrada,E.fecha_llegada,E.hora_llegada,e.gate_pass, e.id
+ end 
+
 
 END
 GO

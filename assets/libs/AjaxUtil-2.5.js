@@ -3918,6 +3918,8 @@ function consumirAjax(type, url, datos, callback) {
             MensajeError: error.message,
             Stack: error.stack
         });
+        MensajeToast("ERROR", error.message, 'error');
+        return;
     }
 
 };

@@ -692,6 +692,60 @@ namespace TrazabilidadJansa.services
             }
             return UtileriasJJ.tablaserializada(Resp);
         }
+        [WebMethod]
+        public string SaveDetalleEntrada (string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var Det = JsonConvert.DeserializeObject<inventariovivo>(datos);
+                string Accion = ValidaAccion(Det.ID, Det.Del, Det.Select);
+                ServiceSQL dataginv = new ServiceSQL("sp_inventariovivo", true);
+                dataginv.SetParameters("@Accion", Accion);
+                dataginv.SetParameters("@ID", Det.ID);
+                dataginv.SetParameters("@no_control", Det.no_control);
+                dataginv.SetParameters("@bodega", Det.bodega);
+                dataginv.SetParameters("@serie", Det.serie);
+                dataginv.SetParameters("@no_parte", Det.no_parte);
+                dataginv.SetParameters("@descripcion", Det.descripcion);
+                dataginv.SetParameters("@numero_referencia", Det.numero_referencia);
+                dataginv.SetParameters("@cantidad", Det.cantidad);
+                dataginv.SetParameters("@cantidad_disponible", Det.cantidad_disponible);
+                dataginv.SetParameters("@unidad", Det.unidad);
+                dataginv.SetParameters("@peso", Det.peso);
+                dataginv.SetParameters("@seccion", Det.seccion);
+                dataginv.SetParameters("@rack", Det.rack);
+                dataginv.SetParameters("@no_controlS", Det.no_controlS);
+                dataginv.SetParameters("@cantidad_salida", Det.cantidad_salida);
+                dataginv.SetParameters("@USER", Det.USER);
+                dataginv.SetParameters("@no_pallet", Det.no_pallet);
+                dataginv.SetParameters("@no_parte_c", Det.no_parte_c);
+                dataginv.SetParameters("@rma", Det.rma);
+                dataginv.SetParameters("@Packlist", Det.Packlist);
+                dataginv.SetParameters("@Cliente", Det.Cliente);
+                dataginv.SetParameters("@cantidad_bulto", Det.cantidad_bulto);
+                dataginv.SetParameters("@unidad_bulto", Det.unidad_bulto);
+                dataginv.SetParameters("@Damage", Det.Damage);
+                dataginv.SetParameters("@HAZMAT", Det.HAZMAT);
+                dataginv.SetParameters("@STATUS", Det.STATUS);
+                dataginv.SetParameters("@EXPIRATIONDATE", Det.EXPIRATIONDATE);
+                dataginv.SetParameters("@cantidad_retencion", Det.cantidad_retencion);
+                dataginv.SetParameters("@codigo_retencion", Det.codigo_retencion);
+                dataginv.SetParameters("@lote_tarima", Det.lote_tarima);
+                dataginv.SetParameters("@temperature", Det.temperature);
+                dataginv.SetParameters("@lote_cliente", Det.lote_cliente);
+                dataginv.SetParameters("@CANTIDAD_RENTENCION", Det.cantidad_retencion);
+                dataginv.SetParameters("@LOTE", Det.LOTE);
+                dataginv.SetParameters("@HAZMAT_CODE", Det.HAZMAT_CODE);
+                dataginv.SetParameters("@ParteID", Det.ParteID);
+                Resp = dataginv.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
 
         [WebMethod]
         public string ConverSh(string Cadena, string Opcion)
@@ -1219,6 +1273,7 @@ namespace TrazabilidadJansa.services
                 string nomarch = "Label_" + TipoImpresion + "_" + StrNoControl.Replace("/", "-") + ".pdf";
                 ServiceSQL data = new ServiceSQL("PDF_ImpresionesBultoPartes", true);
                 data.SetParameters("@noControl", StrNoControl);
+                data.SetParameters("@Type", TipoImpresion);
                 DataTable dt = data.GetDataTable();
                 if (dt.Rows.Count > 0)
                 {

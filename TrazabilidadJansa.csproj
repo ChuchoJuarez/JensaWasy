@@ -2037,6 +2037,8 @@
     <Content Include="libs\WinSCPnet.dll" />
     <Content Include="services\Jensa.asmx" />
     <Content Include="sql\sp_Cliente.sql" />
+    <Content Include="sql\sp_inventarioDesalida.sql" />
+    <Content Include="sql\sp_inventariovivo.sql" />
     <Content Include="sql\sp_Transfer.sql" />
     <Content Include="sql\sp_NumPartes.sql" />
     <Content Include="sql\sp_cto_unidad.sql" />

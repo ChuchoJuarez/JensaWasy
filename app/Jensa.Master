@@ -73,7 +73,7 @@
                         <li>
                             <form runat="server" class="dropdown-item">
                                 <button type="submit" value="0" name="btnLogOut"
-                                    id="btnLogOut" class="btn btn-link text-white">
+                                    id="btnLogOut" class="btn btn-link">
                                     <i class="fa fa-sign-out-alt "></i>&nbsp; <span class="trn" data-trn-key="spn_logout">Log Out</span>
                                 </button>
                             </form>
@@ -205,7 +205,7 @@
                         <div class="float-right d-none d-sm-block">
                             <b>Version</b> &nbsp;<small id="txtversion">---</small>
                         </div>
-                        <strong>Copyright &copy; 2024 &nbsp;<span style="text-align: center" id="comanylbl"></span>&nbsp;<a href="#" class="text-white fw-bold">SIJA</a>.</strong>&nbsp;<span class="trn" data-trn-key="spn_copyr">All rights reserved</span>.
+                        <strong>Copyright &copy; 2025 &nbsp;<span style="text-align: center" id="comanylbl"></span>&nbsp;<a href="#" class="text-white fw-bold">SIJA</a>.</strong>&nbsp;<span class="trn" data-trn-key="spn_copyr">All rights reserved</span>.
                        
                     </div>
                 </div>
