@@ -696,6 +696,10 @@ tr.shown td.details-control {
     color: #fff;
 }
 
+.fila-verde {
+    background-color: #e8f5e9 !important;
+}
+
 .collapsedd {
     display: none; /* hide it for small displays */
 }

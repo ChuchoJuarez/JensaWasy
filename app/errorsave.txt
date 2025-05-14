@@ -702,3 +702,6 @@ Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_
 Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
 Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
 Invalid object name 'dbo.dst_cat_oficina'.     Invalid object name 'dbo.dst_cat_oficina'.
+ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es conectando.     ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es conectando.
+ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es cerrada.     ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es cerrada.
+ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es cerrada.     ExecuteReader requiere una Connection abierta y disponible. El estado actual de la conexión es cerrada.

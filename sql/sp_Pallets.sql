@@ -21,6 +21,12 @@ BEGIN
 		DECLARE @CONSECUTIVO INT = (SELECT ISNULL(MAX(ID),0) + 1 FROM pallets (NOLOCK))
 		DECLARE @pallet VARCHAR(50) = @Year + RIGHT(@Ceros + CAST(@CONSECUTIVO AS VARCHAR), 5) --+ '/' + @Year
 
+		if (len(trim(@noPallet)) > 0)
+		begin 
+		set @pallet = @noPallet
+		end
+
+
 		UPDATE Pallets set fecha_cierre = GETDATE(), user_update = @usuario, date_update = GETDATE()
 		WHERE no_pallet = @noPallet
 

@@ -862,23 +862,42 @@ namespace TrazabilidadJansa.services
                                             dataginv.SetParameters("@PACKLIST", InformacionInventario.Rows[0]["packlist"]);
                                             try
                                             {
+                                                //no_controle
+                                                string PalletNo = "";
+                                                if (Det.DirectaOC)
+                                                {
+                                                    SQLDBConn.Crearconexion("ConectJensa");
+                                                    string TotalBultosEntry = SQLDBConn.DevolverValor("Select sum(cantidad) from inventariovivo" +
+                                                        " where no_control ='" + InformacionInventario.Rows[0]["no_control"].ToString()+"'");
+                                                    if (TotalBultosEntry != null)
+                                                    {
+                                                        TotalBultosEntry = TotalBultosEntry.ToString();
+                                                    }
 
+                                                    else
+                                                    {
+                                                        TotalBultosEntry = "0";
+                                                    }
+                                                       
+                                                    PalletNo = InformacionInventario.Rows[0]["no_control"].ToString() +
+                                                        PDF_EtPallets.AddZero(Det.ConsecutivoOC)+  PDF_EtPallets.AddZero(TotalBultosEntry);
+                                                }
                                                 Pallets PalletDirecta = new Pallets
                                                 {
                                                     D3 = "N",
-                                                    no_pallet = "",
+                                                    no_pallet = PalletNo,
                                                     USER_ADD = Det.UserAdd,
                                                     TipoBulto = int.Parse(InformacionInventario.Rows[0]["unidad"].ToString()),
                                                     Secuencia = 1
                                                 };
                                                 DataTable FD = ObtienePalletObj(PalletDirecta);
-                                                string PalletNo = "";
+                                          
                                                 if (FD.Rows.Count > 0)
                                                 {
                                                     PalletNo = FD.Rows[0]["NOPALLET"].ToString();
                                                 }
 
-
+                                                //InformacionInventario.Rows[0]["no_control"]
                                                 if (!string.IsNullOrEmpty(PalletNo))
                                                 {
                                                     dataginv.SetParameters("@Pallet", PalletNo);
@@ -1521,6 +1540,24 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
+        }
+
+        [WebMethod]
+        public string PalletsUsadasDirectas(string EntryNO)
+        {
+
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                string Query = "select no_pallet from Pallets where no_pallet like '"+EntryNO+"%'";
+                SQLDBConn.Crearconexion("ConectJensa");
+                 Resp = SQLDBConn.DevolverTabla(Query);               
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
         }
 
         [WebMethod]

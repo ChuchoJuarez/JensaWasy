@@ -51,7 +51,7 @@
                                     </div>
                                 </div>
                                 <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
-                                    <div class="form-check form-check-inline">
+                                    <div class="form-check form-check-inline" id="divchkdrect">
                                         <input class="form-check-input" type="checkbox" id="chkDirect">
                                         <label class="form-check-label" for="chkDirect">Direct Load</label>
                                     </div>
@@ -123,6 +123,7 @@
                                 <table id="tblMerchandise" class="table cell-border  table-sm table-reflow table-condensed" style="width: 100%;">
                                     <thead id="encabezadoreporte">
                                         <tr>
+                                            <th></th>
                                             <th>Inventory Consecutive</th>
                                             <th>Entry</th>
                                             <th>Pack List</th>

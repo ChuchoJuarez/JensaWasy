@@ -78,7 +78,7 @@ namespace TrazabilidadJansa.clases
                     {
                         Byte[] imageBytes = Convert.FromBase64String(Info.Rows[0]["Logo"].ToString());
                         Image logo = Image.GetInstance(imageBytes);
-                        logo.ScaleToFit(75, 75); // Logo más pequeño
+                        logo.ScaleToFit(40, 40); // Logo más pequeño
 
                         PdfPCell logoCell = new PdfPCell(logo);
                         logoCell.Border = Rectangle.NO_BORDER;
@@ -112,6 +112,8 @@ namespace TrazabilidadJansa.clases
                 mainTable.AddCell(qrCell);
 
                 // Información del producto compacta
+                AddCompactCenteredCell(mainTable, ShortenText(dr["no_control"].ToString() + AddZero(i.ToString()) + AddZero(dt.Rows.Count.ToString()), 30), fontNormal);
+
                 AddCompactCenteredCell(mainTable, ShortenText(dr["Mercancia"].ToString(), 30), fontHighlight);
                 AddCompactCenteredCell(mainTable, $"{dr["cantidad_bulto"]} {ShortenText(dr["unidad2"].ToString(), 10)}", fontNormal);
                 AddCompactCenteredCell(mainTable, $"({dr["unidad1"].ToString()})", fontTiny);
@@ -172,7 +174,7 @@ namespace TrazabilidadJansa.clases
             return dateStr;
         }
 
-        private static string AddZero(string Bulto)
+        public static string AddZero(string Bulto)
         {
             string Rturn = Bulto;
             int bbs = int.Parse(Bulto);

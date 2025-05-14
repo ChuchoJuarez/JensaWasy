@@ -74,7 +74,7 @@ begin
 set @StrSql = @StrSql +' AND  i.bodega = '''+@Bodega+'''';
 end
 
-if Len(@ClienteId) > 0
+if Len(trim(@ClienteId)) > 0
 begin
 set @StrSql = @StrSql +' AND  i.Cliente = '''+@ClienteId+'''';
 end
