@@ -132,6 +132,7 @@
                                             <th>Serie</th>
                                             <th>Qty Available</th>
                                             <th>Unit</th>
+                                            <th><label id="subdivision"></label></th>
                                         </tr>
                                     </thead>
                                     <tbody id="tbodymercancia"></tbody>

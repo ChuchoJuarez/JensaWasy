@@ -25,7 +25,9 @@ function IniciaFechas() {
     $("#btnGenpcik").click(function () {
         $('#divchkdrect').css('display', '');
         $("#chkDirect").prop('checked', false);
-        $("txtheaderc").html('');
+        $("#txtheaderc").html('');
+        $("#subdivision").html('');
+        
         if (datatableVariable == undefined) {
             MensajeToast("Atention", "Please load a inventory", "error");
             return;
@@ -47,6 +49,7 @@ function IniciaFechas() {
                 "<td>" + Seleccionados[i]['Serial'] + "</td>" +
                 "<td><input type='number' data-inicial='" + Seleccionados[i]['Quantity Available'] + "' class='form-control text-primary font-weight-bolder' value='" + Seleccionados[i]['Quantity Available'] + "'/></td>" +
                 "<td>" + Seleccionados[i]['Unit'] + "</td>" +
+                "<td></td>" +
                 "</tr>"
             );
         }
@@ -56,7 +59,8 @@ function IniciaFechas() {
     $("#btnGenpcik2").click(function () {
         $('#divchkdrect').css('display', 'none');
         $("#chkDirect").prop('checked', true);
-        $("txtheaderc").html('Select');
+        $("#txtheaderc").html('Select');
+        $("#subdivision").html('Subdivide');
         if (datatableVariable == undefined) {
             MensajeToast("Atention", "Please load a inventory", "error");
             return;
@@ -146,7 +150,7 @@ function IniciaFechas() {
                         ${existeEnAjax ? '' : `<input id='chkc${currentCounter}' type='checkbox' class='form-check-input' value='${currentCounter}'/>`}
                     </div>
                 </td>
-                <td>${item.Id_inv}</td>
+                <td>${entryFormateado}</td>
                 <td>${item.Entry}</td>
                 <td>${item.Packlist}</td>
                 <td>${item['Part no']}</td>
@@ -154,6 +158,11 @@ function IniciaFechas() {
                 <td>${item.Serial}</td>
                 <td>${currentCounter}/${totalGlobal}</td>
                 <td>${item.Unit}</td>
+                <td>
+                    <div>
+                        ${existeEnAjax ? '' : `<button id='btnsub${currentCounter}' type='button' class='btn btn-warning'><span class='fas fa-'></span></button>`}
+                    </div>
+                </td>
             </tr>`
                     );
 
