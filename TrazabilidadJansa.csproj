@@ -2105,6 +2105,7 @@
     <Content Include="sql\spS_OCMonitor.sql" />
     <Content Include="sql\spS_DetalleOCAnidado.sql" />
     <Content Include="sql\SpiU_ChargesWms.sql" />
+    <Content Include="sql\SP_UI_Inventariovivo_subdivide.sql" />
     <Content Include="sql\SP_UI_InventariovivoActualiza.sql" />
     <Content Include="sql\SP_UI_InventarioSalida.sql" />
     <Content Include="sql\SP_UI_Inventario.sql" />

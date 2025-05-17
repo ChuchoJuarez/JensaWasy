@@ -25,6 +25,7 @@ function IniciaFechas() {
     $("#btnGenpcik").click(function () {
         $('#divchkdrect').css('display', '');
         $("#chkDirect").prop('checked', false);
+        $("txtheaderc").html('');
         if (datatableVariable == undefined) {
             MensajeToast("Atention", "Please load a inventory", "error");
             return;
@@ -55,7 +56,7 @@ function IniciaFechas() {
     $("#btnGenpcik2").click(function () {
         $('#divchkdrect').css('display', 'none');
         $("#chkDirect").prop('checked', true);
-
+        $("txtheaderc").html('Select');
         if (datatableVariable == undefined) {
             MensajeToast("Atention", "Please load a inventory", "error");
             return;

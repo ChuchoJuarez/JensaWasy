@@ -58,7 +58,7 @@ BEGIN TRY
             no_parte_c, rma, Packlist, Cliente, cantidad_bulto, unidad_bulto,
             Damage, HAZMAT, STATUS, EXPIRATIONDATE, cantidad_retencion,
             codigo_retencion, lote_tarima, temperature, lote_cliente, CANTIDAD_RENTENCION,
-            LOTE, HAZMAT_CODE, ParteId, rack
+            LOTE, HAZMAT_CODE, ParteId, rack, Cantidad_bulto_original
         )
         VALUES (
             @no_control, @bodega, @serie, @no_parte, @descripcion, @numero_referencia,
@@ -67,7 +67,7 @@ BEGIN TRY
             @no_parte_c, @rma, @Packlist, @Cliente, @cantidad_bulto, @unidad_bulto,
             @Damage, @HAZMAT, @STATUS, @EXPIRATIONDATE, @cantidad_retencion,
             @codigo_retencion, @lote_tarima, @temperature, @lote_cliente, @CANTIDAD_RENTENCION,
-            @LOTE, @HAZMAT_CODE, @PARTEID, @rack
+            @LOTE, @HAZMAT_CODE, @PARTEID, @rack, @cantidad_bulto
         );
     END
     ELSE IF @Accion = 'UPDATE'
@@ -109,7 +109,8 @@ BEGIN TRY
             LOTE = @LOTE,
             HAZMAT_CODE = @HAZMAT_CODE,
             rack = @rack,
-            PARTEID = @PARTEID
+            PARTEID = @PARTEID,
+            Cantidad_bulto_original = @cantidad_bulto
         WHERE ID = @ID;
     END
     ELSE IF @Accion = 'DELETE'

@@ -4979,6 +4979,28 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
         }
 
         [WebMethod]
+        public string Subdivide(string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<SubdivisionsBodega>(datos);
+                ServiceSQL data = new ServiceSQL("SP_UI_Inventariovivo_subdivide", true);
+                data.SetParameters("@cantidadsubidivision", parametros.Cantidad);
+                data.SetParameters("@ID", parametros.ID);
+                data.SetParameters("@bodega", parametros.BodegaID);
+                data.SetParameters("@usuario", parametros.User_ADD);
+                Resp = data.GetDataTable();              
+                return JsonConvert.SerializeObject(Resp, Formatting.None);
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+                return JsonConvert.SerializeObject(Resp, Formatting.None);
+            }
+        }
+
+        [WebMethod]
         public string GenerarEtiquetaCaratulaTransbordo(string StrNoControl, string
  TipoImpresion, string EntradaID, string BodegaID, string TotalBultos)
         {

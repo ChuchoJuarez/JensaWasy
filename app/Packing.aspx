@@ -123,7 +123,7 @@
                                 <table id="tblMerchandise" class="table cell-border  table-sm table-reflow table-condensed" style="width: 100%;">
                                     <thead id="encabezadoreporte">
                                         <tr>
-                                            <th></th>
+                                            <th><label id="txtheaderc"></label></th>
                                             <th>Inventory Consecutive</th>
                                             <th>Entry</th>
                                             <th>Pack List</th>

@@ -79,6 +79,15 @@ namespace TrazabilidadJansa.clases
         public int Del { get; set; }
         public int Select { get; set; }
     }
+
+    public class SubdivisionsBodega
+    {
+        public int ID { get; set; }
+        public float Cantidad { get; set; }
+        public int User_ADD { get; set; }
+        public int BodegaID { get; set; }
+    }
+    
     public class ConsignatariosBodega
     {
         public int Del { get; set; }
