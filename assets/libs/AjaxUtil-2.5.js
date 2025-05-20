@@ -17,14 +17,11 @@ function addZero(bulto) {
     const bbs = parseInt(bulto, 10);
 
     if (bbs < 10) {
-        rturn = "000" + bulto;
-    }
-    if (bbs < 100 && bbs >= 10) {
         rturn = "00" + bulto;
     }
-    if (bbs < 1000 && bbs >= 100) { // Corregí el condición aquí (era > 100, debería ser >= 100)
+    if (bbs < 100 && bbs >= 10) {
         rturn = "0" + bulto;
-    }
+    }    
     return rturn;
 }
 function ComboSelect2BasicolocalCargos(combo, placeolder, ValPlace) {

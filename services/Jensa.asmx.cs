@@ -693,7 +693,7 @@ namespace TrazabilidadJansa.services
             return UtileriasJJ.tablaserializada(Resp);
         }
         [WebMethod]
-        public string SaveDetalleEntrada (string datos)
+        public string SaveDetalleEntrada(string datos)
         {
             DataTable Resp = UtileriasJJ.TablaResponse();
             try
@@ -709,8 +709,8 @@ namespace TrazabilidadJansa.services
                 dataginv.SetParameters("@no_parte", Det.no_parte);
                 dataginv.SetParameters("@descripcion", Det.descripcion);
                 dataginv.SetParameters("@numero_referencia", Det.numero_referencia);
-                dataginv.SetParameters("@cantidad", Det.cantidad);
-                dataginv.SetParameters("@cantidad_disponible", Det.cantidad_disponible);
+                dataginv.SetParameters("@cantidad", 1);
+                dataginv.SetParameters("@cantidad_disponible", 1);
                 dataginv.SetParameters("@unidad", Det.unidad);
                 dataginv.SetParameters("@peso", Det.peso);
                 dataginv.SetParameters("@seccion", Det.seccion);
@@ -868,7 +868,7 @@ namespace TrazabilidadJansa.services
                                                 {
                                                     SQLDBConn.Crearconexion("ConectJensa");
                                                     string TotalBultosEntry = SQLDBConn.DevolverValor("Select sum(cantidad) from inventariovivo" +
-                                                        " where no_control ='" + InformacionInventario.Rows[0]["no_control"].ToString()+"'");
+                                                        " where no_control ='" + InformacionInventario.Rows[0]["no_control"].ToString() + "'");
                                                     if (TotalBultosEntry != null)
                                                     {
                                                         TotalBultosEntry = TotalBultosEntry.ToString();
@@ -878,9 +878,9 @@ namespace TrazabilidadJansa.services
                                                     {
                                                         TotalBultosEntry = "0";
                                                     }
-                                                       
+
                                                     PalletNo = InformacionInventario.Rows[0]["no_control"].ToString() +
-                                                        PDF_EtPallets.AddZero(Det.ConsecutivoOC)+  PDF_EtPallets.AddZero(TotalBultosEntry);
+                                                        PDF_EtPallets.AddZero(Det.ConsecutivoOC) + PDF_EtPallets.AddZero(TotalBultosEntry);
                                                 }
                                                 Pallets PalletDirecta = new Pallets
                                                 {
@@ -891,7 +891,7 @@ namespace TrazabilidadJansa.services
                                                     Secuencia = 1
                                                 };
                                                 DataTable FD = ObtienePalletObj(PalletDirecta);
-                                          
+
                                                 if (FD.Rows.Count > 0)
                                                 {
                                                     PalletNo = FD.Rows[0]["NOPALLET"].ToString();
@@ -1055,8 +1055,8 @@ namespace TrazabilidadJansa.services
                     {
                         if (Resp.Rows[0]["Exito"].ToString() == "1")
                         {
-                            if (parametros.Detalle.Length > 0)
-                            {
+                            /*if (parametros.Detalle.Length > 0)
+                            {  
                                 if (Accion == "DELETE" || Accion == "UPDATE")
                                 {
                                     ServiceSQL datadel = new ServiceSQL("spD_Detentry", true);
@@ -1110,7 +1110,7 @@ namespace TrazabilidadJansa.services
                                     }
 
                                 }
-                            }
+                            }*/
                             if (parametros.PckList.Length >= 0)
                             {
                                 if (Accion == "DELETE" || Accion == "UPDATE")
@@ -1549,9 +1549,9 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
             DataTable Resp = UtileriasJJ.TablaResponse();
             try
             {
-                string Query = "select no_pallet from Pallets where no_pallet like '"+EntryNO+"%'";
+                string Query = "select no_pallet from Pallets where no_pallet like '" + EntryNO + "%'";
                 SQLDBConn.Crearconexion("ConectJensa");
-                 Resp = SQLDBConn.DevolverTabla(Query);               
+                Resp = SQLDBConn.DevolverTabla(Query);
             }
             catch (Exception ex)
             {
@@ -4990,7 +4990,7 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 data.SetParameters("@ID", parametros.ID);
                 data.SetParameters("@bodega", parametros.BodegaID);
                 data.SetParameters("@usuario", parametros.User_ADD);
-                Resp = data.GetDataTable();              
+                Resp = data.GetDataTable();
                 return JsonConvert.SerializeObject(Resp, Formatting.None);
             }
             catch (Exception ex)

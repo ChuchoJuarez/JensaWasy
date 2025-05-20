@@ -150,6 +150,7 @@ function IniciarBtn() {
         $("#EsEdicion").val(0);
         $("#txtCantidad").val(1);
         $("#txtCantidadb").val(1);
+        $("#txtCantidad").prop('readonly', false);
         $("#ParteId").val(0);
         document.getElementById('ddlCategoria').value = "InOrganic";
         $('#ModalDetalle').modal('show');
@@ -172,7 +173,7 @@ function IniciarBtn() {
             return;
         }
         const totalInventario = Detalle.reduce((sum, item) => sum + item.cantidad, 0);
-        console.log(totalInventario, bultos_totales);
+       // console.log(totalInventario, bultos_totales);
         if (totalInventario === bultos_totales) {
         } else if (totalInventario > bultos_totales) {
             MensajeToast("ERROR", "The total bundles/pallets of the entry detail can not be more than Total bundles/pallets of entry", 'error');
@@ -232,52 +233,68 @@ function ValidarDetalle() {
                 removeByAttr(Detalle, 'Row', parseInt($("#EsEdicion").val()));
                 document.getElementById("TrDet" + $("#EsEdicion").val()).remove();
             }
-            var DetalleObj = CrearObjetoDetalle();
 
-            var data = { datos: JSON.stringify(DetalleObj) };
-            consumirAjax("POST", "../services/Jensa.asmx/SaveDetalleEntrada", JSON.stringify(data), (result) => {
-                if (result.status == 500) {
-                    MensajeToast("ERROR", result.responseJSON.Message, 'error');
-                    return;
-                }
-                var respuesta = JSON.parse(result);
-                if (respuesta.length > 0) {
-                    if (respuesta[0].Exito == 0) {
-                        MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+            var bultos_totales = parseInt($("#txtTotalTarimas").val());
+           
+            const totalInventario = Detalle.reduce((sum, item) => sum + item.cantidad, 0);
+
+
+            if ((totalInventario + parseInt($("#txtCantidad").val())) > bultos_totales) {
+                MensajeToast("ERROR", "The total sum of the detail cannot be greater than the entry, please verify.", 'error');
+                $("#txtCantidad").focus();
+                return;
+            }
+
+
+            for (var i = 0; i < parseInt($("#txtCantidad").val()) ; i++) {
+                var DetalleObj = CrearObjetoDetalle();
+
+                var data = { datos: JSON.stringify(DetalleObj) };
+                consumirAjax("POST", "../services/Jensa.asmx/SaveDetalleEntrada", JSON.stringify(data), (result) => {
+                    if (result.status == 500) {
+                        MensajeToast("ERROR", result.responseJSON.Message, 'error');
                         return;
                     }
-                }
-                CRow++;
-                DetalleObj.Row = CRow;
-                var strrow = "<tr id='TrDet" + CRow + "'><td>" + CRow + "</td>" +
-                    "<td>" + DetalleObj.Packlist + "</td>" +
-                    "<td>" + DetalleObj.no_parte + "</td>" +
-                    "<td>" + DetalleObj.no_parte_c + "</td>" +
-                    "<td>" + DetalleObj.descripcion + "</td>" +
-                    "<td>" + DetalleObj.serie + "</td>" +
-                    "<td>" + DetalleObj.numero_referencia + "</td>" +
-                    "<td>" + DetalleObj.cantidad + "</td>" +
-                    "<td>" + DetalleObj.unidadtxt + "</td>" +
-                    "<td>" + DetalleObj.peso + "</td>";
-                if (DetalleObj.Damage) {
-                    strrow += "<td><span class='fas fa-times text-danger'></span></td>";
-                } else {
-                    strrow += "<td></td>";
-                }
-                if (DetalleObj.HAZMAT) {
-                    strrow += "<td><span class='fas fa-radiation text-primary'></span></td>";
-                } else {
-                    strrow += "<td></td>";
-                }
-                DetalleObj.ID = respuesta[0].Descripcion.split('-')[0];
-                strrow += "<td><button class='btn btn-warning' onclick='EditarDetalle(" + JSON.stringify(DetalleObj) + ")'><span class='fas fa-edit' ></span></button></td>" +
-                    "<td><button class='btn btn-danger' onclick='EliminarDetalle(" + JSON.stringify(DetalleObj) + ")'><span class='fas fa-trash' ></span></button></td></tr>"
-                $("#tbodymercancia").append(strrow);
-                Detalle.push(DetalleObj);
-                TotalPallets += DetalleObj.cantidad;
-                $("#ModalDetalle").modal('hide');
-                Limpiar('detalleentrada');
-            });
+                    var respuesta = JSON.parse(result);
+                    if (respuesta.length > 0) {
+                        if (respuesta[0].Exito == 0) {
+                            MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+                            return;
+                        }
+                    }
+                    CRow++;
+                    DetalleObj.Row = CRow;
+                    var strrow = "<tr id='TrDet" + CRow + "'><td>" + CRow + "</td>" +
+                        "<td>" + DetalleObj.Packlist + "</td>" +
+                        "<td>" + DetalleObj.no_parte + "</td>" +
+                        "<td>" + DetalleObj.no_parte_c + "</td>" +
+                        "<td>" + DetalleObj.descripcion + "</td>" +
+                        "<td>" + DetalleObj.serie + "</td>" +
+                        "<td>" + DetalleObj.numero_referencia + "</td>" +
+                        "<td>" + DetalleObj.cantidad + "</td>" +
+                        "<td>" + DetalleObj.unidadtxt + "</td>" +
+                        "<td>" + DetalleObj.peso + "</td>";
+                    if (DetalleObj.Damage) {
+                        strrow += "<td><span class='fas fa-times text-danger'></span></td>";
+                    } else {
+                        strrow += "<td></td>";
+                    }
+                    if (DetalleObj.HAZMAT) {
+                        strrow += "<td><span class='fas fa-radiation text-primary'></span></td>";
+                    } else {
+                        strrow += "<td></td>";
+                    }
+                    DetalleObj.ID = respuesta[0].Descripcion.split('-')[0];
+                    strrow += "<td><button class='btn btn-warning' onclick='EditarDetalle(" + JSON.stringify(DetalleObj) + ")'><span class='fas fa-edit' ></span></button></td>" +
+                        "<td><button class='btn btn-danger' onclick='EliminarDetalle(" + JSON.stringify(DetalleObj) + ")'><span class='fas fa-trash' ></span></button></td></tr>"
+                    $("#tbodymercancia").append(strrow);
+                    Detalle.push(DetalleObj);
+                    TotalPallets += DetalleObj.cantidad;
+                    $("#ModalDetalle").modal('hide');
+                    Limpiar('detalleentrada');
+                });
+            }
+
 
         }
     } else {
@@ -529,6 +546,7 @@ function EditarDetalle(Row) {
     $("#txtSerie").val(Row.serie);
     $("#txtGuia").val(Row.numero_referencia);
     $("#txtCantidad").val(Row.cantidad);
+    $("#txtCantidad").prop('readonly', true);
     $("#ddlUnidad").val(Row.unidad).trigger('change');
     $("#txtPeso").val(Row.peso);
     $("#txtSeccionCombo").val(Row.seccion).trigger('change');
@@ -788,8 +806,8 @@ function CrearObjetoDetalle() {
     inventariovivo.no_parte = $("#txtPartNum").val();//$("#txtPartNum option:selected").text().split(']')[0].split('[')[1];
     inventariovivo.descripcion = $("#txtDescripcion").val(); //$("#txtPartNum option:selected").text().split(']')[1];
     inventariovivo.numero_referencia = $("#txtGuia").val();
-    inventariovivo.cantidad = $("#txtCantidad").val();
-    inventariovivo.cantidad_disponible = $("#txtCantidad").val();
+    inventariovivo.cantidad =1;
+    inventariovivo.cantidad_disponible = 1;
     inventariovivo.unidad = $("#ddlUnidad").val();
     inventariovivo.unidadtxt = $("#ddlUnidad option:selected").text();
     inventariovivo.peso = $("#txtPeso").val();

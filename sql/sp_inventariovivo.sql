@@ -52,6 +52,7 @@ BEGIN TRY
 
   IF @Accion = 'INSERT'
     BEGIN
+
         INSERT INTO inventariovivo (
             no_control, bodega, serie, no_parte, descripcion, numero_referencia,
             cantidad, cantidad_disponible, unidad, peso, seccion, no_controlS,
@@ -59,7 +60,7 @@ BEGIN TRY
             no_parte_c, rma, Packlist, Cliente, cantidad_bulto, unidad_bulto,
             Damage, HAZMAT, STATUS, EXPIRATIONDATE, cantidad_retencion,
             codigo_retencion, lote_tarima, temperature, lote_cliente, CANTIDAD_RENTENCION,
-            LOTE, HAZMAT_CODE, ParteId, rack
+            LOTE, HAZMAT_CODE, ParteId, rack,Cantidad_bulto_original
         )
         VALUES (
             @no_control, @bodega, @serie, @no_parte, @descripcion, @numero_referencia,
@@ -68,8 +69,9 @@ BEGIN TRY
             @no_parte_c, @rma, @Packlist, @Cliente, @cantidad_bulto, @unidad_bulto,
             @Damage, @HAZMAT, @STATUS, @EXPIRATIONDATE, @cantidad_retencion,
             @codigo_retencion, @lote_tarima, @temperature, @lote_cliente, @CANTIDAD_RENTENCION,
-            @LOTE, @HAZMAT_CODE, @PARTEID, @rack
+            @LOTE, @HAZMAT_CODE, @PARTEID, @rack, @cantidad_bulto
         );
+
          SELECT @ID = SCOPE_IDENTITY();
         SELECT 1 AS Exito, CONVERT(VARCHAR(10),@ID) +'-'+ @no_control+ '-entry detail register successfully' AS Descripcion;
     END
@@ -113,8 +115,9 @@ BEGIN TRY
             HAZMAT_CODE = @HAZMAT_CODE,
             rack = @rack,
             PARTEID = @PARTEID
+              Cantidad_bulto_original = @cantidad_bulto
         WHERE ID = @ID;
-                SELECT 1 AS Exito, CONVERT(VARCHAR(10),@ID) +'-'+ @no_control+ '-Updated entry detail successfully' AS Descripcion;
+       SELECT 1 AS Exito, CONVERT(VARCHAR(10),@ID) +'-'+ @no_control+ '-Updated entry detail successfully' AS Descripcion;
     END
     ELSE IF @Accion = 'DELETE'
     BEGIN

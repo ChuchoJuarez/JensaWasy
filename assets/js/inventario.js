@@ -17,7 +17,7 @@ function CargarListado() {
             "visible": true,
             'className': 'text-center notexport',
             render: function (data, type, row, meta) {
-                if (data) {
+                if (data == 'Si') {
                     return "<span class='fas fa-biohazard text-warning'></span>";
 
                 } else {
@@ -25,12 +25,16 @@ function CargarListado() {
                 }
             }
         },
+       {
+            "targets": [18, 19, 20, 21, 22, 23],
+            "visible": false,
+        },
         {
             "targets": [14],
             "visible": true,
             'className': 'text-center notexport',
             render: function (data, type, row, meta) {
-                if (data) {
+                if (data =='Si') {
                     return "<span class='fas fa-exclamation-triangle text-danger'></span>";
 
                 } else {

@@ -36,14 +36,18 @@ WITH BaseData AS (
         inv.descripcion as 'Mercancia',
         inv.no_parte,
         inv.packlist,
-        CAST(inv.cantidad AS INT) as CantidadTotal
+        CAST(inv.cantidad AS INT) as CantidadTotal,
+        isnull(inv.Subdivision,0) as Subdivision,
+        inv. Cantidad_bulto_original,
+        inv.Fecha_subdivision, 
+        isnull(inv.ID_Sub,0) as ID_Sub
     FROM Entrada e
     LEFT JOIN inventariovivo inv ON e.[control] = inv.no_control
     LEFT JOIN Cliente c ON e.cliente = c.id
     LEFT JOIN [Transfer] l ON e.linea = l.traclave
     LEFT JOIN cto_unidad u ON inv.unidad = u.id
     LEFT JOIN cto_unidad u2 ON inv.unidad_bulto = u2.id
-    WHERE e.[control] = 'IN250512019'
+    WHERE e.[control] = @noControl
 ),
 Numbers AS (
     SELECT TOP (SELECT MAX(CantidadTotal) FROM BaseData WHERE CantidadTotal IS NOT NULL)
@@ -89,7 +93,10 @@ SELECT
     no_parte,
     packlist,
     CAST(ROW_NUMBER() OVER (ORDER BY no_parte, n) AS VARCHAR) + ' / ' + 
-    CAST(TotalGeneral AS VARCHAR)  as Regs
+    CAST(TotalGeneral AS VARCHAR)  as Regs,
+    Subdivision,
+    Cantidad_bulto_original,
+    ID_Sub
 FROM ExpandedData
 ORDER BY no_parte, n;
  end

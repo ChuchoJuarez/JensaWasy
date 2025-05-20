@@ -100,7 +100,13 @@ namespace TrazabilidadJansa.clases
                 AddCompactFormattedCell(mainTable, "TRAILER", dr["caja"].ToString(), fontNormal, fontNormal);
 
                 // QR más pequeño
-                BarcodeQRCode qrCode = new BarcodeQRCode(dr["no_control"].ToString() + AddZero(i.ToString()) + AddZero(dt.Rows.Count.ToString()), 80, 80, null);
+                string Subdivision = dr["Subdivision"].ToString() =="0" ? "": "-"+dr["Subdivision"].ToString();
+
+                string PalletNo = dr["no_control"].ToString() +
+                    AddZero(i.ToString()) +
+                    AddZero(dt.Rows.Count.ToString())+ Subdivision;
+                BarcodeQRCode qrCode = new BarcodeQRCode(PalletNo,
+                    80, 80, null);
                 Image imgQr = qrCode.GetImage();
                 imgQr.ScaleAbsolute(70, 70); // QR más pequeño
 
@@ -112,7 +118,9 @@ namespace TrazabilidadJansa.clases
                 mainTable.AddCell(qrCell);
 
                 // Información del producto compacta
-                AddCompactCenteredCell(mainTable, ShortenText(dr["no_control"].ToString() + AddZero(i.ToString()) + AddZero(dt.Rows.Count.ToString()), 30), fontNormal);
+                AddCompactCenteredCell(mainTable, 
+                    ShortenText(PalletNo, 30), 
+                    fontNormal);
 
                 AddCompactCenteredCell(mainTable, ShortenText(dr["Mercancia"].ToString(), 30), fontHighlight);
                 AddCompactCenteredCell(mainTable, $"{dr["cantidad_bulto"]} {ShortenText(dr["unidad2"].ToString(), 10)}", fontNormal);
@@ -180,13 +188,9 @@ namespace TrazabilidadJansa.clases
             int bbs = int.Parse(Bulto);
             if (bbs < 10)
             {
-                Rturn = "000" + Bulto;
-            }
-            if (bbs < 100 && bbs >= 10)
-            {
                 Rturn = "00" + Bulto;
             }
-            if (bbs < 1000 && bbs > 100)
+            if (bbs < 100 && bbs >= 10)
             {
                 Rturn = "0" + Bulto;
             }

@@ -73,8 +73,8 @@ BEGIN
       ,[no_parte]
       ,[descripcion]
       ,[numero_referencia]
-      ,[cantidad]
-      ,[cantidad_disponible]
+      ,1
+      ,1
       ,[unidad]
       ,[peso]
       ,[seccion]
@@ -104,7 +104,8 @@ BEGIN
       ,[HAZMAT_CODE]
       ,[ParteId]
       ,[rack],
-            @cantidadsubidivision, @cantidadsubidivision,
+            (cantidad_bulto - @cantidadsubidivision), 
+            (cantidad_bulto - @cantidadsubidivision),
             @usuario, GETDATE(), ISNULL(Subdivision, 0) + 1
         FROM inventariovivo 
         WHERE id = @ID;
@@ -112,7 +113,7 @@ BEGIN
         SET @ID_hijo = SCOPE_IDENTITY();
         
         UPDATE inventariovivo SET 
-            cantidad_bulto = cantidad_bulto - @cantidadsubidivision,
+            cantidad_bulto = @cantidadsubidivision,
             User_Update = @usuario,
             Date_Update = GETDATE(),
             ID_Sub = @ID_hijo

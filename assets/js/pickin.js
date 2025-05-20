@@ -27,7 +27,7 @@ function IniciaFechas() {
         $("#chkDirect").prop('checked', false);
         $("#txtheaderc").html('');
         $("#subdivision").html('');
-        
+
         if (datatableVariable == undefined) {
             MensajeToast("Atention", "Please load a inventory", "error");
             return;
@@ -125,6 +125,7 @@ function IniciaFechas() {
             });
 
             // 5. Generar las filas (sin AJAX redundante)
+            console.log(seleccionadosOrdenados)
             for (const item of seleccionadosOrdenados) {
                 const key = `${item.Entry}_${item['Part no']}`;
                 const grupo = grupos[key];
@@ -132,39 +133,90 @@ function IniciaFechas() {
                 for (let j = 1; j <= parseInt(item['Arrival Qty']); j++) {
                     const currentCounter = grupo.start + j - 1;
                     const totalGlobal = globalCounter - 1;
-
+                    let Subdivision = item.Subdivided == 0 ? '' : '-' + item.Subdivided;
                     const entryFormateado =
                         item.Entry +
                         addZero(currentCounter) +
-                        addZero(totalGlobal);
-                    console.log(entryFormateado, resultadosAjax);
+                        addZero(totalGlobal) + Subdivision;
                     // Verificamos si existe en resultadosAjax
                     const existeEnAjax = resultadosAjax[item.Entry]?.some(
                         obj => obj.no_pallet === entryFormateado
                     );
 
                     const fila = $(
-                        `<tr ${existeEnAjax ? 'style="background-color: #e8f5e9;"' : ''}>
-                <td>
-                    <div class='form-check'>
-                        ${existeEnAjax ? '' : `<input id='chkc${currentCounter}' type='checkbox' class='form-check-input' value='${currentCounter}'/>`}
-                    </div>
-                </td>
-                <td>${entryFormateado}</td>
-                <td>${item.Entry}</td>
-                <td>${item.Packlist}</td>
-                <td>${item['Part no']}</td>
-                <td>${item.Description}</td>
-                <td>${item.Serial}</td>
-                <td>${currentCounter}/${totalGlobal}</td>
-                <td>${item.Unit}</td>
-                <td>
-                    <div>
-                        ${existeEnAjax ? '' : `<button id='btnsub${currentCounter}' type='button' class='btn btn-warning'><span class='fas fa-'></span></button>`}
-                    </div>
-                </td>
-            </tr>`
+                        `<tr id='row${currentCounter}' ${existeEnAjax ? 'style="background-color: #e8f5e9;"' : ''}>
+        <td>
+            <div class='form-check'>
+                ${existeEnAjax ? '' : `<input id='chkc${currentCounter}' type='checkbox' class='form-check-input chk-selector' value='${currentCounter}' ${existeEnAjax ? 'disabled checked' : ''}/>`}
+            </div>
+        </td>
+        <td>${item.Id_inv}</td>
+        <td>${entryFormateado}</td>
+        <td>${item.Packlist}</td>
+        <td>${item['Part no']}</td>
+        <td>${item.Description}</td>
+        <td>${item.Serial}</td>
+        <td>${currentCounter}/${totalGlobal}</td>
+        <td>${item.Unit}</td>
+        <td>
+            <div>
+                ${existeEnAjax ? '' : `<button id='btnsub${currentCounter}' type='button' class='btn btn-warning btn-divide' disabled><span class='fas fa-plus'></span></button>`}
+            </div>
+        </td>
+    </tr>
+    <tr id='detalle${currentCounter}' style='display:none;'>
+        <td colspan='10'>
+            <div class='row p-2'>
+                <input type='hidden' id='Idinv${currentCounter}' value='${item.Id_inv}' />
+                <div class='col-md-3'>
+                    <label>Qty:</label>
+                    <label id='cantidadbultoo${currentCounter}'>${item.Qty_bulto}</label>
+                </div>
+                <div class='col-md-3'>
+                    <label>Cantidad a dividir:</label>
+                    <input type='number' id='cantidad${currentCounter}' class='form-control' min='1' value='1' />
+                </div>
+                <div class='col-md-3'>
+                    <label>Unidad: ${item.Ubulto}</label>
+                </div>
+                <div class='col-md-3'>
+                    <button id='btnGuardar${currentCounter}' type='button' class='btn btn-success' onclick='Subvidir(${currentCounter})'>Guardar</button>
+                </div>
+            </div>
+        </td>
+    </tr>`
                     );
+
+                    // Evento para checkbox que controla el botón y el resaltado
+                    fila.find(`#chkc${currentCounter}`).on('change', function () {
+                        const isChecked = $(this).is(':checked');
+                        const btnDivide = $(`#btnsub${currentCounter}`);
+
+                        // Habilitar/deshabilitar botón
+                        btnDivide.prop('disabled', !isChecked);
+
+                        // Resaltar fila
+                        if (isChecked) {
+                            $(`#row${currentCounter}`).css('background-color', '#fff3cd'); // Amarillo claro
+                        } else {
+                            $(`#row${currentCounter}`).css('background-color', ''); // Quitar color
+                        }
+                    });
+
+                    // Evento para el botón de división (mostrar/ocultar detalles)
+                    fila.find(`#btnsub${currentCounter}`).on('click', function () {
+                        const detalle = $(`#detalle${currentCounter}`);
+                        const icono = $(this).find('span');
+
+                        if (detalle.is(':visible')) {
+                            detalle.hide();
+                            icono.removeClass('fa-minus').addClass('fa-plus');
+                        } else {
+                            detalle.show();
+                            icono.removeClass('fa-plus').addClass('fa-minus');
+                        }
+                    });
+
 
                     // 3. Opcional: Añadir clase CSS si existe en AJAX
                     if (existeEnAjax) {
@@ -180,6 +232,85 @@ function IniciaFechas() {
         })();
     });
 
+}
+function Subvidir(counter) {
+    const cantidadInput = $(`#cantidad${counter}`);
+    const cantidadBultoLabel = $(`#cantidadbultoo${counter}`);
+    const cantidadIngresada = parseInt(cantidadInput.val());
+    const cantidadDisponible = parseInt(cantidadBultoLabel.text());
+    const feedbackDiv = $(`#feedback${counter}`);
+    const Id_invInput = $(`#Idinv${counter}`);
+    const Id_inv = parseInt(Id_invInput.val());
+    const checkbox = $(`#chkc${counter}`);
+    const btnDivide = $(`#btnsub${counter}`);
+    // Resetear estilos
+    cantidadInput.removeClass('is-invalid');
+    if (feedbackDiv.length) feedbackDiv.remove();
+
+    // Validaciones
+    if (isNaN(cantidadIngresada) || cantidadIngresada <= 0) {
+        cantidadInput.addClass('is-invalid');
+        $(`<div id="feedback${counter}" class="invalid-feedback">Ingrese una cantidad válida mayor que cero</div>`)
+            .insertAfter(cantidadInput);
+        cantidadInput.focus();
+        return false;
+    }
+
+    if (cantidadIngresada > cantidadDisponible) {
+        cantidadInput.addClass('is-invalid');
+        $(`<div id="feedback${counter}" class="invalid-feedback">
+            La cantidad (${cantidadIngresada}) supera la disponible (${cantidadDisponible})
+           </div>`).insertAfter(cantidadInput);
+        cantidadInput.focus();
+        return false;
+    }
+
+    // Si pasa las validaciones
+    // Aquí iría tu lógica para procesar la división
+    console.log(`División válida para item ${counter}: ${cantidadIngresada}/${cantidadDisponible}`);
+
+
+    const Subdivision = {
+        Cantidad: cantidadIngresada,
+        ID: Id_inv,
+        BodegaID: 1,
+        User_ADD: datosSesion.ID,
+
+    };
+    var data = { datos: JSON.stringify(Subdivision) };
+    consumirAjax("POST", "../services/Jensa.asmx/Subdivide", JSON.stringify(data), (result) => {
+        if (result.status == 500) {
+            MensajeToast("ERROR", result.responseJSON.Message, 'error');
+            return;
+        }
+        const respuesta = JSON.parse(result);
+        if (respuesta.length > 0 && respuesta[0].Exito == "0") {
+            MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+        } else {
+            MensajeToast("SUCCESS", respuesta[0].Descripcion, 'success');
+            $(`#detalle${counter}`).hide();
+            btnDivide.find('span').removeClass('fa-minus').addClass('fa-plus');
+            checkbox.prop('disabled', true).prop('checked', true);
+
+            // 2. Deshabilitar botón de división
+            btnDivide.prop('disabled', true);
+
+            // 3. Cambiar color de la fila para indicar que ya fue procesada
+            $(`#row${counter}`).css('background-color', '#e8f5e9'); // Verde claro
+
+        }
+    });
+
+
+
+    // Ejemplo de actualización (si necesitas modificar la cantidad disponible)
+    // const nuevaCantidad = cantidadDisponible - cantidadIngresada;
+    // cantidadBultoLabel.text(nuevaCantidad);
+
+    // Opcional: cerrar el panel de división
+
+
+    return true;
 }
 function LimpiarModal() {
     $("#tbodymercancia").html("");
@@ -239,7 +370,7 @@ function GenerarPick() {
         Directa: directOC ? directOC : $("#chkDirect").is(':checked')
     };
 
-    if (Salida.Detalle.length==0) {
+    if (Salida.Detalle.length == 0) {
         MensajeToast("ERROR", 'Pickin/OC can not be empty, please add a bundle', 'error');
         return;
     }
@@ -385,7 +516,7 @@ function CargarListado() {
             targets: 0
         },
         {
-            "targets": [17],
+            "targets": [17,18,19,20,21,22],
             "visible": false,
         },
 
@@ -394,7 +525,7 @@ function CargarListado() {
             "visible": true,
             'className': 'text-center notexport',
             render: function (data, type, row, meta) {
-                if (data) {
+                if (data == 'Si') {
                     return "<span class='fas fa-biohazard text-warning'></span>";
 
                 } else {
@@ -407,7 +538,7 @@ function CargarListado() {
             "visible": true,
             'className': 'text-center notexport',
             render: function (data, type, row, meta) {
-                if (data) {
+                if (data == 'Si') {
                     return "<span class='fas fa-exclamation-triangle text-danger'></span>";
 
                 } else {
