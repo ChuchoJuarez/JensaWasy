@@ -119,6 +119,8 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="app\Billing.aspx" />
+    <Content Include="app\BillingReport.aspx" />
     <Content Include="app\CatalogoBasico.html" />
     <Content Include="app\CatalogosBody\Carrier.html" />
     <Content Include="app\CatalogosExpress.html" />
@@ -155,6 +157,8 @@
     <Content Include="assets\img\sort_desc.png" />
     <Content Include="assets\img\sort_desc_disabled.png" />
     <Content Include="assets\img\usa.png" />
+    <Content Include="assets\js\billing.js" />
+    <Content Include="assets\js\billingreport.js" />
     <Content Include="assets\js\catalogos.js" />
     <Content Include="assets\js\configCliente.js" />
     <Content Include="assets\js\configs.js" />
@@ -2036,6 +2040,8 @@
     <Content Include="libs\System.Web.Entity.xml" />
     <Content Include="libs\WinSCPnet.dll" />
     <Content Include="services\Jensa.asmx" />
+    <Content Include="sql\PDF_Factura.sql" />
+    <Content Include="sql\spS_facturacion.sql" />
     <Content Include="sql\sp_Cliente.sql" />
     <Content Include="sql\sp_inventarioDesalida.sql" />
     <Content Include="sql\sp_inventariovivo.sql" />
@@ -2105,10 +2111,12 @@
     <Content Include="sql\spS_OCMonitor.sql" />
     <Content Include="sql\spS_DetalleOCAnidado.sql" />
     <Content Include="sql\SpiU_ChargesWms.sql" />
+    <Content Include="sql\SP_UI_Facturacion.sql" />
     <Content Include="sql\SP_UI_Inventariovivo_subdivide.sql" />
     <Content Include="sql\SP_UI_InventariovivoActualiza.sql" />
     <Content Include="sql\SP_UI_InventarioSalida.sql" />
     <Content Include="sql\SP_UI_Inventario.sql" />
+    <Content Include="sql\SP_UI_Factura.sql" />
     <Content Include="sql\SP_UI_OrdenCarga.sql" />
     <Content Include="sql\SP_UI_Pallets.sql" />
     <Content Include="sql\SPS_Packings_Entrada.sql" />
@@ -2126,6 +2134,20 @@
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="app\Billing.aspx.cs">
+      <DependentUpon>Billing.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Billing.aspx.designer.cs">
+      <DependentUpon>Billing.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\BillingReport.aspx.cs">
+      <DependentUpon>BillingReport.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\BillingReport.aspx.designer.cs">
+      <DependentUpon>BillingReport.aspx</DependentUpon>
+    </Compile>
     <Compile Include="app\Catalogs.aspx.cs">
       <DependentUpon>Catalogs.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2279,6 +2301,7 @@
     <Compile Include="clases\PDF_EtPallets.cs" />
     <Compile Include="clases\PDF_EtPalletSalida.cs" />
     <Compile Include="clases\PDF_EtTrailerSalida.cs" />
+    <Compile Include="clases\PDF_Factura.cs" />
     <Compile Include="clases\PDF_ImpID.cs" />
     <Compile Include="clases\PDF_PackingList.cs" />
     <Compile Include="clases\PDF_PackinSlip.cs" />
@@ -2439,6 +2462,9 @@
     <None Include="packages.config" />
     <Content Include="services\Jensa.ashx" />
     <Compile Include="services\Jensa.Catalogos.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="services\Jensa.Facturacion.cs">
       <SubType>Component</SubType>
     </Compile>
     <None Include="Web.Debug.config">

@@ -154,8 +154,11 @@ namespace TrazabilidadJansa.clases
                 case "OT":
                     Query = "select top 1 isnull(RIGHT(PassOut,3),'') as Consecutivo from [Llegadas_registro_despacho] where PassOut like '" + Prefijo + "%'  order by id desc";
                     break;
+                case "INV":
+                    Query = "select top 1 isnull(RIGHT(PassOut,3),'') as Consecutivo from [Llegadas_registro_despacho] where PassOut like '" + Prefijo + "%'  order by id desc";
+                    break;
                 default:
-                    Query = "select top 1 isnull(RIGHT(NumOperacion,3),'') as Consecutivo from Llegadas_registro where NumOperacion like '" + Prefijo + "%'  order by id desc";
+                    Query = "select top 1 isnull(RIGHT(Folio,3),'') as Consecutivo from Invoice_ws where Folio like '" + Prefijo + "%'  order by id desc";
                     break;
             }
 

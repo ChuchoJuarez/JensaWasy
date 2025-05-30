@@ -138,6 +138,13 @@
                             <div class="sb-nav-link-icon"><i class="fas fas fa-boxes"></i></div>
                             Inventory
                         </a>
+                        <div class="sb-sidenav-menu-heading">Billing</div>
+                        <a class="nav-link" href="../app/Billing.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                            New Invoice</a>
+                        <a class="nav-link" href="../app/BillingReport.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-file-excel"></i></div>
+                            Billing Report</a>
                         <div class="sb-sidenav-menu-heading">Configs</div>
                         <a class="nav-link collapsed" href="#" data-bs-toggle="collapse" data-bs-target="#collapseLayouts" aria-expanded="false" aria-controls="collapseLayouts">
                             <div class="sb-nav-link-icon"><i class="fas fa-folder-open"></i></div>
@@ -149,14 +156,16 @@
                                 <a class="nav-link" href="../app/usuarios.aspx">
                                     <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
                                     Users</a>
+                                <a class="nav-link" href="../app/Catalogs.aspx">
+                                    <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>
+                                    Catalogs Warehouse</a>
                             </nav>
                         </div>
                         <a class="nav-link" href="../app/ConfigCliente.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-cogs"></i></div>
                             Customer Configs</a>
-                        <a class="nav-link" href="../app/Catalogs.aspx">
-                            <div class="sb-nav-link-icon"><i class="fas fa-database"></i></div>
-                            Catalogs</a>
+
+
                     </div>
                 </div>
                 <div class="sb-sidenav-footer">
@@ -216,23 +225,32 @@
         <div class="modal-dialog modal-xl ">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="staticBackdropLabel">Charges to Control&nbsp;  <span class="badge bg-light text-dark" id="spncontrol"></span>|| Reference <span class="badge bg-light text-dark" id="spnreferencia"></span></h5>
+                    <h5 class="modal-title" id="staticBackdropLabel">Charges to Control&nbsp;  <span class="text-light" id="spncontrol"></span>/ Reference <span class="text-light" id="spnreferencia"></span></h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <div class="">
-                        <div class='bd-callout bd-callout-success text-start w-100' role='alert'>
-                            <h4>Total</h4>
-                            <p class="text-success">$ <b id="totalcargosspn"></b></p>
+                        <div class='bd-callout bd-callout-success text-center w-100' role='alert'>
+                            <h4 class="text-success font-weight-bolder">Summary</h4>
+                            <p class="text-success font-weight-bolder">Total Charges For Control $ <b id="totalcargosspn"></b></p>
                         </div>
                         <div class="row">
-                            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 ">
+                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                                 <div class="row p-1">
-                                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                                    <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                                        <label for="txtto" class="form-label">Charge</label>
+                                        <select class="form-control" id="txtcharge"></select>
+                                    </div>
+                                    <div class="col-12 col-sm-12 col-md-2 col-lg-2  col-xl-2">
+                                        <label for="txtto" class="form-label">Qty</label>
+                                        <input class="form-control" id="txtcantidad" value="1" type="number" />
+                                        <input class="form-control" id="txtclienteid" hidden />
+                                    </div>
+                                                                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
                                         <label for="txtto" class="form-label">To</label>
                                         <input class="form-control" id="txtto" placeholder="Charge To" type="text" />
                                     </div>
-                                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
+                                    <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
                                         <label for="txtresp" class="form-label">Responsible for charge</label>
                                         <select class="form-control" id="txtresp">
                                             <option value="1">Customer</option>
@@ -240,19 +258,7 @@
                                             <option value="3">Forwarding</option>
                                         </select>
                                     </div>
-
-                                </div>
-                                <div class="row p-1">
-                                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
-                                        <label for="txtto" class="form-label">Charge</label>
-                                        <select class="form-control" id="txtcharge"></select>
-                                    </div>
-                                    <div class="col-12 col-sm-12 col-md-4 col-lg-4  col-xl-4">
-                                        <label for="txtto" class="form-label">Qty</label>
-                                        <input class="form-control" id="txtcantidad" value="1" type="number" />
-                                        <input class="form-control" id="txtclienteid" hidden />
-                                    </div>
-                                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4 text-star">
+                                    <div class="col-12 col-sm-12 col-md-1 col-lg-1 col-xl-1 text-star">
                                         <label for="txtresp" class="form-label"></label>
                                         <div class="align-text-bottom">
                                             <button class="btn btn-success"
@@ -267,9 +273,12 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 text-end">
+                        </div>
+                        <hr />
+                        <div class="row">
+                            <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-end">
                                 <div class="table-responsive" id="tblcargos">
-                                    <table id="tblclientes" class="table cell-border  table-responsive  table-reflow table-condensed">
+                                    <table id="tblclientes" class="table cell-border w-100">
                                         <thead>
                                             <tr>
                                                 <th style='text-align: left'>Charge</th>
@@ -285,8 +294,9 @@
                                     </table>
                                 </div>
                             </div>
+
                         </div>
-                        <hr />
+
 
                         <div class="row p-1">
                         </div>

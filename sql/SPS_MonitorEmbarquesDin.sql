@@ -188,7 +188,7 @@ WHERE em.rn = 1
 /*and em.Id  = (select top 1 id from Embarques where EntryNo= Em.EntryNo order by id desc)*/';
 if @Tipo = 1
 begin
-set @StrSql = @StrSql +' AND em.CreationDate BETWEEN '''+@FechaF+''' and '''+@FechaT+''' '
+set @StrSql = @StrSql +' AND em.CreationDate BETWEEN '''+@FechaF+' 00:00:00'' and '''+@FechaT+' 23:59:59'' '
 
 if @NoFacturdos = 1
 begin

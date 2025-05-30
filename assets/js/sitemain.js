@@ -118,10 +118,8 @@ function ConfiguracionDePerfil(Sesion) {
 }
 function AbriCargos(Control, or = 0, Bodega = null, ReferenciaS = null, ClienteID = null) {
     $("#spncontrol").html(Control);
-    if (or == 1) {
-        $("#txtclienteid").val(ClienteID);
-        $("#spnreferencia").html(ReferenciaS);
-    }    
+    $("#spnreferencia").html(ReferenciaS);
+    $("#txtclienteid").val(ClienteID);
     $('#ModalCharge').modal('show');
 }
 

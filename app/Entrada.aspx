@@ -282,10 +282,10 @@
 
                             <input id="txtPartNum" class="form-control form-control limpia" placeholder="# Part" name="txtPartNumP" />
                         </div>
-                        <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-1" hidden>
+                        <%--<div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-1" hidden>
                             <br />
                             <button class="btn btn-rounded-right appFondo" id="btnAddPart" type="button" data-toggle="tooltip" data-placement="top" title="Add Part"><i class="fas fa-plus"></i></button>
-                        </div>
+                        </div>--%>
                         <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                             <label class="control-label labelSmall"><span class="item">Supplier Part:</span></label>
                             <input id="txtPartNumP" class="form-control form-control limpia" placeholder="# Part" name="txtPartNumP" />
@@ -313,16 +313,20 @@
                     </div>
                     <div class="row">
                         <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
-                            <label class="control-label labelSmall"><span class="item">Quantity:</span></label>
-                            <div class="input-group">
-                                 <input type="text" id="txtCantidad" class="form-control form-control limpiaPrev campoNoEditable" placeholder="Quantity" name="txtCantidad" value="1" />
-                                <div class="input-group-text">
-                                    <input class="form-check-input mt-0" type="checkbox" value="" aria-label="Direct"> Direct
-                                </div>                               
-
+                            <div class="d-flex flex-column">
+                                <label class="control-label labelSmall mb-1"><span class="item">Quantity:</span></label>
+                                <div class="input-group">
+                                    <input type="text" id="txtCantidad" class="form-control form-control limpiaPrev campoNoEditable" placeholder="Quantity" name="txtCantidad" value="1">
+                                    <div class="input-group-text small  border-0 bg-transparent border-start-0">
+                                        <div class="form-check m-0 d-flex align-items-center">
+                                            <input class="form-check-input me-1" checked="true" type="checkbox" id="directCheck" value="">
+                                            <label class="form-check-label small" for="directCheck">Direct</label>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-1 col-xl-1">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2">
                             <div class="input-group">
                                 <label class="control-label labelSmall"><span class="item">Unit:</span></label>
                                 <div class="input-group">
@@ -330,11 +334,11 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-2">
+                        <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                             <label class="control-label labelSmall"><span class="item">Total Weight (LBS):</span></label>
                             <input type="number" id="txtPeso" required="required" onchange="conversionPeso()" class="form-control form-control limpiaPrev campoNoEditable" placeholder="Total Weight (LBS)" name="txtPeso" />
                         </div>
-                        <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-2">
+                        <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                             <label class="control-label labelSmall"><span class="item">Total Weight (KGS):</span></label>
                             <input type="number" id="txtPesoKG" required="required" onchange="conversionPesoKG()" class="form-control form-control limpiaPrev campoNoEditable" placeholder="Total Weight (KGS)" name="txtPeso" />
                         </div>
@@ -350,7 +354,10 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12 col-sm-12 col-md-12 col-lg-1 col-xl-1" id="divExpirationDate">
+
+                    </div>
+                    <div class="row">
+                        <div class="col-12 col-sm-12 col-md-12 col-lg-2 col-xl-2" id="divExpirationDate">
                             <div class="input-group">
                                 <label class="control-label labelSmall"><span class="fechaExpiration"></span><span>Exp. Date:</span></label>
                                 <div class="input-group">
@@ -361,8 +368,6 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="row">
                         <div class="col-12 col-sm-12 col-md-12 col-lg-3 col-xl-3">
                             <label class="control-label labelSmall"><span class="item">Section:</span></label>
                             <select id="txtSeccionCombo" class="form-control" onchange="CargaRacksDetalle()">
@@ -372,18 +377,19 @@
                             <label class="control-label labelSmall"><span class="item">Rack:</span></label>
                             <select id="dllrackD" class="form-control"></select>
                         </div>
-                        <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2 text-right">
+                        <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-1 text-right">
                             <br />
                             <input type="checkbox" class="form-check-input " name="checkDamage" id="checkDamage">
                             <label class="form-check-label trn" for="checkDamage">Damage</label>
                         </div>
-                        <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2 text-right">
+                        <div class="col-12 col-sm-12 col-md-6 col-lg-1 col-xl-1 text-right">
                             <br />
                             <input type="checkbox" class="form-check-input" name="checkHazmat" id="checkHazmat">
                             <label class="form-check-label trn" for="checkHazmat">Hazmat</label>
                         </div>
 
-                        <div class="col-12 col-sm-12 col-md-6 col-lg-3 col-xl-3">
+
+                        <div class="col-12 col-sm-12 col-md-6 col-lg-2 col-xl-2">
                             <label class="control-label labelSmall"><span>Hazmat Code:</span></label>
                             <input id="txtHazmatCode" class="form-control form-control limpia" placeholder="Hazmat Code" name="txtHazmatDetail" />
                         </div>

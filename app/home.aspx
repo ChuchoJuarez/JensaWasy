@@ -200,7 +200,7 @@
 
 
     <div class="table-responsive">
-        <table id="tblpo" class="table cell-border  table-condensed  table-striped table-bordered fs-6 ">
+        <table id="tblpo" class="table cell-border  table-striped table-bordered fs-6 ">
             <thead id="encabezadopo"></thead>
             <tbody></tbody>
         </table>

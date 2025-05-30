@@ -1,4 +1,4 @@
-var datatableVariable;
+锘縱ar datatableVariable;
 var IdiomaG = 'es';
 $(document).ready(function () {
 
@@ -305,9 +305,9 @@ function InitTablaStaticNestedGrup(Tabla) {
     });
 }
 function habilitarControlesDiv(idDiv, habilitar) {
-    // Selecciona el div por su ID y luego todos los controles dentro de 閘
+    // Selecciona el div por su ID y luego todos los controles dentro de 茅l
     $('#' + idDiv).find('input, textarea, select, button').each(function () {
-        // Habilita o deshabilita seg鷑 el par醡etro
+        // Habilita o deshabilita seg煤n el par谩metro
         $(this).prop('disabled', !habilitar);
     });
 }
@@ -3024,7 +3024,147 @@ function CargarTablaGenericaV5(PostData, Tabla, Url, Configuracion, Seleccion, A
         }
     }
 }
-function CargarTablaAgrupada(PostData, Tabla, Url, Configuracion, groupColumn, Seleccion, Encb = "encabezadoreporte") {
+function CargarTablaGenericaAgrupadaConHeaders(PostData, Tabla, Url, Configuracion, groupColumn1, groupColumn2, Seleccion, Encb = "encabezadoreporte") {
+    $('#' + Tabla + ' thead').empty();
+    $('#' + Tabla + ' tbody').empty();
+    $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
+
+    consumirAjax("POST", Url, PostData, (result) => {
+        var DataResults = JSON.parse(result);
+        if (DataResults && DataResults.length > 0) {
+            // Preparar columnas
+            var col = [];
+            var encabezado = "";
+            var keys = Object.keys(DataResults[0]);
+
+            // Generar el string del encabezado
+            keys.forEach(key => {
+                var colname = { 'data': key };
+               
+                if (key !== "TypeControl" ) {
+                    if (key !== "Control") {
+                        encabezado += "<th>" + key + "</th>";
+                    }
+                }
+                col.push(colname);
+              
+            });
+            encabezado = "<tr>" + encabezado + "</tr>";
+
+            // Ocultar el encabezado principal ya que lo mostraremos en cada grupo
+            $('#' + Encb).html("").hide();
+
+            // Crear DataTable
+            datatableVariable = $('#' + Tabla).DataTable({
+                responsive: true,
+                destroy: true,
+                dom: 'BRfrtlip',
+                columns: col,
+                data: DataResults,
+                pageLength: 10,
+                ordering: true,
+                autoWidth: false,
+                cache: false,
+                lengthMenu: [[5, 10, 20, -1], [5, 10, 20, 'Todos']],
+                buttons: [
+                    {
+                        extend: 'collection',
+                        text: '<span class="fas fa-download"></span> Exportar',
+                        className: "cust",
+                        buttons: [
+                            {
+                                extend: 'copyHtml5',
+                                text: '<span class="fa fa-clone"></span> Copiar',
+                                titleAttr: 'Copiar',
+                                className: "copiar",
+                            },
+                            {
+                                extend: 'excelHtml5',
+                                text: '<span class="fa fa-file-excel"></span> Exportar a Excel',
+                                titleAttr: "Exportar a Excel",
+                                message: "Exportar a Excel",
+                                title: "Reporte_Descargas",
+                                className: "excel",
+                            },
+                        ],
+                    }
+                ],
+                columnDefs: Configuracion,
+                select: Seleccion ? {
+                    style: 'os',
+                    selector: 'td:first-child'
+                } : false,
+                "order": [[groupColumn1, 'asc'], [groupColumn2, 'asc']],
+                "drawCallback": function (settings) {
+                    var api = this.api();
+                    var rows = api.rows({ page: 'current' }).nodes();
+                    var lastGroup1 = null;
+                    var lastGroup2 = null;
+
+                    api.rows({ page: 'current' }).data().each(function (row, i) {
+                        var currentGroup1 = row[groupColumn1];
+                        var currentGroup2 = row[groupColumn2];
+
+                        // Primer nivel de agrupaci贸n (TypeControl)
+                        if (lastGroup1 !== currentGroup1) {
+                            // Insertar header del grupo principal
+                            $(rows).eq(i).before(
+                                '<tr class="group-level1"><td colspan="' + (col.length-2) + '">' +
+                                '<table class="subtable-header" width="100%"><thead>' + encabezado + '</thead></table>' +
+                                '</td></tr>' +
+                                '<tr class="group-level1-title"><td colspan="' + (col.length-2) + '" class="headerGrupoNivel1">' +
+                                '<b>' + currentGroup1 + '</b></td></tr>'
+                            );
+                            lastGroup1 = currentGroup1;
+                            lastGroup2 = null; // Reset para el segundo nivel
+                        }
+
+                        // Segundo nivel de agrupaci贸n (Control)
+                        if (lastGroup2 !== currentGroup2) {
+                            $(rows).eq(i).before(
+                                '<tr class="group-level2"><td colspan="' + (col.length - 2) + '" class="headerGrupoNivel2 pl-4">' +
+                                '<i class="fas fa-folder-open mr-2"></i>' + currentGroup2 + '</td></tr>'
+                            );
+                            lastGroup2 = currentGroup2;
+                        }
+                    });
+                }
+            });
+
+            // Ajustar columnas y dibujar tabla
+            datatableVariable.columns.adjust().draw();
+
+            // Manejar selecci贸n si est谩 habilitada
+            if (Seleccion) {
+                $('#' + Tabla + ' tbody').on('click', 'tr:not(.group-level1):not(.group-level2):not(.group-level1-title)', function () {
+                    datas = [];
+                    if ($(this).hasClass('selected')) {
+                        $(this).removeClass('selected');
+                    } else {
+                        datas.push(datatableVariable.row($(this)).data());
+                        datatableVariable.$('tr.selected').removeClass('selected');
+                        $(this).addClass('selected');
+                    }
+                });
+            }
+
+            // Manejar clic en grupos para expandir/colapsar
+            $('#' + Tabla + ' tbody').on('click', 'tr.group-level1-title', function () {
+                var group = $(this);
+                var rowsToToggle = group.nextUntil('tr.group-level1-title');
+                rowsToToggle.toggle();
+                group.find('b').toggleClass('collapsed');
+            });
+
+            $('#' + Tabla + ' tbody').on('click', 'tr.group-level2', function () {
+                var group = $(this);
+                var rowsToToggle = group.nextUntil('tr.group-level1-title, tr.group-level2');
+                rowsToToggle.toggle();
+                group.find('i').toggleClass('fa-folder-open fa-folder');
+            });
+        }
+    });
+} function CargarTablaAgrupada(PostData, Tabla, Url, Configuracion, groupColumn, Seleccion, Encb = "encabezadoreporte") {
     $('#' + Tabla + ' thead').empty();
     $('#' + Tabla + ' tbody').empty();
     $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
@@ -3804,12 +3944,12 @@ function crearObjetoEntidad(entidad, mapeoCampos = {}, arrays = [], valoresFijos
             objeto[arr.nombre] = arr.valor;
         });
 
-        // 3. Asignar valores fijos (tienen m醲ima prioridad)
+        // 3. Asignar valores fijos (tienen m谩xima prioridad)
         for (var key in valoresFijos) {
             objeto[key] = valoresFijos[key];
         }
 
-        // 4. Asignar Acci髇 basada en ID (INSERT/UPDATE)
+        // 4. Asignar Acci贸n basada en ID (INSERT/UPDATE)
         objeto.Accion = (objeto.ID === "0" || objeto.ID === 0 || !objeto.ID) ? "INSERT" : "UPDATE";
 
         return objeto;

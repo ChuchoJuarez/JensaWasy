@@ -475,8 +475,8 @@ namespace TrazabilidadJansa.services
                 {
                     ServiceSQL data = new ServiceSQL("SPS_MonitorEmbarquesDin", true);
                     data.SetParameters("@Tipo", parametros.TipoOpcion);
-                    data.SetParameters("@FechaF", parametros.StrFechaInicio + " 00:00:00");
-                    data.SetParameters("@FechaT", parametros.StrFechaFinal + " 23:59:59");
+                    data.SetParameters("@FechaF", parametros.StrFechaInicio);
+                    data.SetParameters("@FechaT", parametros.StrFechaFinal);
                     data.SetParameters("@Embarque", parametros.StrReferencia);
                     data.SetParameters("@Trafico", parametros.StrTipoArribo);
                     data.SetParameters("@NoFacturdos", parametros.StrReporte);
@@ -709,8 +709,8 @@ namespace TrazabilidadJansa.services
                 dataginv.SetParameters("@no_parte", Det.no_parte);
                 dataginv.SetParameters("@descripcion", Det.descripcion);
                 dataginv.SetParameters("@numero_referencia", Det.numero_referencia);
-                dataginv.SetParameters("@cantidad", 1);
-                dataginv.SetParameters("@cantidad_disponible", 1);
+                dataginv.SetParameters("@cantidad", Det.cantidad);
+                dataginv.SetParameters("@cantidad_disponible", Det.cantidad_disponible);
                 dataginv.SetParameters("@unidad", Det.unidad);
                 dataginv.SetParameters("@peso", Det.peso);
                 dataginv.SetParameters("@seccion", Det.seccion);
@@ -1055,6 +1055,23 @@ namespace TrazabilidadJansa.services
                     {
                         if (Resp.Rows[0]["Exito"].ToString() == "1")
                         {
+                            if (parametros.Transbordo)
+                            {
+                                ServiceSQL datac = new ServiceSQL("SpiU_ChargesWms", true);
+                                datac.SetParameters("@ID", 0);
+                                datac.SetParameters("@Control", parametros.control);
+                                datac.SetParameters("@Concepto", 84);
+                                datac.SetParameters("@Cantidad", 1);
+                                datac.SetParameters("@Para", "CUSTOMER");
+                                datac.SetParameters("@Responsable", 1);
+                                datac.SetParameters("@Bodega", 1);
+                                datac.SetParameters("@Mpg", "");
+                                datac.SetParameters("@Delete", 0);
+                                datac.SetParameters("@UserID", parametros.USER);
+                                datac.SetParameters("@Referencia", parametros.referencia_cliente);
+                                datac.SetParameters("@ClienteID", parametros.cliente);
+                                datac.GetExecuteNonQueryR();
+                            }
                             /*if (parametros.Detalle.Length > 0)
                             {  
                                 if (Accion == "DELETE" || Accion == "UPDATE")

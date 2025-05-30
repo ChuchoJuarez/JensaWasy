@@ -78,9 +78,32 @@ namespace TrazabilidadJansa.clases
         public bool ACTIVO { get; set; }
         public int Del { get; set; }
         public int Select { get; set; }
-    }
+        public int  FacturaID { get; set; }
+        public int ClienteId { get; set; }
 
-    public class SubdivisionsBodega
+    }
+    public class Factura
+    {
+        public int ID { get; set; }
+        public string Folio { get; set; }
+        public int Cliente { get; set; }
+        public double Total { get; set; }
+        public string Date_add { get; set; }
+        public int User_add { get; set; }
+        public string Date_update { get; set; }
+        public int user_update { get; set; }
+        public bool Pagada { get; set; }
+        public string Fecha_Pago { get; set; }
+        public bool Cancelada { get; set; }
+        public string Fecha_Cancela { get; set; }
+        public string MotivoCancelada { get; set; }
+        public int UserCancela { get; set; }
+        public Catalogos.Cargos[] Detalle;
+        public int Del { get; set; }
+        public int Select { get; set; }
+
+    }
+        public class SubdivisionsBodega
     {
         public int ID { get; set; }
         public float Cantidad { get; set; }
