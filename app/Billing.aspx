@@ -54,7 +54,7 @@
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <button class="btn btn-primary" id="btnProcess">Process selected bill</button>
+                    <button class="btn btn-primary" id="btnProcess">Process selected billing</button>
                 </div>
             </div>
         </div>
@@ -73,7 +73,7 @@
                     <div><span class="text-secondary">Selected Charges:</span> <span id="selectedItems">0</span></div>
                     <div><span class="text-success">Total to Billing:</span><b class="text-success">  $</b><b class="text-success"  id="totalAmount">0.00</b></div>
                 </div>
-                <button class="btn btn-success" id="btnGenerateInvoice">Generate Invoice</button>
+<%--                <button class="btn btn-success" id="btnGenerateInvoice">Generate Invoice</button>--%>
             </div>
         </div>
     </div>

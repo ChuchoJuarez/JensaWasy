@@ -209,7 +209,7 @@ function CrearObj(Del, ID) {
     ElementoCargo.Delete = Del;
     ElementoCargo.ID = ID;
     ElementoCargo.Bodega = 1;
-    ElementoCargo.ClienteID = $("#txtClienteID").val();
+    ElementoCargo.ClienteID = $("#txtclienteid").val();
     ElementoCargo.Control = $("#spncontrol").html().trim();
     ElementoCargo.Referencia = $("#spnreferencia").html().trim();
     ElementoCargo.Mpg = "";

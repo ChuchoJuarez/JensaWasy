@@ -2302,6 +2302,7 @@
     <Compile Include="clases\PDF_EtPalletSalida.cs" />
     <Compile Include="clases\PDF_EtTrailerSalida.cs" />
     <Compile Include="clases\PDF_Factura.cs" />
+    <Compile Include="clases\PDF_FacturaModerno.cs" />
     <Compile Include="clases\PDF_ImpID.cs" />
     <Compile Include="clases\PDF_PackingList.cs" />
     <Compile Include="clases\PDF_PackinSlip.cs" />

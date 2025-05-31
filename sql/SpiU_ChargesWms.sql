@@ -14,7 +14,8 @@ CREATE PROCEDURE SpiU_ChargesWms
 	@Delete as int,
 	@UserID as int,
 	@Referencia as varchar(20)='',
-	@ClienteID int=0
+	@ClienteID int=0,
+	@FacturaID int =0
 )									
 WITH ENCRYPTION
 AS
@@ -60,7 +61,9 @@ end
 else 
 begin 
 
-			UPDATE CargosDeBodega SET
+if @FacturaId= 0
+begin
+UPDATE CargosDeBodega SET
 			Cantidad = @Cantidad,
 		    Para = @Para,
 			Responsable = @Responsable,
@@ -68,6 +71,15 @@ begin
 			Date_Update = GETDATE(),
 			User_Update =  @UserID
 			where Id = @ID		
+end 
+else 
+begin 
+UPDATE CargosDeBodega SET
+			FacturaID = @FacturaID,	
+			Date_Update = GETDATE(),
+			User_Update =  @UserID
+			where Id = @ID		
+end 			
 end 
 
 
