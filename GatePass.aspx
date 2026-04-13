@@ -88,7 +88,7 @@
                         <button class="btn btn-warning" id="btnnewcarrier"><span class="fa fa-plus"></span></button>
                     </div>
                 </div>
-                <div class="row mb-3">
+                <div class="row mb-3" id="divcaja">
                     <div class="col-12 col-sm-12 col-md-6 col-lg6 col-xl-6">
                         <label for="txtnum " data-trn-key="txtnum_reg" class="form-label trn">Num Truck</label>
                         <input type="text" class="form-control trn" data-trn-key="txtnumph_reg" name="Num Truck" required="required" id="txt_num_truck" placeholder="Num Truck" />
@@ -98,8 +98,8 @@
                         <input type="text" class="form-control trn" data-trn-key="txtnumph_reg" name="Placas Tractor/Plates Truck" required="required" id="txt_placas_truck" placeholder="License Plates Truck" />
                     </div>
                 </div>
-                <div class="row mb-3">
-                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                <div class="row mb-3" id="divchof">
+                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
                         <label for="txtdriverlic" data-trn-key="txtdriver_lic" class="form-label trn">Driver License *</label>
                         <div class="input-group mb-2">
                             <div class="input-group-prepend">
@@ -109,11 +109,11 @@
                             <input type="text" class="form-control trn" name="Licencia Chofer/Driver License" required="required" data-trn-key="txtdriverph_reg" id="txtdriverlic" placeholder="Enter your License" />
                         </div>
                     </div>
-                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
-                        <label for="txtdriver" data-trn-key="txtdriver_reg" class="form-label trn">Driver Name *</label>
-                        <input type="text" class="form-control trn" name="Nombre Chofer/Driver Name" required="required" data-trn-key="txtdriverph_reg" id="txtdriver" placeholder="Enter your name" />
+                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4" style="display:none">
+                        <label for="txtdriver" data-trn-key="txtdriver_reg" class="form-label trn">Driver Name </label>
+                        <input type="text" class="form-control trn" name="Nombre Chofer/Driver Name"  data-trn-key="txtdriverph_reg" id="txtdriver" placeholder="Enter your name" />
                     </div>
-                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                    <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
                         <label for="txtdriverph" data-trn-key="txtdriver_reg" class="form-label trn">Driver Phone *</label>
                         <input type="text" class="form-control trn" name="Tel Chofer/Driver Pho" required="required" data-trn-key="txtdriverph_reg" id="txtdriverph" placeholder="Enter your Phone" />
                     </div>
@@ -129,16 +129,16 @@
                             <label class="form-check-label" for="rdcargada">Loaded</label>
                         </div>
                     </div>
-                    <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                    <div class="col-12 col-sm-12 col-md-5 col-lg-5 col-xl-5">
                         <label for="txtnum " data-trn-key="txtnum_reg" class="form-label trn">Num Trailer</label>
                         <input type="text" class="form-control trn" data-trn-key="txtnumph_reg" name="Num Trailer" required="required" id="txtcaja" placeholder="Num Trailer" />
                     </div>
 
-                    <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
-                        <label for="txtnum " data-trn-key="txtnum_reg" class="form-label trn">Plates Trailer</label>
-                        <input type="text" class="form-control trn" data-trn-key="txtnumph_reg" name="Placas Trailer/Plates Trailer" required="required" id="txt_placas_caja" placeholder="License Plates Trailer" />
+                    <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3" style="display:none">
+                        <label for="txtnum " data-trn-key="txtnum_reg" class="form-label trn" >Plates Trailer</label>
+                        <input type="text" class="form-control trn" data-trn-key="txtnumph_reg" name="Placas Trailer/Plates Trailer" id="txt_placas_caja" placeholder="License Plates Trailer" />
                     </div>
-                    <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
+                    <div class="col-12 col-sm-12 col-md-5 col-lg-5 col-xl-5">
                         <label for="txtipo" data-trn-key="txtipo_reg" class="form-label trn">Type</label>
                         <select class="form-control" name="Tipo/Type" required="required" id="txtipo">
                         </select>
@@ -146,16 +146,16 @@
                 </div>
                 <div class="row mb-3" id="divcargada">
                     <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
-                        <label for="txtpallets" data-trn-key="txtpallets_reg" class="form-label trn">Unit Reciving</label>
-                        <select class="form-control" name="Tipo/Type" required="required" id="txtptipo"></select>
+                        <label for="txtpallets" data-trn-key="txtpallets_reg" class="form-label text-danger trn">Unit Reciving (Optional)</label>
+                        <select class="form-control" name="Tipo/Type" id="txtptipo"></select>
                     </div>
                     <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
-                        <label for="txtpallets" data-trn-key="txtpallets_reg" class="form-label trn">Qty</label>
-                        <input type="number" class="form-control trn" value="0" min="0" name="Cantidad Tarima/Total Pallets" required="required" data-trn-key="txtpalletsph_reg" id="txtpallets" placeholder="Enter Total Qty" />
+                        <label for="txtpallets" data-trn-key="txtpallets_reg" class="form-label text-danger trn">Qty (Optional)</label>
+                        <input type="number" class="form-control trn" value="0" min="0" name="Cantidad Tarima/Total Pallets" data-trn-key="txtpalletsph_reg" id="txtpallets" placeholder="Enter Total Qty" />
                     </div>
                     <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
-                        <label for="txtdock" data-trn-key="txtdock_reg" class="form-label trn">Seals</label>
-                        <input type="text" class="form-control trn" min="0" name="Sello/Seals" required="required" data-trn-key="txtpalletsph_reg" id="txtsellos" placeholder="Seals" />
+                        <label for="txtdock" data-trn-key="txtdock_reg" class="form-label text-danger trn">Seals (Optional)</label>
+                        <input type="text" class="form-control trn" min="0" name="Sello/Seals" data-trn-key="txtpalletsph_reg" id="txtsellos" placeholder="Seals" />
                     </div>
                 </div>
                 <div class="row p-1">
@@ -328,7 +328,6 @@
                 </div>
             </div>
         </div>
-    </div>
     </div>
     <div class="toast-container position-fixed top-0 end-0 p-3 ">
         <div id="liveToast" class="toast border" role="alert" aria-live="assertive" aria-atomic="true">

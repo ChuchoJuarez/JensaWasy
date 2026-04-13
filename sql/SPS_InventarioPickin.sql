@@ -19,8 +19,6 @@ BEGIN
         set @StrSql = @StrSql +' '''' as ''Add'','
     end
 
-
-    
     if @Tipo = 0
     begin
         set @StrSql = @StrSql +'
@@ -46,13 +44,23 @@ BEGIN
     MAX(DATEDIFF(day,en.fecha_llegada, getdate())) AS  ''Storage days'' '
     end
 
-   
     if @Tipo = 1
     begin
        set @StrSql = @StrSql +'
     c.Nom as Customer,
     convert(varchar(10),en.fecha_llegada,101) AS ''Arrival date'',
-    en.control AS ''Entry'',
+    -- Formatear el control usando consecutivoentrada
+    CASE 
+        WHEN COUNT(*) OVER (PARTITION BY en.control) > 1 
+        THEN en.control + 
+             RIGHT(''000'' + CAST(i.consecutivoentrada AS VARCHAR(3)), 3) + 
+             RIGHT(''000'' + CAST(
+                (SELECT MAX(consecutivoentrada) 
+                 FROM inventariovivo iv 
+                 WHERE iv.no_control = en.control
+                ) AS VARCHAR(3)), 3)
+        ELSE en.control
+    END AS ''Entry'',
     i.Packlist AS ''Packlist'',
     i.no_parte AS ''Part no'', 
     i.descripcion as ''Description'',
@@ -75,11 +83,10 @@ BEGIN
     u2.descripcion AS ''Ubulto'',
     ISNULL(Subdivision,0) as ''Subdivided'',
     ISNULL(Cantidad_bulto_original,0) as ''Original_Qty''';
-    
-
     end 
-      set @StrSql = @StrSql +' 
-    from inventariovivo i
+    
+    set @StrSql = @StrSql +' 
+    ,en.referencia_cliente as Reference from inventariovivo i
     left join Entrada en on i.no_control = en.control
     left join cto_unidad u on en.Unidadg = u.ID
     left join Usuarios_General us on en.USER_ADD = us.id';
@@ -95,7 +102,7 @@ BEGIN
     left join Cliente c on i.cliente= c.id
     left join cto_unidad u1 on i.unidad = u1.ID
     left join cto_unidad u2 on i.unidad_bulto = u2.ID
-    WHERE I.cantidad_disponible > 0 and En.TOTAL_TARIMAS > 0 ';
+    WHERE isnull(en.Directo,0) = 0 and I.cantidad_disponible > 0 and En.TOTAL_TARIMAS > 0 ';
 
     if Len(@Bodega) > 0
     begin
@@ -107,14 +114,16 @@ BEGIN
         set @StrSql = @StrSql +' AND  i.Cliente = '''+@ClienteId+'''';
     end
     
-    if @Tipo = 0
+    if @Tipo = 1
     begin
-    set @StrSql = @StrSql +' 
-
-    GROUP BY i.no_parte, i.Cliente
-    ORDER BY MAX(i.no_parte) asc';
+        set @StrSql = @StrSql +' ORDER BY en.control ASC, i.consecutivoentrada';
+    end
+    else
+    begin
+        set @StrSql = @StrSql +' 
+        GROUP BY i.no_parte, i.Cliente
+        ORDER BY MAX(i.no_parte) asc';
     end 
-    
 
     print(@StrSql);
     exec (@StrSql);

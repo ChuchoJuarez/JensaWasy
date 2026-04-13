@@ -58,7 +58,7 @@
                     </div>
                 </div>
                 <div class="card-body table-responsive p-0">
-                    <table class="table table-striped table-valign-middle">
+                    <table class="table  modern-table table-striped table-valign-middle">
                         <thead>
                             <tr>
                                 <th>Product</th>

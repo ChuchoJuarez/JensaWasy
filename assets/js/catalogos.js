@@ -9,6 +9,7 @@ $(document).ready(function () {
         Config.ActionText = $("#actioncat").html();
         Config.Desc_Esp = $("#CatalogoName").html();
         Config.Express = parseInt($("#txtexpress").val());
+        Config.Combo = $("#txtcombo").val();
         setEvents();
         SetScreens();
 
@@ -18,14 +19,13 @@ $(document).ready(function () {
         }
 
     });
-
    
 });
 function setEvents() {
-    var btn_Editar = document.getElementById('btnedit');
-    var btn_Save = document.getElementById('btnsave');
-    var btn_Delete = document.getElementById('btndelete');
-    var btn_new = document.getElementById('btnnew');
+    var btn_Editar = document.getElementById('btneditcat');
+    var btn_Save = document.getElementById('btnsavecat');
+    var btn_Delete = document.getElementById('btndeletecat');
+    var btn_new = document.getElementById('btnnewcat');
     var chk_activo = document.getElementById('chkactivo');
     if (!btn_Editar || !btn_Save || !btn_Delete || !btn_new || !chk_activo) {
         console.error('Uno o más elementos no fueron encontrados');
@@ -70,6 +70,7 @@ function setEvents() {
 
     };
     btn_Save.onclick = function () {
+        console.log('entrando a validar ')
         ValidaInfoCatalogo();   
     };
     btn_Delete.onclick = function () {
@@ -118,10 +119,13 @@ function RegistraElemento(Obj) {
             var respuesta = JSON.parse(result);
             if (respuesta[0].Exito == 1) {
                 if (Config.Express == 1) {
-                    if (window.location.href.toLowerCase().indexOf('gatepass') > -1) {
-                        ComboSelectAvanceV4("txtcarrier", "Select a carrier", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
-                        $("#txtcarrier").val(respuesta[0].Descripcion.split('-')[0]).trigger("change");
+                    //   if (window.location.href.toLowerCase().indexOf('gatepass') > -1) {
+                    if (Config.Descripcion == "Carrier") {                        
+                        ComboSelectAvanceV4(Config.Combo, "Select a carrier", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Transfer', 'traclave', 'tranombre', '', '', '');
+                        $("#" + Config.Combo).val(respuesta[0].Descripcion.split('-')[0]).trigger("change");
                     }
+                     
+                   // }
                 }
                 else {
                     MensajeToast("Success", respuesta[0].Descripcion, 'success');
@@ -151,6 +155,7 @@ function SetScreens() {
     });
 }
 function ValidaInfoCatalogo() {
+   
     if (Config.Express == 1) {
         $('#form' + Config.Descripcion).find('input, select, textarea').removeAttr('required');
 
@@ -213,4 +218,19 @@ function CrearCarrierObject(Del, Select) {
     var arrays = [];
 
     return crearObjetoEntidad(Config.Descripcion, mapeoCampos, arrays);
+}
+
+function AddCarrier(cbo ='txtcarrier') {
+    var Config = {
+        Id: 1,
+        Descripcion: "Carrier",
+        Url: "AbmTransfer",
+        Permisos: "",
+        ActionText: "Add",
+        Desc_Esp: "Transportista",
+        Express: 1,
+        Combo: cbo
+
+    }
+    OpenCatalogo(Config);
 }

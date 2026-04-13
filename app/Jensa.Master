@@ -16,75 +16,83 @@
 </head>
 <body class="sb-nav-fixed">
     <!-- Site wrapper -->
-    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+    <nav class="sb-topnav navbar navbar-expand-md navbar-dark bg-dark">
         <!-- Navbar Brand-->
-        <a class="navbar-brand ps-3 text-center" href="#">
-            <img src="../assets/img/Logo.png" alt="Company Logo" class="" style="width: 30px; height: 30px;"></a>
-        <!-- Sidebar Toggle-->
-        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i class="fas fa-bars"></i></button>
-        <!-- Navbar Search-->
-        <!-- Right navbar links -->
-        <ul class="navbar-nav ml-auto">
-            <!-- Messages Dropdown Menu -->
-            <li class="nav-item ">
-                <label>
-                    Ex.Rate &nbsp;<span class="badge badge-light text-dark" id="ventalbl">9</span>
-                </label>
-                &nbsp;
-            </li>
+        <a class="navbar-brand ps-3" href="#">
+            <img src="../assets/img/Logo.png" alt="Company Logo" style="width: 30px; height: 30px;">
+        </a>
 
+        <!-- Sidebar Toggle (mantienes el original) -->
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!">
+            <i class="fas fa-bars"></i>
+        </button>
 
-            <li class="nav-item ">
-                <label style="cursor: pointer" onclick="VerCamarasPuentes()">&nbsp;&nbsp;U.S. & Mexico Bridge Cameras&nbsp;<span class="fas fa-video text-white"></span></label>
-            </li>
+        <!-- Nuevo toggle solo para menú en tablets -->
+        <button class="navbar-toggler ms-auto d-md-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
+            <i class="fas fa-ellipsis-v"></i>
+            <!-- Icono diferente para distinguirlo -->
+        </button>
 
-            <li class="nav-item" style="display: none">
-                <span class="badge "><a class="text-white fw-bold" href="javascript:CambiarIdioma('en');" role="button" id="atrans">
-                    <img src="../assets/img/usa.png" width="20" height="20" alt="es" />
-                    Eng 
-                </a></span>
-            </li>
-            <!-- Notifications Dropdown Menu -->
+        <!-- Contenido colapsable -->
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item">
+                    <label class="nav-link">
+                        Ex.Rate &nbsp;<span class="badge badge-light text-dark" id="ventalbl">9</span>
+                    </label>
+                </li>
+                <li class="nav-item">
+                    <label class="nav-link" style="cursor: pointer" onclick="VerCamarasPuentes()">
+                        Bridge Cameras&nbsp;<span class="fas fa-video text-white"></span>
+                    </label>
+                </li>
+            </ul>
 
-            <%-- <li class="nav-item">
-         <a class="nav-link text-white fw-bold" data-widget="fullscreen" href="#" role="button">
-             <i class="fas fa-expand-arrows-alt"></i>
-         </a>
-     </li>--%>
-        </ul>
-        <br />
-        <ul class="navbar-nav ml-auto">
-            <li class="nav-item ">
-                <i class="far fa-calendar-alt"></i>&nbsp;
-         <label id="monfecha"></label>
-            </li>
-            <li class="nav-item dropdown">
-                <div class="dropdown">
-                    <a class="rounded dropdown-toggle me-3 text-center text-white fw-bold" data-bs-toggle="dropdown" aria-expanded="false" href="#">
-                        <img class="rounded dropdown-toggle me-3"
-                            style="height: 25px; width: 25px" src="../assets/img/account.png" />
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <span class="nav-link">
+                        <i class="far fa-calendar-alt"></i>&nbsp;
+                    <span id="monfecha"></span>
+                    </span>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                        <img class="rounded" style="height: 25px; width: 25px" src="../assets/img/account.png" />
                         <span><strong id="lbluser" class="text-white fw-bold"></strong></span>
                     </a>
-                    <ul class="dropdown-menu">
-                        <li><a class="dropdown-item" href="#"><span class="	fas fa-user-cog"></span>&nbsp;<span class="trn" data-trn-key="spn_perfil">My Profile</span> </a></li>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li><a class="dropdown-item" href="#"><span class="fas fa-user-cog"></span>&nbsp;My Profile</a></li>
                         <li>
                             <hr class="dropdown-divider">
                         </li>
                         <li>
                             <form runat="server" class="dropdown-item">
-                                <button type="submit" value="0" name="btnLogOut"
-                                    id="btnLogOut" class="btn btn-link">
-                                    <i class="fa fa-sign-out-alt "></i>&nbsp; <span class="trn" data-trn-key="spn_logout">Log Out</span>
+                                <button type="submit" value="0" name="btnLogOut" id="btnLogOut" class="btn btn-link">
+                                    <i class="fa fa-sign-out-alt"></i>&nbsp;Log Out
                                 </button>
                             </form>
-                            <%--<a class="dropdown-item" href="javascript:void(0);"><span class="	fas fa-sign-out-alt"></span>&nbsp;<span class="trn" data-trn-key="spn_logout">Cerrar sesion</span> </a>--%>
-
                         </li>
                     </ul>
-                </div>
-            </li>
-        </ul>
+                </li>
+                <li class="nav-item">
+                    <div class="align-items-center" id="cargandod" style="display: none">
+                        <strong class="text-primary">Loading...</strong>
+                        <div class="spinner-grow text-primary p-2" role="status">
+                        </div>
+                        <div class="spinner-grow text-primary p-2" role="status">
+                        </div>
+                        <div class="spinner-grow text-primary p-2" role="status">
+                        </div>
+                        <div class="spinner-grow text-primary p-2" role="status">
+                        </div>
+                    </div>
+
+                </li>
+            </ul>
+        </div>
     </nav>
+
 
     <div id="layoutSidenav">
         <div id="layoutSidenav_nav">
@@ -100,7 +108,7 @@
                             <div class="sb-nav-link-icon"><i class="fab fa-trello"></i></div>
                             Dashboard
                         </a>
-                        <a class="nav-link disabled" href="#">
+                        <a class="nav-link " href="../app/Reportes.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
                             Reports
                         </a>
@@ -108,6 +116,10 @@
                         <a class="nav-link" href="../app/Llegadas.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
                             Yard Monitor
+                        </a>
+                        <a class="nav-link" href="../app/Discharges.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-download"></i></div>
+                            Downloads
                         </a>
                         <a class="nav-link" href="../app/salidas.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-shipping-fast"></i></div>
@@ -121,6 +133,14 @@
                         <a class="nav-link" href="../app/Entradas.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-table"></i></div>
                             In's Monitor
+                        </a>
+                        <a class="nav-link" href="../app/Directs.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-arrow-circle-right"></i></div>
+                            Directs's Monitor
+                        </a>
+                        <a class="nav-link" href="../app/Transbordos.aspx">
+                            <div class="sb-nav-link-icon"><i class="fas fa-sync"></i></div>
+                            Transboard's Monitor
                         </a>
                         <a class="nav-link" href="../app/Packing.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-clipboard-list"></i></div>
@@ -141,7 +161,7 @@
                         <div class="sb-sidenav-menu-heading">Billing</div>
                         <a class="nav-link" href="../app/Billing.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-file-invoice-dollar"></i></div>
-                            New Invoice</a>
+                            New Pre-Invoice</a>
                         <a class="nav-link" href="../app/BillingReport.aspx">
                             <div class="sb-nav-link-icon"><i class="fas fa-file-excel"></i></div>
                             Billing Report</a>
@@ -186,17 +206,7 @@
                                     <!-- Default box -->
 
                                     <div class="card-body">
-                                        <div class="align-items-center" id="cargandod" style="display: none">
-                                            <strong class="text-primary">Loading...</strong>
-                                            <div class="spinner-grow text-primary p-2" role="status">
-                                            </div>
-                                            <div class="spinner-grow text-primary p-2" role="status">
-                                            </div>
-                                            <div class="spinner-grow text-primary p-2" role="status">
-                                            </div>
-                                            <div class="spinner-grow text-primary p-2" role="status">
-                                            </div>
-                                        </div>
+
                                         <asp:ContentPlaceHolder ID="ContentPlaceHolder1" runat="server">
                                         </asp:ContentPlaceHolder>
                                         <!-- </div> -->
@@ -246,7 +256,7 @@
                                         <input class="form-control" id="txtcantidad" value="1" type="number" />
                                         <input class="form-control" id="txtclienteid" type="hidden" />
                                     </div>
-                                                                        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
+                                    <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
                                         <label for="txtto" class="form-label">To</label>
                                         <input class="form-control" id="txtto" placeholder="Charge To" type="text" />
                                     </div>
@@ -459,6 +469,7 @@
             </div>
         </div>
     </div>
+    <!-- #include file="CatalogosExpress.html" -->
     <!-- #include file="scripts.html" -->
     <asp:ContentPlaceHolder ID="Scripts" runat="server">
     </asp:ContentPlaceHolder>

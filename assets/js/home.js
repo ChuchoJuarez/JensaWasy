@@ -15,12 +15,23 @@ $(document).ready(function () {
     CargarListado(1);
     ComboSelectAvanceV4('ddlcliente', "Filter Customer", '-1', '../services/Jensa.asmx/CargarCatalogo', 'Clientes', '[Key]', 'Name', '', '', '');
     $("#ddlcliente").append(
-       "<option value=''>All Custumers</option>"
+        "<option value=''>All Custumers</option>"
     );
     $("#ddlcliente").val('').trigger('change');
     $("#docsfiles").on('change', function (e) {
         var files = $('#docsfiles')[0].files;
         $("#idfilename").html(files[0].name);
+    });
+
+    // Cambiar radios por botones toggle
+    $('#porentry').on('click', function () {
+        $(this).addClass('active');
+        $('#portrafico').removeClass('active');
+    });
+
+    $('#portrafico').on('click', function () {
+        $(this).addClass('active');
+        $('#porentry').removeClass('active');
     });
 });
 function QueHoraEs() {
@@ -138,7 +149,7 @@ function CargarListado(Tipo, TipoR = 1) {
         }
         if (dataBuscada == 'Entry') {
             if ($("#txtsearchdata").val().trim().includes('-')) {
-                var arr = $("#txtsearchdata").val().trim().split('-');  
+                var arr = $("#txtsearchdata").val().trim().split('-');
                 if (arr.length == 3) {
                     Objte.StrReferencia = arr[1].trim();
                 } else {
@@ -148,17 +159,17 @@ function CargarListado(Tipo, TipoR = 1) {
             } else {
                 Objte.StrReferencia = $("#txtsearchdata").val().trim();
             }
-           
+
         } else {
             Objte.StrTipoArribo = $("#txtsearchdata").val().trim();
         }
     }
     var dat = JSON.stringify(Objte);
     var data = { datos: dat };
-    CargarTablaGenericaV4FxMonitor(JSON.stringify(data), tabla,
+    CargarTablaGenericaV4FxMonitorv2(JSON.stringify(data), tabla,
         '../services/Jensa.asmx/ReporteInicialDs', ConfigTblColumns,
         false, true, false, encabezado, 1, nodofx);
-    
+
     const rows = document.querySelectorAll('td');
     rows.forEach((row) => {
         if (row.innerHTML.toUpperCase().includes('ACCEPTED')) {
@@ -193,7 +204,7 @@ function CargarGraficaEspacio(DataSearch) {
             }]
         },
         options: {
-            responsive: true,          
+            responsive: true,
         }
     });
 }
@@ -315,7 +326,7 @@ function CargarCards(DataSearch) {
                     vCros++
                     break;
             }
-            if (item["Invoice Number"].trim().length>0) {
+            if (item["Invoice Number"].trim().length > 0) {
                 vInvoice++;
             }
         });
@@ -356,8 +367,8 @@ function formathtml(data) {
                         dataAli[0].Descripcion +
                         '   </div> '
                 } else {
-                    htmstr = "<div class='table-responsive w-25' style='overflow-x: auto; overflow-y: auto; max-height: 130px; white-space: nowrap'>"
-                    htmstr += "<table class='table w-100 cell-border  table-condensed  table-striped table-bordered fs-6 sticky-header'>"
+                    htmstr = "<div class='table-responsive w-100' style='overflow-x: auto; overflow-y: auto; max-height: 130px; white-space: nowrap'>"
+                    htmstr += "<table class='table w-100 cell-border  table-condensed  table-striped table-bordered'>"
                     htmstr += "<thead>"
                     htmstr += "<tr>"
                     htmstr += "<th>Export CO</th>"
@@ -397,7 +408,7 @@ function formathtml(data) {
     }
     return htmstr;
 }
-function AbrirDocumentos(Docid, Tipo, ModalAn=true) {
+function AbrirDocumentos(Docid, Tipo, ModalAn = true) {
     var multipbs = ["ALL", "PRE", "CUST"];
     $('#dlltfile').val(-1).trigger('change');
     $('#docsfiles').val('');
@@ -422,7 +433,7 @@ function AbrirDocumentos(Docid, Tipo, ModalAn=true) {
                 StrPREF: Tipo
 
             });
-        
+
             var data = { datos: dat };
             var dataDocs = AjaxCallSinMSJ("POST",
                 "../services/Jensa.asmx/ReporteInicialDs",
@@ -451,7 +462,7 @@ function AbrirDocumentos(Docid, Tipo, ModalAn=true) {
                             htmstr += "<td>" + item["FormCode"] + "</td>"
                             htmstr += "<td class='text-center'><button class='btn btn-sm btn-outline-success' onclick='AbriDocumento(" + item["ID"] + ")'><span class='fas fa-file-download text-success'></span></button></td>"
                             htmstr += "</tr>"
-                            $("option[value='" + item["FormCode"].replace('RBS','') +"']").remove();
+                            $("option[value='" + item["FormCode"].replace('RBS', '') + "']").remove();
                         });
                         htmstr += "</tbody></table></div>"
                     }
@@ -468,7 +479,7 @@ function AbrirDocumentos(Docid, Tipo, ModalAn=true) {
         if (ModalAn) {
             ComboSelect2Basicolocal('dlltfile');
             $("#modalDoc").modal('show');
-        }      
+        }
     } else {
         AbriDocumentoByClave(Docid, Tipo);
     }
@@ -485,7 +496,7 @@ function Addfile() {
 
     } else {
         ToastBos5("Atention", "Please select a file", "error");
-   }
+    }
 }
 function getBase64(file) {
     var reader = new FileReader();
@@ -495,13 +506,13 @@ function getBase64(file) {
         // console.log(reader.result);
         var dataselect = $('#dlltfile').select2('data');
         var typef = dataselect[0].text;
-        RegistraElementoFile(GenObjFile(0, reader.result, $("#EntryNolbl").html(), $('#dlltfile').val(), file[0].name+'.pdf' ));
+        RegistraElementoFile(GenObjFile(0, reader.result, $("#EntryNolbl").html(), $('#dlltfile').val(), file[0].name + '.pdf'));
     };
     reader.onerror = function (error) {
         console.log('Error: ', error);
     };
 }
-function GenObjFile(Del, B64 = null,EntryNum, Codigo, Fname) {
+function GenObjFile(Del, B64 = null, EntryNum, Codigo, Fname) {
 
     var Elemento_File = {};
 
@@ -597,7 +608,7 @@ function AbriDocumento(IDRef) {
     }
     //
 }
-function AbriDocumentoByClave(Embarque,Tipo) {
+function AbriDocumentoByClave(Embarque, Tipo) {
     $("#framedoc").attr('src', '');
     try {
         var dat = JSON.stringify({
@@ -614,7 +625,7 @@ function AbriDocumentoByClave(Embarque,Tipo) {
             JSON.stringify(data), false);
         if (dataDocsA != undefined) {
             if (Object.keys(dataDocsA).length) {
-               // console.log(dataDocsA)
+                // console.log(dataDocsA)
                 if (dataDocsA[0].Exito == "0") {
                     ToastBos5("Error", dataDocsA[0].Descripcion, "error");
 

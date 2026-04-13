@@ -9,6 +9,7 @@ using TrazabilidadJansa.clases;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
+using ZXing;
 
 namespace TrazabilidadJansa.clases
 {
@@ -300,11 +301,11 @@ namespace TrazabilidadJansa.clases
             table.AddCell(cell);
             document.Add(table);
             table = new PdfPTable(4);
-            cell = new PdfPCell(new Paragraph("Driver Name:", FontFactory.GetFont(FontFactory.COURIER, 6, Font.BOLD, BaseColor.BLACK)));
+            cell = new PdfPCell(new Paragraph("Driver Name: " + dt.Rows[0]["Driver"].ToString(),  FontFactory.GetFont(FontFactory.COURIER, 6, Font.BOLD, BaseColor.BLACK)));
             cell.Border = Rectangle.TOP_BORDER;
             cell.HorizontalAlignment = Element.ALIGN_CENTER;
             table.AddCell(cell);   
-            cell = new PdfPCell(new Paragraph("Trailer #:" , FontFactory.GetFont(FontFactory.COURIER, 6, Font.BOLD, BaseColor.BLACK)));
+            cell = new PdfPCell(new Paragraph("Trailer #: " + dt.Rows[0]["caja"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 6, Font.BOLD, BaseColor.BLACK)));
             cell.Border = Rectangle.TOP_BORDER;
             cell.HorizontalAlignment = Element.ALIGN_CENTER;
             table.AddCell(cell);

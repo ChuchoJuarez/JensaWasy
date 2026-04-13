@@ -52,6 +52,11 @@ $(document).ready(function () {
             setRequeridosDiv('divcargada', false);
             $("#txtvacia").prop('checked', true);
         }
+        $("#txt_placas_caja").prop('required', false);
+        $("#txtptipo").prop('required', false);
+        $("#txtptipo").prop('required', false);
+        $("#txtpallets").prop('required', false);
+        $("#txtsellos").prop('required', false);
 
     })
 
@@ -59,6 +64,11 @@ $(document).ready(function () {
     $('#txtllegadaid').val(0);
     userid = 0;
     setRequeridosDiv('divpatio', false);
+    $("#txt_placas_caja").prop('required', false);
+    $("#txtptipo").prop('required', false);
+    $("#txtptipo").prop('required', false);
+    $("#txtpallets").prop('required', false);
+    $("#txtsellos").prop('required', false);
     if (Tokeninfo != undefined) {
         var data = { Cadena: Tokeninfo, Opcion: 'DESC' };
         consumirAjax("POST", "services/Jensa.asmx/ConverSh", JSON.stringify(data), (result) => {
@@ -80,6 +90,11 @@ $(document).ready(function () {
         habilitarControlesDiv('divoperador', false);
         setRequeridosDiv('divpatio', true);
         $("#txtdock").prop('required', false);
+        $("#txt_placas_caja").prop('required', false);
+        $("#txtptipo").prop('required', false);
+        $("#txtptipo").prop('required', false);
+        $("#txtpallets").prop('required', false);
+        $("#txtsellos").prop('required', false);
 
     }
 });
@@ -113,7 +128,13 @@ function BuscarDataPass() {
             $('#txtsellos').val(respuesta[0].Sello);
             $('#txtcarrier').val(respuesta[0].Linea).trigger('change');
             $('#txtvacia').prop('checked', respuesta[0].Vacia);
-
+            if (respuesta[0].Vacia) {
+                $('#rdvacia').prop('checked', true);
+                $('#rdcargada').prop('checked', false);
+            } else {
+                $('#rdcargada').prop('checked', true);
+                $('#rdvacia').prop('checked', false);
+            }
             $('#txtnooperacion').val(respuesta[0].NumOperacion);
             if (respuesta[0].EsDirecto) {
                 $("#txtdirect").prop("checked", true);
@@ -138,12 +159,16 @@ function BuscarDataPass() {
 function CagarPackingDePass(IdPass) {
     var dat = {
         Control: IdPass,
-        Type: 2
+        Type: 22
     };
     consumirAjax("POST", "../services/Jensa.asmx/DataByPASS", JSON.stringify(dat), (result) => {
         var respuesta = JSON.parse(result);
         if (respuesta.length > 0) {
             $.each(respuesta, function (i, item) {
+                console.log(item);
+                if (item.Exito == 0) {
+                    return;
+                }
                 var EsHazmat = "";
                 if (item.EsHazmat) {
                     EsHazmat = "checked='checked'";
@@ -280,10 +305,27 @@ function changerazon() {
         setRequeridosDiv('divconcaja', false);
         setRequeridosDiv('divcargada', false);
 
-    } else {
+    } else if ($("#txtrazon").val() == 6) {
+       // $('#divconcaja').css('display', 'none');
+        //$('#divcargada').css('display', 'none');
+        setRequeridosDiv('divconcaja', false);
+       // setRequeridosDiv('divcargada', false);
+        setRequeridosDiv('divcaja', false);
+        setRequeridosDiv('divchof', false);
+        $("#rdvacia").prop("checked", false);
+        $("#rdcargada").prop("checked", true);
+        $("#txtsellos").prop('required', false);
+    }
+    else {
         $('#divconcaja').css('display', '');
         $('#divcargada').css('display', '');
     }
+    $("#txt_placas_caja").prop('required', false);
+    $("#txtptipo").prop('required', false);
+    $("#txtptipo").prop('required', false);
+    $("#txtpallets").prop('required', false);
+    $("#txtsellos").prop('required', false);
+
 }
 function getBase64F(file) {
     var reader = new FileReader();
@@ -392,8 +434,8 @@ function CrearLlegadaObject() {
     Llegada.Pallets = $('#txtpallets').val();
     Llegada.PatioID = $("#txtpatio").val() == null ? 0 : $("#txtpatio").val();
     Llegada.Dock = $("#txtdockr").val().length == 0 ? 0 : $("#txtdockr").val();
-    Llegada.EsDirecto = $("#txtdirect").is(':checked');
-    Llegada.Vacia = $("#txtvacia").is(':checked');
+    Llegada.EsDirecto = $("#txtdirect").is(':checked'); 
+    Llegada.Vacia = $("#rdvacia").is(':checked');
     Llegada.TelChofer = $("#txtdriverph").val();
     Llegada.LicenciaChofer = $('#txtdriverlic').val();
     Llegada.Umc = $("#txtptipo").val() == null ? 0 : $("#txtptipo").val();
@@ -438,9 +480,11 @@ function GetPass() {
 
     if (Validacion("divregistro")) {
         try {
-            if (FilesArray.length == 0 && Tokeninfo == undefined) {
-                MensajeToast('Atencion/Atention', "The photo license is required", 'warning');
-                return;
+            if ($("#txtrazon").val() != 6) {
+                if (FilesArray.length == 0 && Tokeninfo == undefined) {
+                    MensajeToast('Atencion/Atention', "The photo license is required", 'warning');
+                    return;
+                }
             }
             var data = { datos: JSON.stringify(CrearLlegadaObject()) };
             DataResults = AjaxCallSinMSJ('POST', 'services/Jensa.asmx/SaveLlegada',
@@ -481,7 +525,7 @@ function FotoLicencia() {
     try {
         //var ObjR = CrearLlegadaObject();        
         $("#divlicencias").css('display', '');
-        $('#txtlicencia').html('Please take the back side of your license');
+        $('#txtlicencia').html('Please take your face (Selfie)');
         iniciarVideo('', $('#txt_num_truck').val(), 'CodeLic');
 
     } catch (e) {
@@ -600,18 +644,7 @@ function GetFile(BArchivo, Tipo) {
         $('#modaltomarfotos').modal('hide');
     }
 }
-function AddCarrier() {
-    var Config = {
-        Id: 1,
-        Descripcion: "Carrier",
-        Url: "AbmTransfer",
-        Permisos: "",
-        ActionText: "Add",
-        Desc_Esp: "Transportista",
-        Express: 1
-    }
-    OpenCatalogo(Config);
-}
+
 function VerFotos() {
     // Filtrar solo las fotos de tipo 1 y 6
     let fotos = FilesArray.filter(file => file.tipofile == 4 || file.tipofile == 6);

@@ -13,37 +13,7 @@ function IniciaFechas() {
 function CargarListado() {
     ConfigTblColumns = [
         {
-            "targets": [15],
-            "visible": true,
-            'className': 'text-center notexport',
-            render: function (data, type, row, meta) {
-                if (data == 'Si') {
-                    return "<span class='fas fa-biohazard text-warning'></span>";
-
-                } else {
-                    return '';
-                }
-            }
-        },
-       {
-            "targets": [18, 19, 20, 21, 22, 23],
-            "visible": false,
-        },
-        {
-            "targets": [14],
-            "visible": true,
-            'className': 'text-center notexport',
-            render: function (data, type, row, meta) {
-                if (data =='Si') {
-                    return "<span class='fas fa-exclamation-triangle text-danger'></span>";
-
-                } else {
-                    return '';
-                }
-            }
-        },
-        {
-            "targets": [2,3,14,15],
+            "targets": [2,3,14,15,17],
             "visible": true,
             'className': 'text-center notexport',
             render: function (data, type, row, meta) {

@@ -19,7 +19,7 @@ var configuracion = [
         }
     },
     {
-        "targets": [7, 8, 9, 13, 14, 17],
+        "targets": [7, 8, 9, 13, 14, 17,18],
         'className': 'text-center',
         "orderable": false,
     },
@@ -50,7 +50,7 @@ $(document).ready(() => {
     //$('#DepartureUploadDocumentmodal').load('DepartureUploadDocuments.html');
     $('#dvNuevo').hide();
     CrearTabla($('#txtFechaInicial').val(), $('#txtFechaFinal').val(), fileName, configuracion);
-    $("#panelmodal").load('Cargos.html');
+    //$("#panelmodal").load('Cargos.html');
     $("#panelReporteador").load('Visor2.html');
 
 
@@ -326,7 +326,7 @@ function formathtml(data) {
             "{'OCID':'" + data.ID + "'}", false);
         if (DataIncs) {
             if (DataIncs.length > 0) {
-                htmlr += '<table id = "tblinfo' + data.ID + '"class="table cell-border  table-condensed  table-striped table-bordered fs-6 w-100" >' +
+                htmlr += '<table id = "tblinfo' + data.ID + '"class="table  modern-table cell-border  table-condensed  table-striped table-bordered fs-6 w-100" >' +
                     '<thead id="encabezadoreporte' + data.ID + '">' +
                     '<tr>' +
                     '<th><span class="fas fa-eye"><span></th>' +
@@ -363,7 +363,7 @@ function formathtml(data) {
                         '<td> <span class="text-danger" onclick="ImprimeEtiquetas(' + null + ',\'' + item.Control + '\',' + data.BodegaID + ');"><i class="fas fa-print" style="font-size: 18px"></i></span></td>' +
                         '<td>' + item.PO + '</td>' +
                         "</tr>";
-                    console.log(htmlr);
+                    //console.log(htmlr);
                 });
 
                 htmlr += '</tbody></table>';
@@ -386,7 +386,7 @@ function DataMercancia(data) {
 
         if (dataRc) {
             if (dataRc.length > 0) {
-                htmlr += '<table id = "tblPart' + data[1].replace('/', '') + '"class="table cell-border table-reflow table-condensed w-100" >' +
+                htmlr += '<table id = "tblPart' + data[1].replace('/', '') + '"class="table  modern-table cell-border table-reflow table-condensed w-100" >' +
                     '<thead id="encabezadoreporte' + data[1].replace('/', '') + '">' +
                     '<tr>' +
                     '<th style="width:0.1%"></th>' +
@@ -444,7 +444,7 @@ function InfoDetalleEntradaHelperFunction() {
     let htmlr;
 
     htmlr = '<div class="table-responsive">';
-    htmlr += '<table class="table cell-border table-reflow table-condensed w-100" >' +
+    htmlr += '<table class="table  modern-table cell-border table-reflow table-condensed w-100" >' +
         '<thead>' +
         '<tr>' +
         '<th>Part #</th>' +
@@ -507,7 +507,7 @@ function infoPalletDisplayHtmlGeneral(dataPart) {
     console.log("info pallet general");
 
     var htmlr = '<div class="table-responsive">';
-    htmlr += '<table class="table cell-border table-reflow table-condensed w-100" >' +
+    htmlr += '<table class="table  modern-table cell-border table-reflow table-condensed w-100" >' +
         '<thead>' +
         '<tr>' +
         '<th>Part #</th>' +
@@ -534,7 +534,7 @@ function infoPalletDisplayHtmlGeneral(dataPart) {
 function infoPalletDisplayHtmlLaredoCold() {
 
     var htmlr = '<div class="table-responsive">';
-    htmlr += '<table class="table cell-border   table-reflow table-condensed w-100" >' +
+    htmlr += '<table class="table  modern-table cell-border   table-reflow table-condensed w-100" >' +
         '<thead>' +
         '<tr>' +
         '<th>Part #</th>' +
@@ -568,7 +568,7 @@ function infoPalletDisplayHtmlLaredoCold() {
 function infoPalletDisplayHtmlMexus(dataPart) {
 
     htmlr = '<div class="table-responsive">';
-    htmlr += '<table class="table cell-border table-reflow table-condensed w-100" >' +
+    htmlr += '<table class="table  modern-table cell-border table-reflow table-condensed w-100" >' +
         '<thead>' +
         '<tr>' +
         '<th>Part #</th>' +
@@ -665,6 +665,9 @@ function OPJas(OCID, Bodega, OP) {
                 case 3:
                     GenSalida(DataResultsship[0].Descripcion, Bodega, OCID);
                     break;
+                case 4:
+                    FotosDeOC(DataResultsship[0].Descripcion, Bodega, OCID);
+                    break;
             }
         }
         else {
@@ -672,6 +675,342 @@ function OPJas(OCID, Bodega, OP) {
         }
     }
 
+}
+function FotosDeOC(OC,Bodega, OCID) {
+    // Crear modal para mostrar fotos
+    var modalHtml = `
+    <div class="modal fade" id="modalFotosOC" tabindex="-1" aria-labelledby="modalFotosOCLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="modalFotosOCLabel">Photos for Load Order: ${OC}</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-12 text-end">
+                            <button class="btn btn-success" onclick="AbrirFotos(${OCID}, '${OC}')">
+                                <i class="fas fa-camera me-2"></i>Take New Photo
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row" id="galeriaFotos">
+                        <div class="col-12 text-center">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal para vista ampliada -->
+    <div class="modal fade" id="modalFotoAmpliada" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-fullscreen">
+            <div class="modal-content bg-dark">
+                <div class="modal-header border-0">
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body d-flex align-items-center justify-content-center">
+                    <img id="imgAmpliada" src="" class="img-fluid" style="max-height: 90vh;">
+                </div>
+                <div class="modal-footer border-0 justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    // Agregar el modal al DOM
+    $('body').append(modalHtml);
+
+    // Mostrar el modal
+    var modal = new bootstrap.Modal(document.getElementById('modalFotosOC'));
+    modal.show();
+
+    // Cargar las fotos existentes
+    cargarFotosOC(OCID);
+
+    // Evento para cuando se cierre el modal
+    $('#modalFotosOC').on('hidden.bs.modal', function () {
+        $(this).remove();
+        $('#modalFotoAmpliada').remove();
+    });
+}
+function AbrirFotos(OCID, OC) {
+    $('#modalFotosOC').modal('hide');
+    iniciarVideo(OCID, OC, 'OC');
+}
+function cargarFotosOC(OCID) {
+    var params = { OcId: OCID };
+
+    consumirAjax("POST", "../services/Jensa.asmx/FotosOC", JSON.stringify(params), (result) => {
+        try {
+            // Parsear la respuesta
+            var respuesta = JSON.parse(result);
+
+            // Verificar si es un array de objetos
+            if (Array.isArray(respuesta)) {
+                if (respuesta.length > 0) {
+                    mostrarGaleriaFotos(respuesta);
+                } else {
+                    mostrarSinFotos();
+                }
+            }
+            // Si es un objeto con propiedad d (common en ASP.NET)
+            else if (respuesta.d && Array.isArray(respuesta.d)) {
+                if (respuesta.d.length > 0) {
+                    mostrarGaleriaFotos(respuesta.d);
+                } else {
+                    mostrarSinFotos();
+                }
+            }
+            // Si es un objeto con propiedad rows (DataTable serializado)
+            else if (respuesta.rows) {
+                if (respuesta.rows.length > 0) {
+                    // Convertir el formato DataTable a array de objetos
+                    var fotos = respuesta.rows.map(function (row) {
+                        return {
+                            Id: row.c[0],
+                            Foto: row.c[1],
+                            Comentario: row.c[2],
+                            Nombre: row.c[3],
+                            Fecha: row.c[4]
+                        };
+                    });
+                    mostrarGaleriaFotos(fotos);
+                } else {
+                    mostrarSinFotos();
+                }
+            }
+            // Si es un objeto de error
+            else if (respuesta.Success === false || (respuesta.rows && respuesta.rows[0] && respuesta.rows[0].c[0] === "0")) {
+                mostrarError(respuesta.ErrorMessage || respuesta.rows[0].c[1]);
+            }
+            // Si no reconocemos el formato
+            else {
+                console.error("Formato de respuesta no reconocido:", respuesta);
+                mostrarError("Formato de respuesta no reconocido");
+            }
+        } catch (e) {
+            console.error("Error al procesar fotos:", e);
+            mostrarError("Error al procesar la respuesta");
+        }
+    });
+}
+
+function mostrarGaleriaFotos(fotos) {
+    var galeriaHtml = '';
+
+    fotos.forEach(function (foto) {
+        // Asegurarnos que los campos existen
+        var comentario = foto.Comentario || '';
+        var usuario = foto.Nombre || foto.Usuario || 'Anónimo';
+        var fecha = foto.Fecha || '';
+        var fotoId = foto.Id || '';
+
+        galeriaHtml += `
+        <div class="col-6 col-md-4 col-lg-3 mb-4" id="foto-container-${fotoId}">
+            <div class="card h-100 shadow-sm">
+                <div class="card-img-top position-relative" style="height: 180px; overflow: hidden;">
+                    <img src="${foto.Foto}" 
+                         class="img-thumbnail cursor-pointer w-100 h-100" 
+                         style="object-fit: cover;"
+                         onclick="mostrarFotoAmpliada('${foto.Foto}', '${comentario.replace(/'/g, "\\'")}', '${usuario.replace(/'/g, "\\'")}', '${fecha.replace(/'/g, "\\'")}')"
+                         data-bs-toggle="tooltip" 
+                         data-bs-placement="top" 
+                         title="Click para ampliar">
+                    
+                    <!-- Botón de eliminar con efecto hover -->
+                    <button class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2 shadow-sm foto-delete-btn" 
+                            onclick="confirmarEliminarFoto(${fotoId}, '${foto.Foto}')"
+                            data-bs-toggle="tooltip"
+                            data-bs-placement="top"
+                            title="Eliminar foto">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                </div>
+                <div class="card-body p-2">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <small class="text-muted d-block">${formatearFecha(fecha)}</small>
+                            <small class="text-muted">${usuario}</small>
+                        </div>
+                    </div>
+                    ${comentario ? `<p class="small text-truncate mb-0" title="${comentario}" data-bs-toggle="tooltip">${comentario}</p>` : ''}
+                </div>
+            </div>
+        </div>`;
+    });
+
+    $('#galeriaFotos').html(galeriaHtml);
+
+    // Inicializar tooltips de Bootstrap
+    $('[data-bs-toggle="tooltip"]').tooltip();
+}
+
+function confirmarEliminarFoto(fotoId, fotoPreview) {
+    $('#modalFotosOC').modal('hide');
+    Swal.fire({
+        title: 'Delete this photo ?',
+        html: `<div class="my-3">
+                  <img src="${fotoPreview.includes('base64') ? fotoPreview : 'data:image/jpeg;base64,' + fotoPreview}" 
+                       class="img-thumbnail mx-auto d-block" 
+                       style="max-height: 150px;">
+               </div>
+               <p class="mt-2">Are you sure you want to permanently delete this photo?</p>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete',
+        cancelButtonText: 'Cancel',
+        customClass: {
+            popup: 'animated zoomIn'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+         
+            EliminarFoto(fotoId);
+        }
+    });
+}
+
+function EliminarFoto(Id) {
+    var params = ObjectFotoOC(1, 0, Id, 0, '', '');
+    var data = { datos: JSON.stringify(params) };
+
+    consumirAjax("POST", "../services/Jensa.asmx/ABMFotoOC", JSON.stringify(data), (result) => {
+        if (result.status == 500) {
+            MensajeToast("ERROR", result.responseJSON.Message, 'error');
+            return;
+        }
+        var respuesta = JSON.parse(result);
+        if (respuesta.length > 0) {
+            if (respuesta[0].Exito == 1) {
+               
+                FotosDeOC($("#txtReferenciaid").val(), 1, $("#txtcontrolid").val());
+            }
+            else {
+                MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+            }
+        }
+    });
+}
+
+function mostrarSinFotos() {
+    $('#galeriaFotos').html(`
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-images fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No photos found for this load order</p>
+        </div>
+    `);
+}
+
+function mostrarError(mensaje) {
+    $('#galeriaFotos').html(`
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
+            <p class="text-danger">${mensaje || 'Error loading photos'}</p>
+        </div>
+    `);
+}
+
+function mostrarFotoAmpliada(src, comentario, usuario, fecha) {
+    $('#imgAmpliada').attr('src', src);
+
+    var infoHtml = '';
+    if (usuario || fecha) {
+        infoHtml += `<small class="d-block">`;
+        if (usuario) infoHtml += `<strong>${usuario}</strong>`;
+        if (fecha) infoHtml += ` - ${formatearFecha(fecha)}`;
+        infoHtml += `</small>`;
+    }
+    if (comentario) {
+        infoHtml += `<p class="mb-0">${comentario}</p>`;
+    }
+
+    $('#fotoInfo').html(infoHtml || 'No additional information');
+
+    var modal = new bootstrap.Modal(document.getElementById('modalFotoAmpliada'));
+    modal.show();
+}
+
+function formatearFecha(fechaStr) {
+    if (!fechaStr) return '';
+    try {
+        // Asumiendo que la fecha viene en formato "yyyy-MM-dd HH:mm:ss" o similar
+        const fecha = new Date(fechaStr);
+        return fecha.toLocaleDateString() + ' ' + fecha.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch {
+        return fechaStr; // Si falla el parseo, devolver el string original
+    }
+}
+
+function GetFile(BArchivo, Tipo) {
+    try {
+
+        Swal.fire({
+            title: 'Comment for load order photo: ' + $("#txtReferenciaid").val() + '?',
+            width: 700,
+            input: "textarea",
+            inputLabel: "Comments",
+            inputPlaceholder: "Type your comments here...",
+            inputAttributes: {
+                "aria-label": "Type your comments here"
+            },
+            showCancelButton: true
+
+
+        }).then((result) => {
+
+            var params = ObjectFotoOC(0, 0, 0, $("#txtcontrolid").val(), BArchivo, result.value);
+            var data = { datos: JSON.stringify(params) };
+
+            consumirAjax("POST", "../services/Jensa.asmx/ABMFotoOC", JSON.stringify(data), (result) => {
+                if (result.status == 500) {
+                    MensajeToast("ERROR", result.responseJSON.Message, 'error');
+                    return;
+                }
+                var respuesta = JSON.parse(result);
+                if (respuesta.length > 0) {
+                    if (respuesta[0].Exito == 1) {
+                        $('#modaltomarfotos').modal('hide');
+                        FotosDeOC($("#txtReferenciaid").val(), 1, $("#txtcontrolid").val());
+                    }
+                    else {
+                        MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+                    }
+                }
+            });
+        });
+  
+       
+        
+        
+
+    } catch (e) {
+        console.error("Error en GetFile:", e);
+        MensajeToast("Error", "Could not save photo", "error");
+        $('#modaltomarfotos').modal('hide');
+    }
+}
+function ObjectFotoOC(Del, Sel, ID, OCID, Foto, Comentario) {
+    FotoOC = {
+        Del: Del,
+        Select: Sel,
+        Id: ID,
+        OcId: OCID,
+        Foto: Foto,
+        Comentario: Comentario,
+        User_ADD: datosSesion.ID
+    }
+    return FotoOC;
 }
 
 function ImprimirReporteRL(OC, BodegaID, OCID) {
@@ -686,7 +1025,7 @@ function ImprimirReporteRL(OC, BodegaID, OCID) {
         consumirAjax("POST", "../services/Jensa.asmx/GenerarReporteRELSALIDA", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
             if (respuesta.Success == false) {
-            } else {               
+            } else {
                 $("#framereporte").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
                 $("#ModalReporteador").modal('show');
             }
@@ -709,7 +1048,7 @@ function ImprimirReportePcList(OC, BodegaID) {
         consumirAjax("POST", "../services/Jensa.asmx/GenerarReportePACKING", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
             if (respuesta.Success == false) {
-            } else {              
+            } else {
                 $("#framereporte").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
                 $("#ModalReporteador").modal('show');
             }
@@ -770,7 +1109,7 @@ function ImprimeEtiquetas(Pallet, Control, Bodega) {
         consumirAjax("POST", "../services/Jensa.asmx/GenerarEtiquetaPalletSalida", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
             if (respuesta.Success == false) {
-            } else {               
+            } else {
                 $("#framereporte").attr('src', 'data:application/pdf;base64,' + respuesta.Response);
                 $("#ModalReporteador").modal('show');
             }
@@ -786,7 +1125,7 @@ function CancelOC(OCID) {
     var HtmlBody = "";
     try {
         Swal.fire({
-            title: 'Are you sure to cancel the load order consecutive ' + OCID +'?',
+            title: 'Are you sure to cancel the load order consecutive ' + OCID + '?',
             html: HtmlBody,
             width: 700,
             allowOutsideClick: false,

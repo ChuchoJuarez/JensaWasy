@@ -3,208 +3,166 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-    <div class="row p-1">
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
-            <div class="col-auto">
-                <div class="input-group menubar mb-2 mr-sm-2">
-                    <span class="input-group-text bg-light">From</span>
-                    <input id="txtFechaInicial" class="form-control input-small" readonly placeholder="Date From" />
-                    <div class="input-group-append">
-                        <button class="btn btn-outline-secondary appFondo" id="btnFechaInicial" type="button" data-toggle="tooltip" data-placement="top" title="Date From"><i class="far fa-calendar-alt"></i></button>
+<div class="modern-dashboard">
+    <!-- Filtros superiores -->
+    <div class="filter-section mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">From</span>
+                            <input id="txtFechaInicial" class="form-control" readonly placeholder="Date From" />
+                            <button class="btn btn-outline-secondary" id="btnFechaInicial" type="button">
+                                <i class="far fa-calendar-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0">To</span>
+                            <input id="txtFechaFinal" class="form-control" readonly placeholder="Date To" />
+                            <button class="btn btn-outline-secondary" id="btnFechaFinal" type="button">
+                                <i class="far fa-calendar-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <select id="ddlcliente" class="form-select">
+                            <option value="">All Customers</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 mb-3">
+                        <button id="btnBuscar" class="btn btn-primary btn-modern w-100">
+                            <i class="fas fa-search"></i> Search
+                        </button>
                     </div>
                 </div>
             </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
-            <div class="col-auto">
-                <div class="input-group menubar mb-2 mr-sm-2">
-                    <span class="input-group-text bg-light">To</span>
-                    <input id="txtFechaFinal" class="form-control input-small" readonly placeholder="Date To" />
-                    <div class="input-group-append">
-                        <button class="btn btn-outline-secondary appFondo" id="btnFechaFinal" type="button" data-toggle="tooltip" data-placement="top" title="Date To"><i class="far fa-calendar-alt"></i></button>
+            <div class="col-md-4 text-end">
+                <div class="d-flex align-items-center justify-content-end">
+                    <div class="form-check form-switch me-3">
+                        <input class="form-check-input" type="checkbox" id="txtsinfacturar">
+                        <label class="form-check-label" for="txtsinfacturar">Without invoice</label>
+                    </div>
+                    <div class="form-check form-switch me-3">
+                        <input class="form-check-input" type="checkbox" id="txtsinstatemant">
+                        <label class="form-check-label" for="txtsinstatemant">Statement due</label>
+                    </div>
+                    <div class="clock-display">
+                        <i class="far fa-clock me-2"></i><span id="monhora"></span>
                     </div>
                 </div>
-            </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3">
-            <div class="col-auto">
-                <select id="ddlcliente" class="form-control"></select>
-            </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-3 col-lg-3 col-xl-3 text-left">
-            <div class="col-auto">
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" id="txtsinfacturar" value="0">
-                    <label class="form-check-label" for="txtsinfacturar">Without invoice</label>
-                </div>
-                <div class="form-check form-check-inline">
-                    <input class="form-check-input" type="checkbox" id="txtsinstatemant" value="0">
-                    <label class="form-check-label" for="txtsinstatemant">Statement due</label>
-                </div>
-                <button id="btnBuscar" class="btn btn-md btn-primary " data-placement="top" data-toggle="tooltip" title="Search/Refresh"><i class="fas fa-search"></i>&nbsp;</button>
-
-            </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2 text-right ">
-            <div class="col-auto text-right">
-                <h3><i class="far fa-clock"></i>&nbsp;<span id="monhora" class="fs-3" style="font-size: x-large;"></span></h3>
             </div>
         </div>
     </div>
-    <div class="row p-1 align-content-end">
-        <div class="col-12 col-sm-12 col-md-5 col-lg-5 col-xl-5 p-1">
-            <div class="input-group">
-                <div class="input-group-text">
-                    <div class="form-check-inline">
-                        <input class="form-check-input" type="radio" name="tipobusqueda" id="porentry" checked="checked" value="entry">
-                        <label class="form-check-label" for="porentry">Entry Number</label>
-                    </div>
-                    <div class="form-check form-check-inline">
-                        <input class="form-check-input" type="radio" name="tipobusqueda" id="portrafico" value="traffic">
-                        <label class="form-check-label" for="portrafico">Traffic</label>
-                    </div>
-                </div>
-                <input type="text" class="form-control" style="font-size:large" id="txtsearchdata" aria-describedby="BusquedaXDato">
-                <button class="btn btn-dark" onclick="CargarListado(2);" id="btnBusquedaXDato">
-                    <span class="fas fa-search-plus"></span>
-                </button>
+
+    <div class="row">
+        <!-- Fila 1 -->
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-pre-file">
+                <i class="fas fa-shopping-bag card-icon"></i>
+                <div class="card-title">PRE-FILE</div>
+                <div class="card-value" id="countpre">83</div>
+                <div class="card-period">this year</div>
             </div>
         </div>
-
+        
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-inbond">
+                <i class="fas fa-exclamation-triangle card-icon"></i>
+                <div class="card-title">INBOND HOUSE</div>
+                <div class="card-value" id="countinb">0</div>
+                <div class="card-period">this year</div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-shipper">
+                <i class="fas fa-truck-pickup card-icon"></i>
+                <div class="card-title">SHIPPER</div>
+                <div class="card-value" id="countship">0</div>
+                <div class="card-period">this year</div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-isf">
+                <i class="fas fa-lock card-icon"></i>
+                <div class="card-title">ISF</div>
+                <div class="card-value" id="countisf">0</div>
+                <div class="card-period">this year</div>
+            </div>
+        </div>
+        
+        <!-- Fila 2 -->
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-invoice">
+                <i class="fas fa-file-invoice-dollar card-icon"></i>
+                <div class="card-title">INVOICE</div>
+                <div class="card-value" id="countinv">2</div>
+                <div class="card-period">this year</div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-outbond">
+                <i class="fas fa-exclamation card-icon"></i>
+                <div class="card-title">OUTBOND HOUSE</div>
+                <div class="card-value" id="countinbe">0</div>
+                <div class="card-period">this year</div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-emanifest">
+                <i class="fas fa-file-archive card-icon"></i>
+                <div class="card-title">E-MANIFEST</div>
+                <div class="card-value" id="countem">0</div>
+                <div class="card-period">this year</div>
+            </div>
+        </div>
+        
+        <div class="col-6 col-sm-6 col-md-3 col-lg-3 col-xl-3">
+            <div class="stat-card card-crossdock">
+                <i class="fas fa-shipping-fast card-icon"></i>
+                <div class="card-title">CROSS DOCK</div>
+                <div class="card-value" id="countcd">0</div>
+                <div class="card-period">this year</div>
+            </div>
+        </div>
     </div>
-    <div class="row p-1">
-        <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6 border border-2">
 
-            <div class="row">
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-info">
-                        <div class="inner">
-                            <h3 id="countpre">0</h3>
-                            <p>Pre-File</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-shopping-bag"></i>
-                        </div>
-                    </div>
-                </div>
-                <!-- ./col -->
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-danger">
-                        <div class="inner">
-                            <h3 id="countinb">0</h3>
-                            <p>Inbond House</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-exclamation-triangle"></i>
-                        </div>
-                    </div>
-                </div>
-                <!-- ./col -->
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-warning">
-                        <div class="inner">
-                            <h3 id="countship">0</h3>
-                            <p>Shipper</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-truck-pickup"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-primary">
-                        <div class="inner">
-                            <h3 id="countisf">0</h3>
-                            <p>ISF</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-lock"></i>
-                        </div>
-                    </div>
-                </div>
-                <!-- ./col -->
-            </div>
-
-            <div class="row">
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-success">
-                        <div class="inner">
-                            <h3 id="countinv">0</h3>
-                            <p>Invoice</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-file-invoice-dollar"></i>
-                        </div>
-                    </div>
-                </div>
-                <!-- ./col -->
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-secondary">
-                        <div class="inner">
-                            <h3 id="countinbe">0</h3>
-                            <p>Outbond House</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-exclamation"></i>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-dark">
-                        <div class="inner">
-                            <h3 id="countem">0</h3>
-                            <p>E-Manifest</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-file-archive"></i>
-                        </div>
-                    </div>
-                </div>
-                <!-- ./col -->
-                <div class="col-3 col-sm-3 col-md-3 col-lg-3 col-xl-3">
-                    <!-- small box -->
-                    <div class="small-box bg-light">
-                        <div class="inner">
-                            <h3 id="countcd">0</h3>
-                            <p>Cross Dock</p>
-                        </div>
-                        <div class="icon">
-                            <i class="fas fa-shipping-fast"></i>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- ./col -->
-            </div>
-        </div>
-        <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
-            <div class="chart-container table-responsive" style="overflow-x: auto; max-height: 250px;">
+    <!-- Sección de Gráficos Compactos -->
+    <div class="row mt-3">
+        <div class="col-md-8">
+            <div class="compact-chart-container">
                 <canvas id="stackedChartID"></canvas>
             </div>
         </div>
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
-            <div class="chart-container table-responsive">
-                <div class="chart-container table-responsive">
-                    <canvas id="RadialChartID"></canvas>
-                </div>
+        <div class="col-md-4">
+            <div class="compact-chart-container">
+                <canvas id="RadialChartID"></canvas>
             </div>
         </div>
     </div>
 
 
-    <div class="table-responsive">
-        <table id="tblpo" class="table cell-border  table-striped table-bordered fs-6 ">
-            <thead id="encabezadopo"></thead>
-            <tbody></tbody>
-        </table>
+    <!-- Tabla principal -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="modern-table-container">
+                <div class="table-responsive">
+                    <table id="tblpo" class="table modern-table">
+                        <thead id="encabezadopo"></thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
+</div>
+
     <div class="modal fade" id="modalDoc">
         <div class="modal-dialog modal-xl">
             <div class="modal-content">

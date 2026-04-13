@@ -27,17 +27,62 @@ namespace TrazabilidadJansa.clases
         public string StrCompanycode { get; set; } = "";
     }
     public class FileCliente
-    {       
+    {
         public int StrID { get; set; }
         public string FechaVigencia { get; set; }
         public string Base64 { get; set; }
-        public int Tipo { get; set; }      
+        public int Tipo { get; set; }
         public int StrDelete { get; set; }
         public int StrTUserAdd { get; set; }
         public string StrCompanycode { get; set; } = "";
         public int StrInterno { get; set; }
 
         public string StrFname { get; set; } = "";
+    }
+
+    public class FiltrosReporte
+    {
+        public int ReporteID { get; set; }
+        public string FechaInicio { get; set; } = "";
+        public string FechaFin { get; set; } = "";
+        public int? BodegaId { get; set; }
+        public int? SeccionId { get; set; }
+        public int? ClienteId { get; set; }
+        public int? PatioId { get; set; }
+        public int? RackId { get; set; }
+        public int? Pagada { get; set; }
+        public int? Top { get; set; }
+        public bool GenerarExcel { get; set; } = false;
+    }
+    public class ReportResponse
+    {
+        public string SerializedData { get; set; } // Para DataTable
+        public string ExcelBase64 { get; set; }    // Para Excel en Base64
+        public bool GenerarExcel { get; set; }      // Flag para indicar qué devolver
+    }
+    public class ResultadoProcesadoHTML
+    {
+        public string Texto { get; set; }
+        public bool TieneIcono { get; set; }
+        public string TipoIcono { get; set; } // danger, success, warning, info
+    }
+
+
+
+    public class Transbordo
+    {
+        public int ID { get; set; }
+        public int EntradaID { get; set; }
+        public int Linea { get; set; }
+        public string Caja { get; set; }
+        public string Sellos { get; set; }
+        public string Comentarios { get; set; }
+        public string Placas { get; set; } = "";
+        public string Especial_instrucciones { get; set; }
+        public int UserID { get; set; } = 0;
+        public int Delete { get; set; } = 0;
+        public int EndTransbordo { get; set; } = 0;
+        public int CancelTransbordo { get; set; } = 0;
     }
     public class Parametros
     {
@@ -140,12 +185,12 @@ namespace TrazabilidadJansa.clases
         public int user_add { get; set; }
         public int StrDelete { get; set; }
         public string Folioticket { get; set; }
-        public int  Pos { get; set; }
+        public int Pos { get; set; }
         public string productoName { get; set; }
         public string foliop { get; set; }
         public string Tipo { get; set; }
-        
-        public decimal  Bruto { get; set; }
+
+        public decimal Bruto { get; set; }
         public decimal Neto { get; set; }
         public string UnidadTxt { get; set; }
         public int UnidadId { get; set; }
@@ -184,9 +229,9 @@ namespace TrazabilidadJansa.clases
     }
     public class Productos
     {
-           public int id { get; set; }
+        public int id { get; set; }
         public int Tipo_producto_id { get; set; }
-        public string  tipo { get; set; }
+        public string tipo { get; set; }
         public int StrDelete { get; set; }
         public int user_add { get; set; }
         public int Activo { get; set; }

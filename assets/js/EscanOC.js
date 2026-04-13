@@ -24,6 +24,10 @@ $(document).ready(() => {
     DataOC(varOCID);
     GenerarTablaMercanciaEntrada(varControl, varBodega, configuracionTablaMercancia);
     $("#divTools").css('display', 'none');
+    $('#txtSerialN').on('change keypress', function (e) {
+        if (e.type === 'keypress' && e.which !== 13) return;
+        EscanearSerie();
+    });
 });
 
 var datosSesion = JSON.parse(localStorage.session);
@@ -187,7 +191,6 @@ function CargarTabla(dataR, Tabla, Configuracion, Seleccion, NombreArchivo) {
                 columns: col,
                 data: DataResults,
                 createdRow: function (row, data, dataIndex) {
-                    console.log(data);
                     if (data.Scanned !== 0) {
                         $('td:eq(2)', row).css('background-color', '#33ffa8');
                         $('td:eq(2)', row).html('<span class="text-dark"><i class="fas fa-check" style="font-size:18px;"></i></span>');
@@ -259,7 +262,7 @@ function EscanearSerie() {
     var TrialerScan = false;
     // console.log(lstData);
     for (var i = 0; i < lstData.length; i++) {
-
+        //console.log("Fuente: "+ lstData[i]['Pallet'], "Busqueda: "+$('#txtSerialN').val())
         if (lstData[i]['Pallet'] == $('#txtSerialN').val()) {
 
             if (($('#txtcaja').val() == $('#lblcaja').html()) || ($('#txtcaja').val().length > 0)) {
@@ -279,6 +282,13 @@ function EscanearSerie() {
                     icon: "warning",
                     showConfirmButton: true,
                     // timer: 500,
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $('#txtcaja').val("");
+                        $('#txtcaja').focus();
+                        $("#spanvalidade").removeClass("fa fa-circle text-success");
+                        $("#spanvalidade").addClass("fa fa-circle text-warning");
+                    }
                 });
             }
 
@@ -288,6 +298,10 @@ function EscanearSerie() {
     CargarTabla(lstData, 'tblMerchandise', configuracionTablaMercancia, false, '');
 
     $('#txtSerialN').val('');
+    $('#txtcaja').val("");
+    $('#txtcaja').focus();
+    $("#spanvalidade").removeClass("fa fa-circle text-success");
+    $("#spanvalidade").addClass("fa fa-circle text-warning");
     if (scanned) {
 
         swal.fire({
@@ -296,7 +310,16 @@ function EscanearSerie() {
             icon: "error",
             showConfirmButton: true,
             //timer: 2500,
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $('#txtcaja').val("");
+                $('#txtcaja').focus();
+                $("#spanvalidade").removeClass("fa fa-circle text-success");
+                $("#spanvalidade").addClass("fa fa-circle text-warning");
+            }
         });
+
+     
 
     }
 
@@ -308,9 +331,15 @@ function EscanearSerie() {
                 icon: "warning",
                 showConfirmButton: true,
                 // timer: 500,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $("#spanvalidade").removeClass("fa fa-circle text-success");
+                    $("#spanvalidade").addClass("fa fa-circle text-warning");
+                    $('#txtcaja').val("");
+                    $('#txtcaja').focus();
+                }
             });
-            $('#txtcaja').val("");
-            $('#txtcaja').focus();
+            
         } else {
             swal.fire({
                 title: "Error",
@@ -318,17 +347,26 @@ function EscanearSerie() {
                 icon: "error",
                 showConfirmButton: true,
                 //timer: 2500,
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $("#spanvalidade").removeClass("fa fa-circle text-success");
+                    $("#spanvalidade").addClass("fa fa-circle text-warning");
+                    $('#txtcaja').val("");
+                    $('#txtcaja').focus();
+                }
             });
         }
+       
+      
     } else {
         $('#txtcaja').val("");
         $('#txtcaja').focus();
     }
+    const unscannedItems = lstData.filter(item => !item.Scanned || item.Scanned === '');
+  //  console.log('Unscanned items count:', unscannedItems.length);
 
-    if (lstData.filter(item => item.Scanned === '').length <= 0) {
-        if ($("#spanvalidade").hasClass("text-success")) {
+    if (unscannedItems.length === 0) {
             $('#dvFinish').show();
-        }
     }
 };
 
@@ -340,6 +378,7 @@ function EscanearCaja() {
         /* if (lstData.filter(item => item.Scanned === '').length <= 0) {
              $('#dvFinish').show();
          }*/
+        $('#txtSerialN').focus();
     } else {
         swal.fire({
             title: "Atention!",

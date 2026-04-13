@@ -6,7 +6,7 @@
     <div class="row">
         <div class="col-12 col-sm-12 col-md-6 col-lg-6 col-xl-6">
             <div class="table-responsive" id="tblusuariodiv">
-                <table id="tblusuario" class="table cell-border  table-condensed  table-striped table-bordered fs-6">
+                <table id="tblusuario" class="table  modern-table cell-border  table-condensed  table-striped table-bordered fs-6">
                     <thead id="encabezadoreporteusuario"></thead>
                     <tbody></tbody>
                 </table>

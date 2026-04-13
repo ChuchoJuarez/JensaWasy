@@ -19,7 +19,7 @@ if @Opcion = 1
 begin		
 select distinct '' as '<span class="fas fa-info-circle"></span>',e.bodegaid, e.Id as Id,e.[control] as 'Entry',e.gate_pass as 'Gate Pass', c.Nom as Customer,
 l.tranombre as Carrier,
-			e.factura as Invoice,e.numero_orden as PO, e.BL as Bl,e.referencia_cliente as 'Cust Reference', 
+			e.factura as Invoice,e.numero_orden as PO, e.BL as Bl,e.referencia_cliente as 'RB Reference', 
 				(CONVERT(varchar, E.fecha_llegada, 120))
 				AS 'Arrival Date',
 				(CONVERT(varchar, E.DATE_ADD, 120))
@@ -31,7 +31,9 @@ l.tranombre as Carrier,
 				   e.Transbordo as 'Is Transbord',
 				 '' as 'Edit Entry', 
 				 '' as 'Print Label',
-				 e.CAPTURAFINALIZADA as 'Closed'
+				 e.CAPTURAFINALIZADA as 'Closed', 
+				 case isnull(e.LTL,0) when 0 then 'LTL' else 'FTL' end as 'Type',
+				 '' as  'Delete'
 			from Entrada e
 			left join Cliente c on e.cliente= c.id
 			left join [Transfer] l on e.linea= l.traclave
@@ -41,7 +43,7 @@ l.tranombre as Carrier,
 			and e.cliente = CASE WHEN @ClienteID<>'-1' THEN @ClienteID ELSE e.cliente END 
 			group by  e.fecha_llegada,c.Nom, l.tranombre, e.caja,e.[control],e.factura,e.numero_orden,
 			e.BL,e.referencia_cliente, e.entrada,E.fecha_llegada,E.hora_llegada,e.gate_pass, 
-			e.id,E.DATE_ADD,us.nombre,e.bodegaid,e.CAPTURAFINALIZADA,e.Directo,e.Transbordo
+			e.id,E.DATE_ADD,us.nombre,e.bodegaid,e.CAPTURAFINALIZADA,e.Directo,e.Transbordo,e.LTL
 
 
 end

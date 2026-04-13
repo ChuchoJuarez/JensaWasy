@@ -14,6 +14,7 @@ CREATE PROCEDURE spUI_OrdenDeCarga
 	,@Cierre int = 0
 	,@OCID int = 0	
 	,@bodega INT =0
+	,@Edirecta INT =0
 	,@Result as int=0 out
 	,@ResultMsj as varchar(max) = '' out
 )
@@ -73,7 +74,16 @@ FROM (
     CROSS APPLY x.nodes('/XMLRoot/RowData') m(n)
 ) t
 	) 	
-	
+	if @Edirecta =1
+	begin
+	    Update OrdenesDeCarga set Fecha_Cierre = GETDATE(), UserCierra = @User, Activa=0 where ID = @OC_ID2;
+		Update Salidas set Finalizada =1, Fecha_fin= GETDATE(), date_end_validateSNI = GETDATE() where OC = @OC2
+		 
+		 SET @NotasComentarios = ' Departure Completed ' + CONVERT(VARCHAR,@OC2)
+
+		 EXEC spi_bitacora_movimientos @Control=@OC2, @Modulo='Departure Scan', @Modificacion='Update', @Usuario_id=@User, 
+		@Notas=@NotasComentarios
+	end
 
 	END	
 

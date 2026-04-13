@@ -35,7 +35,8 @@ CREATE PROCEDURE SP_UI_Entrada
     @IniD VARCHAR(8) = NULL,
     @FinD VARCHAR(8) = NULL,
     @CAPTURAFINALIZADA BIT = NULL,
-    @Transbordo bit =0
+    @Transbordo bit =0,
+    @LTL bit =0
 )
 WITH ENCRYPTION
 AS
@@ -49,14 +50,14 @@ BEGIN TRY
             referencia_cliente, entrada, linea, caja, sellos, comentarios, total_tarimas,
             USER_ADD, numero_orden, po, danada, pl,
             UnidadG, Status, Directo, Total_Tarimas2, Fecha_Descargo, IniD, FinD,
-            CAPTURAFINALIZADA,gate_pass, Transbordo
+            CAPTURAFINALIZADA,gate_pass, Transbordo, LTL
         )
         VALUES (
             @control, @bodegaId, @fecha_llegada, @hora_llegada, @cliente, @bl, @factura,
             @referencia_cliente, @entrada, @linea, @caja, @sellos, @comentarios, @total_tarimas,
             @USER, @numero_orden, @po, @danada, @pl,
             @UnidadG, @Status, @Directo, @Total_Tarimas2, @Fecha_Descar, 
-            getdate(), @FinD, @CAPTURAFINALIZADA,@gate_pass, @Transbordo
+            getdate(), @FinD, @CAPTURAFINALIZADA,@gate_pass, @Transbordo, @LTL
         );
 		SELECT @ID = SCOPE_IDENTITY()
 
@@ -94,8 +95,10 @@ BEGIN TRY
             Total_Tarimas2 = @Total_Tarimas2,
             Fecha_Descargo = @Fecha_Descar,
             CAPTURAFINALIZADA = @CAPTURAFINALIZADA,
-            Transbordo = @Transbordo
+            Transbordo = @Transbordo,
+            LTL= @LTL
         WHERE ID = @ID;
+        update inventariovivo set Cliente = @cliente where no_control = @control
         if @CAPTURAFINALIZADA = 1
         begin
          UPDATE Entrada

@@ -125,7 +125,7 @@
         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 text-left">
             <%--            <h3>INS</h3>--%>
             <div class="table-responsive">
-                <table id="tblmonen" class="table cell-border  table-striped table-bordered  ">
+                <table id="tblmonen" class="table  modern-table cell-border  table-striped table-bordered  ">
                     <thead id="encabezadomonen"></thead>
                     <tbody></tbody>
                 </table>
@@ -209,6 +209,35 @@
         </div>
         <!-- /.modal-dialog -->
     </div>
+    <div class="modal fade" id="comentariosModal" tabindex="-1" aria-labelledby="comentariosModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="comentariosModalLabel">
+                    <i class="fas fa-comments me-2"></i>
+                    Comments History
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Contenedor principal del chat -->
+                <div id="historialComentarios" class="chat-history-container"></div>
+                
+                <!-- Área para nuevo comentario -->
+                <div class="mt-3">
+                    <textarea id="nuevoComentario" class="form-control" rows="3" 
+                              placeholder="Enter your comments here..." maxlength="500"></textarea>
+                    <div class="d-flex justify-content-between mt-2">
+                        <small class="text-muted"> 500 character max</small>
+                        <button id="btnEnviarComentario" class="btn btn-primary">
+                            <i class="fas fa-paper-plane me-1"></i> Send
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="Scripts" runat="server">
     <script src="../assets/js/monitorgatepass.js"></script>

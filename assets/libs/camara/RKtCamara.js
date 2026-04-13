@@ -1,5 +1,5 @@
 ﻿var bytesfoto = "";
-var $video, $canvas, $boton, $estado, $strem, $Sonido; var ArrayFiles = []
+var $video, $canvas, $boton, $estado, $stream, $Sonido; var ArrayFiles = []
 var camaraActual = 'environment'; // 'environment' (trasera) o 'user' (frontal)
 var $btnCamaraTrasera, $btnCamaraFrontal;
 
@@ -38,51 +38,6 @@ $(document).ready(function () {
 function InicializaCamara() {
     $('#modaltomarfotos').on('hidden.bs.modal', function () {
         // Función mejorada para detener la cámara
-        function detenerCamara() {
-            if ($strem) {
-                try {
-                    $strem.getTracks().forEach(function (track) {
-                        track.stop();
-                        track.enabled = false;
-                    });
-                    $strem = null;
-                } catch (e) {
-                    console.error("Error al detener stream:", e);
-                }
-            }
-
-            if ($video) {
-                try {
-                    $video.pause();
-                    $video.srcObject = null;
-                } catch (e) {
-                    console.error("Error al limpiar video:", e);
-                }
-            }
-
-            if ($canvas) {
-                try {
-                    const context = $canvas.getContext('2d');
-                    context.clearRect(0, 0, $canvas.width, $canvas.height);
-                } catch (e) {
-                    console.error("Error al limpiar canvas:", e);
-                }
-            }
-
-
-         
-            // Resetear estado para iOS
-            if (iOS()) {
-                $('#verVideo').html(`
-                    <div class="text-center py-4">
-                        <button id="btnStartCameraIOS" class="btn btn-primary btn-lg">
-                            <i class="fas fa-camera me-2"></i> Activate Camera
-                        </button>
-                    </div>
-                `);
-            }
-        }
-          
         detenerCamara();
 
         // Limpiar foto actual
@@ -139,6 +94,66 @@ function InicializaCamara() {
         // Mantener el código original del cambio de archivos
     });
 }
+
+// 2. Modificar la función detenerCamara
+function detenerCamara() {
+    console.log("Iniciando cierre de cámara...");
+
+    // Detener el stream de la cámara
+    if (window.$stream) { // Usar window para asegurar acceso global
+        try {
+            console.log("Deteniendo stream...");
+            window.$stream.getTracks().forEach(function (track) {
+                console.log("Deteniendo track:", track.kind);
+                track.stop();
+            });
+            window.$stream = null;
+            console.log("Stream completamente detenido");
+        } catch (e) {
+            console.error("Error al detener stream:", e);
+        }
+    }
+
+    // Limpiar el elemento de video
+    if (window.$video) {
+        try {
+            console.log("Limpiando video...");
+            window.$video.pause();
+            window.$video.srcObject = null;
+            console.log("Video limpiado");
+        } catch (e) {
+            console.error("Error al limpiar video:", e);
+        }
+    }
+
+    // Limpiar el canvas
+    if (window.$canvas) {
+        try {
+            console.log("Limpiando canvas...");
+            const context = window.$canvas.getContext('2d');
+            context.clearRect(0, 0, window.$canvas.width, window.$canvas.height);
+            console.log("Canvas limpiado");
+        } catch (e) {
+            console.error("Error al limpiar canvas:", e);
+        }
+    }
+
+    // Resetear estado para iOS
+    if (iOS()) {
+        console.log("Reseteando para iOS...");
+        $('#verVideo').html(`
+            <div class="text-center py-4">
+                <button id="btnStartCameraIOS" class="btn btn-primary btn-lg">
+                    <i class="fas fa-camera me-2"></i> Activate Camera
+                </button>
+            </div>
+        `);
+    }
+
+    console.log("Proceso de cierre de cámara completado");
+}
+
+
 function SetDialogs() {
     $.ajax({
         url: "../assets/libs/camara/RKCamara.html",
@@ -150,10 +165,10 @@ function SetDialogs() {
     });
 }
 function reiniciarCamara() {
-    if (!$strem) return;
+    if (!$stream) return;
 
     // Detener la cámara actual
-    $strem.getTracks().forEach(track => track.stop());
+    $stream.getTracks().forEach(track => track.stop());
 
     // Obtener el idcontrol y desc actuales
     const idcontrol = $("#txtcontrolid").val();
@@ -330,7 +345,7 @@ function mostrarVideo(idcontrol, desc) {
 
                 // Asignar stream
                 $video.srcObject = stream;
-                $strem = stream;
+                $stream = stream;
 
                 // Configurar interfaz
                 $("#modaltomarfotosLabel").html(desc);
@@ -404,7 +419,7 @@ function llenarSelectConDispositivosDisponibles() {
                 navigator.mediaDevices.getUserMedia(constraints)
                     .then(function (stream) {
                         $video.srcObject = stream;
-                        $strem = stream;
+                        $stream = stream;
                         $video.play();
                     })
                     .catch(function (error) {
@@ -413,8 +428,8 @@ function llenarSelectConDispositivosDisponibles() {
 
                 // Manejar cambio de dispositivo
                 $listaDeDispositivos.onchange = () => {
-                    if ($strem) {
-                        $strem.getTracks().forEach(track => track.stop());
+                    if ($stream) {
+                        $stream.getTracks().forEach(track => track.stop());
                     }
 
                     const constraints = {
@@ -428,7 +443,7 @@ function llenarSelectConDispositivosDisponibles() {
                     navigator.mediaDevices.getUserMedia(constraints)
                         .then(function (stream) {
                             $video.srcObject = stream;
-                            $strem = stream;
+                            $stream = stream;
                             $video.play();
                         })
                         .catch(function (error) {
@@ -507,7 +522,7 @@ function mostrarVideoIOS(idcontrol, desc) {
 
             // Configurar stream
             $video.srcObject = stream;
-            $strem = stream;
+            $stream = stream;
 
             // Configurar botón de captura
             $boton.onclick = function () {

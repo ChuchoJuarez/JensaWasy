@@ -57,6 +57,9 @@
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Week\Week\libs\MailKit.dll</HintPath>
     </Reference>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=9.0.0.6, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\Microsoft.Bcl.AsyncInterfaces.9.0.6\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    </Reference>
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="MimeKit, Version=2.9.0.0, Culture=neutral, PublicKeyToken=bede1c8a46c66814, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
@@ -88,6 +91,34 @@
     <Reference Include="PdfSharp, Version=1.50.4740.0, Culture=neutral, PublicKeyToken=f94615aa0424f9eb, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\Week\Week\libs\PdfSharp.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
+    </Reference>
+    <Reference Include="System.IO.Pipelines, Version=9.0.0.6, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.IO.Pipelines.9.0.6\lib\net462\System.IO.Pipelines.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Numerics.Vectors, Version=4.1.4.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Numerics.Vectors.4.5.0\lib\net46\System.Numerics.Vectors.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
+      <HintPath>packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Encodings.Web, Version=9.0.0.6, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Text.Encodings.Web.9.0.6\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Text.Json, Version=9.0.0.6, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Text.Json.9.0.6\lib\net462\System.Text.Json.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
+    </Reference>
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>packages\System.ValueTuple.4.5.0\lib\net461\System.ValueTuple.dll</HintPath>
     </Reference>
     <Reference Include="System.Web.DynamicData" />
     <Reference Include="System.Web.Entity">
@@ -129,6 +160,8 @@
     <Content Include="app\css.html" />
     <Content Include="app\dashboard.aspx" />
     <Content Include="app\DelPl.aspx" />
+    <Content Include="app\Directs.aspx" />
+    <Content Include="app\Discharges.aspx" />
     <Content Include="app\Entrada.aspx" />
     <Content Include="app\Entradas.aspx" />
     <Content Include="app\excss.html" />
@@ -140,10 +173,12 @@
     <Content Include="app\Ocs.aspx" />
     <Content Include="app\Packing.aspx" />
     <Content Include="app\Packings.aspx" />
+    <Content Include="app\Reportes.aspx" />
     <Content Include="app\salidas.aspx" />
     <Content Include="app\ScanGenerate.aspx" />
     <Content Include="app\ScanOc.aspx" />
     <Content Include="app\scripts.html" />
+    <Content Include="app\Transbordos.aspx" />
     <Content Include="app\Usuarios.aspx" />
     <Content Include="app\Visor2.html" />
     <Content Include="assets\img\account.png" />
@@ -165,6 +200,8 @@
     <Content Include="assets\js\contactos.js" />
     <Content Include="assets\js\default.js" />
     <Content Include="assets\js\dashboard.js" />
+    <Content Include="assets\js\descargas.js" />
+    <Content Include="assets\js\Directs.js" />
     <Content Include="assets\js\EscanOC.js" />
     <Content Include="assets\js\monitorgatepass.js" />
     <Content Include="assets\js\Ocs.js" />
@@ -185,6 +222,7 @@
     <Content Include="assets\js\salidas.js" />
     <Content Include="assets\js\sitemain.js" />
     <Content Include="assets\js\ticket.js" />
+    <Content Include="assets\js\transbordos.js" />
     <Content Include="assets\js\usuarios.js" />
     <Content Include="assets\js\Scaneos.js" />
     <Content Include="assets\libs\adminlte\css\adminlte.css" />
@@ -2040,9 +2078,30 @@
     <Content Include="libs\System.Web.Entity.xml" />
     <Content Include="libs\WinSCPnet.dll" />
     <Content Include="services\Jensa.asmx" />
+    <Content Include="sql\Reportes\SP_Reporte_EficienciaOperativa.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_RendimientoCliente.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_TopProductos.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_InventarioUbicacion.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_Facturacion.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_LlegadasPatio.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_OrdenesCarga.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_Salidas.sql" />
+    <Content Include="sql\Reportes\SP_Reporte_Entradas.sql" />
+    <Content Include="sql\Reportes\SP_Dashboard_IndicadoresPrincipales.sql" />
+    <Content Include="sql\SpiU_Transbordos.sql" />
+    <Content Include="sql\Sps_DataComentariosGTOT.sql" />
+    <Content Include="sql\Sps_FotosOC.sql" />
     <Content Include="sql\PDF_Factura.sql" />
+    <Content Include="sql\SPS_MonitorentradasTransbordo.sql" />
+    <Content Include="sql\SPS_MonitorentradasDirectas.sql" />
+    <Content Include="sql\spS_MonitorFacturacion.sql" />
     <Content Include="sql\spS_facturacion.sql" />
+    <Content Include="sql\SPS_MonitorDescargos.sql" />
+    <Content Include="sql\spS_CajasVacias.sql" />
     <Content Include="sql\sp_Cliente.sql" />
+    <Content Include="sql\SP_I_Descargos.sql" />
+    <Content Include="sql\sp_not_recibo_det.sql" />
+    <Content Include="sql\sp_not_recibo.sql" />
     <Content Include="sql\sp_inventarioDesalida.sql" />
     <Content Include="sql\sp_inventariovivo.sql" />
     <Content Include="sql\sp_Transfer.sql" />
@@ -2111,6 +2170,7 @@
     <Content Include="sql\spS_OCMonitor.sql" />
     <Content Include="sql\spS_DetalleOCAnidado.sql" />
     <Content Include="sql\SpiU_ChargesWms.sql" />
+    <Content Include="sql\SP_UI_FotosOC.sql" />
     <Content Include="sql\SP_UI_Facturacion.sql" />
     <Content Include="sql\SP_UI_Inventariovivo_subdivide.sql" />
     <Content Include="sql\SP_UI_InventariovivoActualiza.sql" />
@@ -2118,6 +2178,7 @@
     <Content Include="sql\SP_UI_Inventario.sql" />
     <Content Include="sql\SP_UI_Factura.sql" />
     <Content Include="sql\SP_UI_OrdenCarga.sql" />
+    <Content Include="sql\SP_UI_Comentarios.sql" />
     <Content Include="sql\SP_UI_Pallets.sql" />
     <Content Include="sql\SPS_Packings_Entrada.sql" />
     <Content Include="sql\PDF_PickList.sql" />
@@ -2175,6 +2236,20 @@
     </Compile>
     <Compile Include="app\DelPl.aspx.designer.cs">
       <DependentUpon>DelPl.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\Directs.aspx.cs">
+      <DependentUpon>Directs.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Directs.aspx.designer.cs">
+      <DependentUpon>Directs.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\Discharges.aspx.cs">
+      <DependentUpon>Discharges.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Discharges.aspx.designer.cs">
+      <DependentUpon>Discharges.aspx</DependentUpon>
     </Compile>
     <Compile Include="app\Entrada.aspx.cs">
       <DependentUpon>Entrada.aspx</DependentUpon>
@@ -2246,6 +2321,13 @@
     <Compile Include="app\Packings.aspx.designer.cs">
       <DependentUpon>Packings.aspx</DependentUpon>
     </Compile>
+    <Compile Include="app\Reportes.aspx.cs">
+      <DependentUpon>Reportes.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Reportes.aspx.designer.cs">
+      <DependentUpon>Reportes.aspx</DependentUpon>
+    </Compile>
     <Compile Include="app\salidas.aspx.cs">
       <DependentUpon>salidas.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -2266,6 +2348,13 @@
     </Compile>
     <Compile Include="app\ScanOc.aspx.designer.cs">
       <DependentUpon>ScanOc.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="app\Transbordos.aspx.cs">
+      <DependentUpon>Transbordos.aspx</DependentUpon>
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="app\Transbordos.aspx.designer.cs">
+      <DependentUpon>Transbordos.aspx</DependentUpon>
     </Compile>
     <Compile Include="app\Usuarios.aspx.cs">
       <DependentUpon>Usuarios.aspx</DependentUpon>
@@ -2466,6 +2555,9 @@
       <SubType>Component</SubType>
     </Compile>
     <Compile Include="services\Jensa.Facturacion.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="services\Jensa.Reportes.cs">
       <SubType>Component</SubType>
     </Compile>
     <None Include="Web.Debug.config">

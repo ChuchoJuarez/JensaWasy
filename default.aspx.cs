@@ -45,6 +45,7 @@ namespace TrazabilidadJansa
                                 }
                             }
                             Response.Cookies.Add(userInfo);
+                            FormsAuthentication.SetAuthCookie(txtUsername.Value, false);
                             if (User.StrCompanycode.Length > 0)
                             {
                                 Response.Redirect("app/ConfigCliente.aspx", true);

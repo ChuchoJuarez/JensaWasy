@@ -1,5 +1,6 @@
 ﻿var Seleccionados = [];
 var directOC = false;
+
 $(document).ready(function () {
     $('#pagename').html('Pick list/load plan Generator');
     ComboSelectAvanceV4("ddlclientes", "Select a customer", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cliente', 'Id', 'nom', 'Activo', '1', '');
@@ -40,16 +41,16 @@ function IniciaFechas() {
         for (var i = 0; i < Seleccionados.length; i++) {
             $("#tbodymercancia").append(
                 "<tr>" +
-                "<td></td>" +
-                "<td>" + Seleccionados[i].Id_inv + "</td>" +
-                "<td>" + Seleccionados[i].Entry + "</td>" +
-                "<td>" + Seleccionados[i]['Packlist'] + "</td>" +
-                "<td>" + Seleccionados[i]['Part no'] + "</td>" +
-                "<td>" + Seleccionados[i]['Description'] + "</td>" +
-                "<td>" + Seleccionados[i]['Serial'] + "</td>" +
-                "<td><input type='number' data-inicial='" + Seleccionados[i]['Quantity Available'] + "' class='form-control text-primary font-weight-bolder' value='" + Seleccionados[i]['Quantity Available'] + "'/></td>" +
-                "<td>" + Seleccionados[i]['Unit'] + "</td>" +
-                "<td></td>" +
+                "<td class='text-center'></td>" +
+                "<td class='text-center'>" + Seleccionados[i].Id_inv + "</td>" +
+                "<td class='text-center'>" + Seleccionados[i].Entry + "</td>" +
+                "<td class='text-center'>" + Seleccionados[i]['Packlist'] + "</td>" +
+                "<td class='text-center'>" + Seleccionados[i]['Part no'] + "</td>" +
+                "<td class='text-center'>" + Seleccionados[i]['Description'] + "</td>" +
+                "<td class='text-center'>" + Seleccionados[i]['Serial'] + "</td>" +
+                "<td class='text-center'><input type='number' data-inicial='" + Seleccionados[i]['Quantity Available'] + "' class='form-control text-primary font-weight-bolder' value='" + Seleccionados[i]['Quantity Available'] + "'/></td>" +
+                "<td class='text-center'>" + Seleccionados[i]['Unit'] + "</td>" +
+                "<td class='text-center'></td>" +
                 "</tr>"
             );
         }
@@ -59,7 +60,7 @@ function IniciaFechas() {
     $("#btnGenpcik2").click(function () {
         $('#divchkdrect').css('display', 'none');
         $("#chkDirect").prop('checked', true);
-        $("#txtheaderc").html('Select');
+        $("#txtheaderc").html('<input type="checkbox" id="selectAllMercancia" class="form-check-input text-center" style="margin-left: auto; vertical-align: top; ">');
         $("#subdivision").html('Subdivide');
         if (datatableVariable == undefined) {
             MensajeToast("Atention", "Please load a inventory", "error");
@@ -125,7 +126,7 @@ function IniciaFechas() {
             });
 
             // 5. Generar las filas (sin AJAX redundante)
-            console.log(seleccionadosOrdenados)
+           // console.log(seleccionadosOrdenados)
             for (const item of seleccionadosOrdenados) {
                 const key = `${item.Entry}_${item['Part no']}`;
                 const grupo = grupos[key];
@@ -133,11 +134,10 @@ function IniciaFechas() {
                 for (let j = 1; j <= parseInt(item['Arrival Qty']); j++) {
                     const currentCounter = grupo.start + j - 1;
                     const totalGlobal = globalCounter - 1;
+                 //   console.log(currentCounter, totalGlobal)
                     let Subdivision = item.Subdivided == 0 ? '' : '-' + item.Subdivided;
                     const entryFormateado =
-                        item.Entry +
-                        addZero(currentCounter) +
-                        addZero(totalGlobal) + Subdivision;
+                        item.Entry+ Subdivision;
                     // Verificamos si existe en resultadosAjax
                     const existeEnAjax = resultadosAjax[item.Entry]?.some(
                         obj => obj.no_pallet === entryFormateado
@@ -145,20 +145,20 @@ function IniciaFechas() {
 
                     const fila = $(
                         `<tr id='row${currentCounter}' ${existeEnAjax ? 'style="background-color: #e8f5e9;"' : ''}>
-        <td>
+        <td class='text-center'>
             <div class='form-check'>
-                ${existeEnAjax ? '' : `<input id='chkc${currentCounter}' type='checkbox' class='form-check-input chk-selector' value='${currentCounter}' ${existeEnAjax ? 'disabled checked' : ''}/>`}
+                ${existeEnAjax ? '' : `<input id='chkc${currentCounter}' type='checkbox' class='form-check-input row-checkbox-mercancia chk-selector' value='${currentCounter}' ${existeEnAjax ? 'disabled checked' : ''}/>`}
             </div>
         </td>
-        <td>${item.Id_inv}</td>
-        <td>${entryFormateado}</td>
-        <td>${item.Packlist}</td>
-        <td>${item['Part no']}</td>
-        <td>${item.Description}</td>
-        <td>${item.Serial}</td>
-        <td>${currentCounter}/${totalGlobal}</td>
-        <td>${item.Unit}</td>
-        <td>
+        <td class='text-center'>${item.Id_inv}</td>
+        <td class='text-center'>${entryFormateado}</td>
+        <td class='text-center'>${item.Packlist}</td>
+        <td class='text-center'>${item['Part no']}</td>
+        <td class='text-center'>${item.Description}</td>
+        <td class='text-center'>${item.Serial}</td>
+        <td class='text-center'>${currentCounter}/${totalGlobal}</td>
+        <td class='text-center'>${item.Unit}</td>
+        <td class='text-center'>
             <div>
                 ${existeEnAjax ? '' : `<button id='btnsub${currentCounter}' type='button' class='btn btn-warning btn-divide' disabled><span class='fas fa-plus'></span></button>`}
             </div>
@@ -180,7 +180,7 @@ function IniciaFechas() {
                     <label>Unidad: ${item.Ubulto}</label>
                 </div>
                 <div class='col-md-3'>
-                    <button id='btnGuardar${currentCounter}' type='button' class='btn btn-success' onclick='Subvidir(${currentCounter})'>Guardar</button>
+                    <button id='btnGuardar${currentCounter}' type='button' class='btn btn-success' onclick='Subvidir(${currentCounter})'>Save/button>
                 </div>
             </div>
         </td>
@@ -230,9 +230,31 @@ function IniciaFechas() {
             $("#ModalCierrePick").modal('show');
             directOC = true;
         })();
+
     });
 
 }
+// Reemplaza el evento actual de selectAllMercancia con esto:
+$(document).on('change', '#selectAllMercancia', function () {
+    var isChecked = $(this).prop('checked');
+
+    // Seleccionar/deseleccionar todos los checkboxes
+    $('.row-checkbox-mercancia').prop('checked', isChecked);
+
+    // Colorear o quitar color de TODAS las filas
+    $('.row-checkbox-mercancia').each(function () {
+        var checkboxId = $(this).attr('id');
+        if (checkboxId) {
+            var rowNumber = checkboxId.replace('chkc', '');
+            $('#row' + rowNumber).css('background-color', isChecked ? '#fff3cd' : '');
+        }
+    });
+
+    // Habilitar/deshabilitar todos los botones de división
+    $('.btn-divide').prop('disabled', !isChecked);
+});
+
+
 function Subvidir(counter) {
     const cantidadInput = $(`#cantidad${counter}`);
     const cantidadBultoLabel = $(`#cantidadbultoo${counter}`);
@@ -330,6 +352,9 @@ function LimpiarModal() {
 
 }
 function GenerarPick() {
+    $("#btncierra1").prop("disabled", true);
+    $("#btnGuardar").prop("disabled", true);
+    $("#btncierra2").prop("disabled", true);
     let consigna = $("#txtConsigna").val() == null ? "-1" : $("#txtConsigna").val();
     let carrier = $("#txtCarrier").val() == null ? "-1" : $("#txtCarrier").val();
     if (consigna == '-1') {
@@ -366,12 +391,15 @@ function GenerarPick() {
         DRIVER: $("#txtDriver").val(),
         CAPTURA_FINALIZADA: 0,
         REFERENCIAS: $("#txtReferenciaS").val(),
-        Detalle: GetDataMercancia(),
+        Detalle: GetDataMercanciaSimple(),
         Directa: directOC ? directOC : $("#chkDirect").is(':checked')
     };
 
     if (Salida.Detalle.length == 0) {
         MensajeToast("ERROR", 'Pickin/OC can not be empty, please add a bundle', 'error');
+        $("#btncierra1").prop("disabled", false);
+        $("#btnGuardar").prop("disabled", false);
+        $("#btncierra2").prop("disabled", false);
         return;
     }
     var data = { datos: JSON.stringify(Salida) };
@@ -383,7 +411,11 @@ function GenerarPick() {
                 CargarListado();
                 Seleccionados = [];
                 $("#ModalCierrePick").modal('hide');
+                $("#btncierra1").prop("disabled", false);
+                $("#btnGuardar").prop("disabled", false);
+                $("#btncierra2").prop("disabled", false);
                 directOC = false;
+
                 MensajeToast("Success", respuesta[0].Descripcion, 'success');
             } else {
                 MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
@@ -393,115 +425,323 @@ function GenerarPick() {
     });
 }
 
+/**
+ * Selecciona/Deselecciona todos los ítems (para OC directa)
+ */
+function toggleSelectAll() {
+    const $selectAll = $('#selectAllMain');
+    const isChecked = $selectAll.is(':checked');
 
-function GetDataMercancia() {
-    var ArrayMercancia = [];
-    var table = $('#tblMerchandise').DataTable();
-    var error = false;
-    var rowIndex = 0; // Contador para ConsecutivoOC cuando directOC es false
+    $('.chk-selector').prop('checked', isChecked)
+        .closest('tr').toggleClass('selected-row', isChecked);
+}
 
-    table.rows().every(function (rowIdx) {
-        var data = this.data();
-        var rowNode = this.node();
+/**
+ * Valida las cantidades antes de enviar (para pick estándar)
+ */
+function validateQuantities() {
+    let isValid = true;
 
-        // Cuando directOC es true, verificar el checkbox
-        if (directOC) {
-            var checkbox = $(rowNode).find('input[type="checkbox"]');
-            // Si el checkbox no está marcado, saltar esta fila
-            if (!checkbox.is(':checked')) {
-                return true; // Continuar con la siguiente fila
-            }
+    $('.quantity-input').each(function () {
+        const $input = $(this);
+        const value = parseFloat($input.val()) || 0;
+        const max = parseFloat($input.data('inicial')) || 0;
 
-            var checkboxValue = parseInt(checkbox.val()) || 0;
-            var cantidadSalida = 1;
-            var maxDisponible = 1;
-
-            ArrayMercancia.push({
-                ID: 0,
-                ID_INV: data[1],
-                UserAdd: datosSesion.ID,
-                Bodega: 1,
-                no_controle: data[2],
-                Packlist: data[3],
-                no_parte: data[4],
-                descripcion: data[5],
-                Serie: data[6],
-                Cantidad_Salida: cantidadSalida,
-                unidad: 0,
-                Peso: 0,
-                Seccion: 1,
-                numero_referencia: "",
-                cantidad_bulto: 0,
-                unidad_bulto: 0,
-                LOTE_TARIMA: 0,
-                LOTE_CLIENTE: 0,
-                LOTE: 0,
-                TARIMA: 0,
-                PACKLIST: "",
-                DirectaOC: directOC,
-                ConsecutivoOC: checkboxValue // Usar el valor del checkbox
-            });
-
-            return true; // Continuar con la siguiente fila
-        }
-        else {
-            // Código original para cuando directOC es false
-            var cantidadSalida = 1;
-            var maxDisponible = 1;
-            var input = $(rowNode).find('td:eq(7) input');
-
-            if (input.length) {
-                cantidadSalida = parseFloat(input.val()) || 0;
-                maxDisponible = parseFloat(input.attr('data-inicial')) || 0;
-            }
-
-            // Validación
-            if (cantidadSalida > maxDisponible) {
-                MensajeToast("ERROR", `The output quantity cannot exceed ${maxDisponible} the available quantity.`, 'error');
-                input.focus().css('border', '2px solid red');
-                error = true;
-                return false; // Detiene la ejecución
-            }
-
-            ArrayMercancia.push({
-                ID: 0,
-                ID_INV: data[0],
-                UserAdd: datosSesion.ID,
-                Bodega: 1,
-                no_controle: data[0],
-                Packlist: data[1],
-                no_parte: data[2],
-                descripcion: data[3],
-                Serie: data[4],
-                Cantidad_Salida: cantidadSalida,
-                unidad: 0,
-                Peso: 0,
-                Seccion: 1,
-                numero_referencia: "",
-                cantidad_bulto: 0,
-                unidad_bulto: 0,
-                LOTE_TARIMA: 0,
-                LOTE_CLIENTE: 0,
-                LOTE: 0,
-                TARIMA: 0,
-                PACKLIST: "",
-                DirectaOC: directOC,
-                ConsecutivoOC: (++rowIndex) // Incrementar el contador
-            });
-
-            return true; // Continuar con la siguiente fila
+        if (value > max) {
+            $input.addClass('is-invalid');
+            isValid = false;
+        } else {
+            $input.removeClass('is-invalid');
         }
     });
 
-    if (error) {
-        ArrayMercancia = []; // Limpia el array si hay error
+    return isValid;
+}
+
+/**
+ * Maneja el evento de generación
+ */
+function handleGenerate() {
+    if (directOC) {
+        // Validar que al menos un item esté seleccionado
+        if ($('.chk-selector:checked').length === 0) {
+            MensajeToast("Advertencia", "Selecciona al menos un ítem", 'warning');
+            return;
+        }
+    } else {
+        // Validar cantidades
+        if (!validateQuantities()) {
+            MensajeToast("Error", "Revisa las cantidades ingresadas", 'error');
+            return;
+        }
+    }
+
+    const mercanciaData = GetDataMercanciaSimple();
+    if (mercanciaData) {
+        // Proceder con el envío de los datos
+        console.log("Datos a enviar:", mercanciaData);
+        // ... tu lógica para enviar los datos ...
+    }
+}
+
+function GetDataMercancia() {
+    var ArrayMercancia = [];
+    var error = false;
+    var rowIndex = 0;
+
+    try {
+        var configTblMerchandise = [{
+            targets: [0], // Columna de selección
+            orderable: false,
+            className: 'select-checkbox'
+        }, {
+            targets: [1,2,3,4,5,6,7,8,9], // ID_INV
+            visible: true
+        }
+        ];
+
+        var table = $('#tblMerchandise').DataTable({
+            columns: [
+                { data: null, defaultContent: '' }, // Columna de checkbox
+                { data: 'Id_inv' },
+                { data: 'Entry' },
+                { data: 'Packlist' },
+                { data: 'Part no' },
+                { data: 'Description' },
+                { data: 'Serial' },
+                { data: 'Qty Avalaible' },
+                { data: 'Unit' },
+                { data: 'Subdivide' },
+            ],
+            columnDefs: configTblMerchandise,
+            // ... otras opciones
+        });
+        if (!table) {
+            console.error("DataTable no está inicializada");
+            return false;
+        }
+
+        table.rows().every(function (rowIdx) {
+            try {
+                var rowData = this.data();
+                var rowNode = this.node();
+
+                if (!rowData || !rowNode) {
+                    console.warn("Fila sin datos válidos", rowIdx);
+                    return true; // Continuar con siguiente fila
+                }
+
+                // Cuando directOC es true
+                if (directOC) {
+                    var checkbox = $(rowNode).find('input[type="checkbox"]');
+                    if (!checkbox.length || !checkbox.is(':checked')) {
+                        return true;
+                    }
+
+                    // Validar estructura de datos esperada
+                    if (typeof rowData !== 'object') {
+                        console.error("Estructura de datos inesperada", rowData);
+                        return true;
+                    }
+
+                    // Usar nombres de propiedades en lugar de índices
+                    ArrayMercancia.push({
+                        ID: 0,
+                        ID_INV: rowData.Id_inv || '',
+                        UserAdd: datosSesion.ID,
+                        Bodega: 1,
+                        no_controle: rowData.Entry || '',
+                        Packlist: rowData.Packlist || '',
+                        no_parte: rowData['Part no'] || '',
+                        descripcion: rowData.Description || '',
+                        Serie: rowData.Serial || '',
+                        Cantidad_Salida: 1,
+                        unidad: 0,
+                        Peso: 0,
+                        Seccion: 1,
+                        numero_referencia: "",
+                        cantidad_bulto: 0,
+                        unidad_bulto: 0,
+                        LOTE_TARIMA: 0,
+                        LOTE_CLIENTE: 0,
+                        LOTE: 0,
+                        TARIMA: 0,
+                        PACKLIST: "",
+                        DirectaOC: directOC,
+                        ConsecutivoOC: parseInt(checkbox.val()) || 0
+                    });
+                }
+                // Cuando directOC es false
+                else {
+                    var input = $(rowNode).find('td:eq(7) input');
+                    var cantidadSalida = input.length ? parseFloat(input.val()) || 0 : 0;
+                    var maxDisponible = input.length ? parseFloat(input.attr('data-inicial')) || 0 : 0;
+
+                    if (cantidadSalida > maxDisponible) {
+                        MensajeToast("ERROR", `The output quantity cannot exceed ${maxDisponible} the available quantity.`, 'error');
+                        input.focus().css('border', '2px solid red');
+                        error = true;
+                        return false;
+                    }
+
+                    ArrayMercancia.push({
+                        ID: 0,
+                        ID_INV: rowData.Id_inv || '',
+                        UserAdd: datosSesion.ID,
+                        Bodega: 1,
+                        no_controle: rowData.Id_inv || '',
+                        Packlist: rowData.Packlist || '',
+                        no_parte: rowData['Part no'] || '',
+                        descripcion: rowData.Description || '',
+                        Serie: rowData.Serial || '',
+                        Cantidad_Salida: cantidadSalida,
+                        unidad: 0,
+                        Peso: 0,
+                        Seccion: 1,
+                        numero_referencia: "",
+                        cantidad_bulto: 0,
+                        unidad_bulto: 0,
+                        LOTE_TARIMA: 0,
+                        LOTE_CLIENTE: 0,
+                        LOTE: 0,
+                        TARIMA: 0,
+                        PACKLIST: "",
+                        DirectaOC: directOC,
+                        ConsecutivoOC: (++rowIndex)
+                    });
+                }
+                return true;
+            } catch (e) {
+                console.error("Error procesando fila", rowIdx, e);
+                return true;
+            }
+        });
+    } catch (e) {
+        console.error("Error general en GetDataMercancia", e);
         return false;
     }
 
-    return ArrayMercancia;
+    return error ? false : ArrayMercancia;
 }
 
+/**
+ * Obtiene los datos de mercancía seleccionada sin usar DataTables
+ * @returns {Array|boolean} Array de objetos con los datos seleccionados o false si hay error
+ */
+function GetDataMercanciaSimple() {
+    const selectedData = [];
+    let hasError = false;
+    let rowIndex = 0;
 
+    // Recorrer todas las filas de la tabla
+    $('#tblMerchandise tbody tr').each(function () {
+        const $row = $(this);
+        const rowId = $row.attr('id') ? $row.attr('id').replace('row', '') : '';
+
+        // Para el caso de OC directa (con checkboxes)
+        if (directOC) {
+            const $checkbox = $row.find('.chk-selector');
+
+            // Solo procesar ítems seleccionados
+            if (!$checkbox.length || !$checkbox.is(':checked')) {
+                return true; // Continuar con siguiente fila
+            }
+
+            // Obtener datos de la fila
+            const rowData = {
+                Id_inv: $row.find('td:eq(1)').text().trim(),
+                Entry: $row.find('td:eq(2)').text().trim(),
+                Packlist: $row.find('td:eq(3)').text().trim(),
+                'Part no': $row.find('td:eq(4)').text().trim(),
+                Description: $row.find('td:eq(5)').text().trim(),
+                Serial: $row.find('td:eq(6)').text().trim()
+            };
+
+            // Validar datos mínimos
+            if (!rowData.Id_inv || !rowData.Entry) {
+                console.warn('Fila con datos incompletos', rowId, rowData);
+                return true;
+            }
+
+            selectedData.push({
+                ID: 0,
+                ID_INV: rowData.Id_inv,
+                UserAdd: datosSesion.ID,
+                Bodega: 1,
+                no_controle: rowData.Entry,
+                Packlist: rowData.Packlist,
+                no_parte: rowData['Part no'],
+                descripcion: rowData.Description,
+                Serie: rowData.Serial,
+                Cantidad_Salida: 1,
+                unidad: 0,
+                Peso: 0,
+                Seccion: 1,
+                numero_referencia: "",
+                cantidad_bulto: 0,
+                unidad_bulto: 0,
+                LOTE_TARIMA: 0,
+                LOTE_CLIENTE: 0,
+                LOTE: 0,
+                TARIMA: 0,
+                PACKLIST: "",
+                DirectaOC: true,
+                ConsecutivoOC: parseInt($checkbox.val()) || 0
+            });
+        }
+        // Para el caso estándar (con inputs de cantidad)
+        else {
+            const $input = $row.find('.quantity-input');
+            const cantidadSalida = $input.length ? parseFloat($input.val()) || 0 : 0;
+            const maxDisponible = $input.length ? parseFloat($input.data('inicial')) || 0 : 0;
+
+            // Validar cantidad
+            if (cantidadSalida > maxDisponible) {
+                MensajeToast("ERROR", `La cantidad (${cantidadSalida}) no puede exceder ${maxDisponible}`, 'error');
+                $input.focus().addClass('is-invalid');
+                hasError = true;
+                return false; // Detener el each
+            }
+
+            // Obtener datos de la fila
+            const rowData = {
+                Id_inv: $row.find('td:eq(1)').text().trim(),
+                Packlist: $row.find('td:eq(3)').text().trim(),
+                'Part no': $row.find('td:eq(4)').text().trim(),
+                Description: $row.find('td:eq(5)').text().trim(),
+                Serial: $row.find('td:eq(6)').text().trim()
+            };
+
+            selectedData.push({
+                ID: 0,
+                ID_INV: rowData.Id_inv,
+                UserAdd: datosSesion.ID,
+                Bodega: 1,
+                no_controle: rowData.Id_inv,
+                Packlist: rowData.Packlist,
+                no_parte: rowData['Part no'],
+                descripcion: rowData.Description,
+                Serie: rowData.Serial,
+                Cantidad_Salida: cantidadSalida,
+                unidad: 0,
+                Peso: 0,
+                Seccion: 1,
+                numero_referencia: "",
+                cantidad_bulto: 0,
+                unidad_bulto: 0,
+                LOTE_TARIMA: 0,
+                LOTE_CLIENTE: 0,
+                LOTE: 0,
+                TARIMA: 0,
+                PACKLIST: "",
+                DirectaOC: false,
+                ConsecutivoOC: ++rowIndex
+            });
+        }
+    });
+
+    return hasError ? false : selectedData;
+}
 function cargardatoscliente() {
     /* ComboSelectAvanceV4("txtConsigna", "Select a conssinge", '-1',
          '../services/Jensa.asmx/CargarCatalogo', 'ConsignatariosBodega',
@@ -512,8 +752,9 @@ function CargarListado() {
     ConfigTblColumns = [
         {
             orderable: false,
-            className: 'select-checkbox',
-            targets: 0
+            className: ' text-center',
+            targets: 0,
+            title:' <input type="checkbox" id="selectAll" class="form-check-input text-center" style=" transform: scale(1.5); margin-left: auto; vertical-align: top; " />'
         },
         {
             "targets": [17,18,19,20,21,22],
@@ -571,11 +812,12 @@ function CargarListado() {
         Type: 1
     };
     CargarTablaGenericaV4Fx(JSON.stringify(data), 'tblmonen',
-        '../services/Jensa.asmx/InventarioPickin', ConfigTblColumns, true, true, false, 'encabezadomonen', 'multi');
+        '../services/Jensa.asmx/InventarioPickin', ConfigTblColumns, true, false, false, 'encabezadomonen', 'multi');
 
 
 }
 function SetData(Row) {
+
     Seleccionados.push(Row);
 }
 function DelData(Row) {

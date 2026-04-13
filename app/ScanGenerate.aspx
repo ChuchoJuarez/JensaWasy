@@ -46,7 +46,7 @@
                     <div class="row">
                         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                             <div class="table-responsive">
-                                <table id="tblMerchandise" class="table cell-border  table-sm table-reflow table-condensed" style="width: 100%;">
+                                <table id="tblMerchandise" class="table  modern-table cell-border  table-sm table-reflow table-condensed" style="width: 100%;">
                                     <thead id="encabezadoreporte"></thead>
                                     <tbody></tbody>
                                 </table>

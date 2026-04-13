@@ -52,7 +52,16 @@ ISNULL(TRY_CONVERT(varchar(23), oc.Fecha_salida_real, 120), '') AS 'Real Date',
 ISNULL(TRY_CONVERT(varchar(23), oc.Fecha_salida_real, 108), '') AS 'Real Time',
 	 '<button type="button" class="btn btn-outline-info" 
 	  onclick="PrintControlLabel('+convert(varchar(10),OC.Id)+')">
-	  <span class="fas fa-qrcode"></span></button>'  as 'Folder Label'
+	  <span class="fas fa-qrcode"></span></button>'  as 'Folder Label',
+	  case when ( isnull(OC.Activa,0) = 0 and OC.Despachada=0 )
+	  then
+		'<button type="button" class="btn btn-outline-warning" 
+	  onclick="OPJas('+convert(varchar(10),OC.Id)+','+convert(varchar(10),OC.Bodega)+',4)">
+	  <span class="fas fa-camera text-warning"></span></button>' 
+	  else ''
+	  end as 'Photos',
+	  (select referencia_cliente from entrada where control = 
+(select top 1 no_control from inventariovivo where  no_controlS =SALIDA.no_control)) as 'RB Reference'
 	FROM  OrdenesDeCarga OC 
 	LEFT JOIN CLIENTE C ON C.id = OC.Cliente
 	LEFT JOIN Transfer T ON T.traClave = OC.Carrier	

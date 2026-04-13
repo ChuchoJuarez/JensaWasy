@@ -42,7 +42,8 @@ CREATE PROCEDURE sp_inventariovivo
     @CANTIDAD_RENTENCION INT = NULL,
     @LOTE VARCHAR(20) = NULL,
     @HAZMAT_CODE VARCHAR(20) = NULL,
-    @PARTEID INT = NULL
+    @PARTEID INT = NULL,
+    @ConsecutivoEntrada int = null
 )
 WITH ENCRYPTION
 AS
@@ -60,7 +61,7 @@ BEGIN TRY
             no_parte_c, rma, Packlist, Cliente, cantidad_bulto, unidad_bulto,
             Damage, HAZMAT, STATUS, EXPIRATIONDATE, cantidad_retencion,
             codigo_retencion, lote_tarima, temperature, lote_cliente, CANTIDAD_RENTENCION,
-            LOTE, HAZMAT_CODE, ParteId, rack,Cantidad_bulto_original
+            LOTE, HAZMAT_CODE, ParteId, rack,Cantidad_bulto_original,ConsecutivoEntrada
         )
         VALUES (
             @no_control, @bodega, @serie, @no_parte, @descripcion, @numero_referencia,
@@ -69,7 +70,7 @@ BEGIN TRY
             @no_parte_c, @rma, @Packlist, @Cliente, @cantidad_bulto, @unidad_bulto,
             @Damage, @HAZMAT, @STATUS, @EXPIRATIONDATE, @cantidad_retencion,
             @codigo_retencion, @lote_tarima, @temperature, @lote_cliente, @CANTIDAD_RENTENCION,
-            @LOTE, @HAZMAT_CODE, @PARTEID, @rack, @cantidad_bulto
+            @LOTE, @HAZMAT_CODE, @PARTEID, @rack, @cantidad_bulto, @ConsecutivoEntrada
         );
 
          SELECT @ID = SCOPE_IDENTITY();
@@ -114,8 +115,8 @@ BEGIN TRY
             LOTE = @LOTE,
             HAZMAT_CODE = @HAZMAT_CODE,
             rack = @rack,
-            PARTEID = @PARTEID
-              Cantidad_bulto_original = @cantidad_bulto
+            PARTEID = @PARTEID,
+            Cantidad_bulto_original = @cantidad_bulto
         WHERE ID = @ID;
        SELECT 1 AS Exito, CONVERT(VARCHAR(10),@ID) +'-'+ @no_control+ '-Updated entry detail successfully' AS Descripcion;
     END
@@ -123,6 +124,7 @@ BEGIN TRY
     BEGIN
         DELETE FROM inventariovivo
         WHERE ID = @ID;
+               SELECT 1 AS Exito, CONVERT(VARCHAR(10),@ID) +'-'+ @no_control+ '-Deleted entry detail successfully' AS Descripcion;
     END
     ELSE IF @Accion = 'SELECT'
     BEGIN

@@ -9,7 +9,8 @@ namespace TrazabilidadJansa.clases
 {
     public class PDF_FacturaModerno
     {
-        public static string GenerarFactura(string nombreArchivo, string bodega, DataTable dtFactura)
+        public static string GenerarFactura(string nombreArchivo,
+            string bodega, DataTable dtFactura, string TipoUser)
         {
             // Configuración del documento
             Document document = new Document(PageSize.LETTER, 40f, 40f, 80f, 40f);
@@ -30,11 +31,11 @@ namespace TrazabilidadJansa.clases
             BaseColor accentColor = new BaseColor(52, 152, 219);
             BaseColor groupColor = new BaseColor(70, 130, 180);
 
-           
+
 
             PdfPTable headerTable = new PdfPTable(1);
             headerTable.WidthPercentage = 100;
-            PdfPCell titleCell = new PdfPCell(new Paragraph("INVOICE", titleFont));
+            PdfPCell titleCell = new PdfPCell(new Paragraph("PRE-INVOICE", titleFont));
             titleCell.Border = Rectangle.NO_BORDER;
             titleCell.HorizontalAlignment = Element.ALIGN_CENTER;
             titleCell.PaddingBottom = 15f;
@@ -57,7 +58,7 @@ namespace TrazabilidadJansa.clases
             invoiceInfo.WidthPercentage = 100;
             invoiceInfo.SetWidths(new float[] { 30f, 70f });
 
-            AddInfoRow(invoiceInfo, "INVOICE NO:", dtFactura.Rows[0]["Folio"].ToString(), headerFont, normalFont);
+            AddInfoRow(invoiceInfo, "NO:", dtFactura.Rows[0]["Folio"].ToString(), headerFont, normalFont);
             AddInfoRow(invoiceInfo, "DATE:", dtFactura.Rows[0]["FechaFactura"].ToString(), headerFont, normalFont);
             AddInfoRow(invoiceInfo, "REF:", dtFactura.Rows[0]["Referencia"].ToString(), headerFont, normalFont);
             invoiceInfoCell.AddElement(invoiceInfo);
@@ -76,8 +77,8 @@ namespace TrazabilidadJansa.clases
 
             PdfPCell clientDataCell = new PdfPCell(new Paragraph(
                 dtFactura.Rows[0]["Nom"].ToString().ToUpper() + "\n" +
-                dtFactura.Rows[0]["ClientAddress"].ToString() + "\n" +
-                "RFC/TAXID: " + dtFactura.Rows[0]["RFC"].ToString(), normalFont));
+                dtFactura.Rows[0]["ClientAddress"].ToString().ToUpper() + "\n" +
+                "RFC/TAXID: " + dtFactura.Rows[0]["RFC"].ToString().ToUpper(), normalFont));
             clientDataCell.Border = Rectangle.NO_BORDER;
             clientInfo.AddCell(clientDataCell);
 
@@ -91,21 +92,39 @@ namespace TrazabilidadJansa.clases
                 .OrderBy(g => g.Key);
 
             // Tabla de detalles agrupados
-            PdfPTable detailsTable = new PdfPTable(4);
+            PdfPTable detailsTable;
+
+            if (TipoUser != "1")
+            {
+                detailsTable = new PdfPTable(4);
+                detailsTable.SetWidths(new float[] { 50f, 15f, 15f, 20f });
+            }
+            else
+            {
+                detailsTable = new PdfPTable(2);
+                detailsTable.SetWidths(new float[] { 85f, 15f }); // Ajusta estos valores según necesites
+            }
             detailsTable.WidthPercentage = 100;
-            detailsTable.SetWidths(new float[] { 50f, 15f, 15f, 20f });
 
 
             decimal totalFactura = 0;
-
+            int Movimientos = 0;
             foreach (var group in groupedData)
             {
                 // Agregar fila de grupo (Control)
-                    bool isFirstInGroup = true;
+                bool isFirstInGroup = true;
                 PdfPCell groupCell = new PdfPCell(new Paragraph("CONTROL: " + group.Key, groupFont));
                 groupCell.BackgroundColor = groupColor;
-                groupCell.Colspan = 4;
-                groupCell.Padding = 5f;
+                if (TipoUser != "1")
+                {
+                    groupCell.Colspan = 4;
+                }
+                else
+                {
+                    groupCell.Colspan = 2;
+                }
+
+                    groupCell.Padding = 5f;
                 detailsTable.AddCell(groupCell);
                 BaseColor bgColorh = (detailsTable.Rows.Count % 2 == 0) ?
                      new BaseColor(248, 248, 248) : BaseColor.WHITE;
@@ -114,14 +133,17 @@ namespace TrazabilidadJansa.clases
 
                 AddTableHeaderCell(detailsTable, "QTY",
                     groupColor);
+                if (TipoUser != "1")
+                {
+                    AddTableHeaderCell(detailsTable, "RATE",
+                   groupColor);
 
-                AddTableHeaderCell(detailsTable, "RATE",
-                     groupColor);
+                    AddTableHeaderCell(detailsTable, "AMOUNT",
+                         groupColor);
+                }
 
-                AddTableHeaderCell(detailsTable, "AMOUNT",
-                     groupColor);
-              
-            
+
+
                 int itemCount = group.Count();
                 int currentItem = 0;
                 // Agregar items del grupo
@@ -139,14 +161,16 @@ namespace TrazabilidadJansa.clases
 
                     AddTableContentCell(detailsTable, row["Cantidad"].ToString(),
                         Element.ALIGN_CENTER, bgColor, isLastInGroup);
-
-                    AddTableContentCell(detailsTable, "$" + decimal.Parse(row["PrecioU"].ToString()).ToString("N2"),
+                    if (TipoUser != "1")
+                    {
+                        AddTableContentCell(detailsTable, "$" + decimal.Parse(row["PrecioU"].ToString()).ToString("N2"),
                         Element.ALIGN_RIGHT, bgColor, isLastInGroup);
 
-                    AddTableContentCell(detailsTable, "$" + decimal.Parse(row["Total"].ToString()).ToString("N2"),
-                        Element.ALIGN_RIGHT, bgColor, isLastInGroup);
-
+                        AddTableContentCell(detailsTable, "$" + decimal.Parse(row["Total"].ToString()).ToString("N2"),
+                            Element.ALIGN_RIGHT, bgColor, isLastInGroup);
+                    }
                     totalFactura += decimal.Parse(row["Total"].ToString());
+                    Movimientos++;
                 }
             }
 
@@ -158,48 +182,64 @@ namespace TrazabilidadJansa.clases
             totalTable.HorizontalAlignment = Element.ALIGN_RIGHT;
             totalTable.SetWidths(new float[] { 70f, 30f });
 
-            PdfPCell totalLabelCell = new PdfPCell(new Paragraph("Total Billing", accentFont));
-            totalLabelCell.Border = Rectangle.NO_BORDER;
-            totalLabelCell.HorizontalAlignment = Element.ALIGN_RIGHT;
-            totalLabelCell.Padding = 5f;
-            totalTable.AddCell(totalLabelCell);
+            if (TipoUser != "1")
+            {
+                PdfPCell totalLabelCell = new PdfPCell(new Paragraph("Total Billing", accentFont));
+                totalLabelCell.Border = Rectangle.NO_BORDER;
+                totalLabelCell.HorizontalAlignment = Element.ALIGN_RIGHT;
+                totalLabelCell.Padding = 5f;
+                totalTable.AddCell(totalLabelCell);
+            }
+;
 
-            PdfPCell totalValueCell = new PdfPCell(new Paragraph("$" + totalFactura.ToString("N2")+ " USD", totalFont));
+            PdfPCell totalValueCell = new PdfPCell(new Paragraph("$" + totalFactura.ToString("N2") + " USD", totalFont));
             totalValueCell.Border = Rectangle.NO_BORDER;
             totalValueCell.HorizontalAlignment = Element.ALIGN_RIGHT;
             totalValueCell.Padding = 5f;
             totalTable.AddCell(totalValueCell);
 
+            PdfPCell totalMLabelCell = new PdfPCell(new Paragraph("Total Movements", accentFont));
+            totalMLabelCell.Border = Rectangle.NO_BORDER;
+            totalMLabelCell.HorizontalAlignment = Element.ALIGN_RIGHT;
+            totalMLabelCell.Padding = 5f;
+            totalTable.AddCell(totalMLabelCell);
+
+            PdfPCell totalMValueCell = new PdfPCell(new Paragraph(Movimientos.ToString(), totalFont));
+            totalMValueCell.Border = Rectangle.NO_BORDER;
+            totalMValueCell.HorizontalAlignment = Element.ALIGN_RIGHT;
+            totalMValueCell.Padding = 5f;
+            totalTable.AddCell(totalMValueCell);
+
             document.Add(totalTable);
 
-          /*  // Términos y condiciones
-            Paragraph termsTitle = new Paragraph("TERMS AND CONDITIONS", headerFont);
-            termsTitle.SpacingBefore = 15f;
-            document.Add(termsTitle);
+            /*  // Términos y condiciones
+              Paragraph termsTitle = new Paragraph("TERMS AND CONDITIONS", headerFont);
+              termsTitle.SpacingBefore = 15f;
+              document.Add(termsTitle);
 
-            Paragraph termsContent = new Paragraph(
-                "If you are the importer of record, payment to the broker will not relieve your of liability for " +
-                "customs charges (duties, taxes, or other debts) in the event the charges are not paid by the broker. " +
-                "Therefore, if you pay by check, customs charges may be paid with a separate check payable to the " +
-                "U.S. Customs and Border Protection which will be delivered to CBP by the broker.\n\n" +
-                "IMPORTER MUST FURNISH MISSING DOCUMENTS WITHIN THE PERIOD OF TIME AS REQUIRED BY CUSTOMS " +
-                "REGULATION TO AVOID CUSTOMS PENALTIES.\n\n" +
-                "The conditions require payment within 5 days. Late payments are subject to 1.5% per month interest " +
-                "plus collection costs and attorneys fees. Payment of this invoice represents cash outlay, duty paid upon receipt.",
-                FontFactory.GetFont("Arial", 8, Font.NORMAL, new BaseColor(100, 100, 100)));
-            termsContent.SpacingAfter = 15f;
-            document.Add(termsContent);
+              Paragraph termsContent = new Paragraph(
+                  "If you are the importer of record, payment to the broker will not relieve your of liability for " +
+                  "customs charges (duties, taxes, or other debts) in the event the charges are not paid by the broker. " +
+                  "Therefore, if you pay by check, customs charges may be paid with a separate check payable to the " +
+                  "U.S. Customs and Border Protection which will be delivered to CBP by the broker.\n\n" +
+                  "IMPORTER MUST FURNISH MISSING DOCUMENTS WITHIN THE PERIOD OF TIME AS REQUIRED BY CUSTOMS " +
+                  "REGULATION TO AVOID CUSTOMS PENALTIES.\n\n" +
+                  "The conditions require payment within 5 days. Late payments are subject to 1.5% per month interest " +
+                  "plus collection costs and attorneys fees. Payment of this invoice represents cash outlay, duty paid upon receipt.",
+                  FontFactory.GetFont("Arial", 8, Font.NORMAL, new BaseColor(100, 100, 100)));
+              termsContent.SpacingAfter = 15f;
+              document.Add(termsContent);
 
-            // Firmas
-            PdfPTable signatureTable = new PdfPTable(2);
-            signatureTable.WidthPercentage = 60;
-            signatureTable.HorizontalAlignment = Element.ALIGN_CENTER;
-            signatureTable.SetWidths(new float[] { 50f, 50f });
+              // Firmas
+              PdfPTable signatureTable = new PdfPTable(2);
+              signatureTable.WidthPercentage = 60;
+              signatureTable.HorizontalAlignment = Element.ALIGN_CENTER;
+              signatureTable.SetWidths(new float[] { 50f, 50f });
 
-            AddSignatureField(signatureTable, "AUTHORIZED SIGNATURE", accentColor);
-            AddSignatureField(signatureTable, "DATE", accentColor);
+              AddSignatureField(signatureTable, "AUTHORIZED SIGNATURE", accentColor);
+              AddSignatureField(signatureTable, "DATE", accentColor);
 
-            document.Add(signatureTable);*/
+              document.Add(signatureTable);*/
 
             // Código QR
             BarcodeQRCode qrCode = new BarcodeQRCode(

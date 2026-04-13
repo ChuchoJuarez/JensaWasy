@@ -23,7 +23,7 @@
                 <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4">
                     <input id="txtArribo" type="hidden" class="form-control limpia" name="txtID" />
                     <label class="control-label labelSmall"><span class="item">NoPallet:</span></label>
-                    <input id="txtSerialN" class="form-control form-control-sm limpia" placeholder="Pallet" name="txtSerialN" onchange="EscanearSerie();" />
+                    <input id="txtSerialN" class="form-control form-control-sm limpia" placeholder="Pallet" name="txtSerialN" />
                 </div>
                 <div class="col-12 col-sm-12 col-md-4 col-lg-4 col-xl-4" id="dvFinish" style="display: none;">
                     <br />
@@ -48,7 +48,7 @@
                         <div class="row">
                             <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                                 <div class="table-responsive">
-                                    <table id="tblMerchandise" class="table cell-border table-condensed w-100" style="width: 100%;">
+                                    <table id="tblMerchandise" class="table  modern-table cell-border table-condensed w-100" style="width: 100%;">
                                         <thead id="encabezadoreporte"></thead>
                                         <tbody></tbody>
                                     </table>

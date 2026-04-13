@@ -38,7 +38,7 @@
             <div class="row">
                 <div id="contenedor2" class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                     <div class="table-responsive">
-                        <table id="tblDeparturesMonitor" class="table cell-border   table-striped table-bordered fs-6 ">
+                        <table id="tblDeparturesMonitor" class="table  modern-table cell-border   table-striped table-bordered fs-6 ">
                             <thead id="encabezadoreporte"></thead>
                             <tbody></tbody>
                         </table>
@@ -119,6 +119,5 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="Scripts" runat="server">
     <script src='<%= ResolveUrl("../assets/libs/AjaxUtil-2.5.js") %>?v=<%= GetFileVersion("../assets/libs/AjaxUtil-2.5.js") %>'></script>
-    <script src="../assets/js/DstCamara.js"></script>
     <script src='<%= ResolveUrl("../assets/js/Ocs.js") %>?v=<%= GetFileVersion("../assets/js/Ocs.js") %>'></script>
 </asp:Content>

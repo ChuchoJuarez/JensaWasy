@@ -94,6 +94,18 @@ function CargarListado() {
             }
         },
         {
+            "targets": [22],
+            "visible": true,
+            'className': 'text-center notexport',
+            render: function (data, type, row, meta) {
+                if (!row.Closed) {
+                    return "<button type='button'   class='btn btn-danger' onclick='DeleteEntry(" + JSON.stringify(row) + ")'><span class='fas fa-trash'></span></button>"
+                } else {
+                    return "";
+                }
+            }
+        },
+        {
             "targets": [20],
             "visible": true,
             'className': 'text-center notexport',
@@ -135,7 +147,8 @@ function Editarentry(row) {
             showCloseButton: true
         }).then((result) => {
             if (result.isConfirmed) {
-                var CadenaEncrypt = "EID=" + row.Id;
+                window.location = "../app/Entrada.aspx?token=" + row.Id
+               /* var CadenaEncrypt = "EID=" + row.Id;
                 DataEncrypt = AjaxCallSinMSJ('POST', '../services/Jensa.asmx/ConverSh',
                     "{'Cadena':'" + CadenaEncrypt + "','Opcion':'CON' }", false);
                 if (DataEncrypt) {
@@ -146,7 +159,7 @@ function Editarentry(row) {
                             MensajeToast("Error!", DataEncrypt[0].Descripcion, 'error');
                         }
                     }
-                }
+                }*/
             }
         })
     } catch (error) {
@@ -155,6 +168,84 @@ function Editarentry(row) {
             Stack: error.stack
         });
     }
+}
+function DeleteEntry(row) {
+    try {
+        Swal.fire({
+            title: "Delete",
+            text: "Are you sure delete entry " + row.Entry + "?",
+            allowOutsideClick: false,
+            showCancelButton: true,
+            confirmButtonText: `Ok`,
+            showCloseButton: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var objsend = CrearEntradaObject(row,1, 0);
+                var data = { datos: JSON.stringify(objsend) };
+                consumirAjax("POST", "../services/Jensa.asmx/AMBC_Entrada", JSON.stringify(data), (result) => {
+                    var respuesta = JSON.parse(result);
+                    if (respuesta.length > 0) {
+                            if (respuesta[0].Exito == "1") {
+                                CargarListado();
+                                MensajeToast("SUCCESS", respuesta[0].Descripcion, 'success');
+                            } else {
+                                MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+                            }
+                    }
+                });
+            }
+        })
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+
+}
+function CrearEntradaObject(data, Del = 0, Select = 0) {
+    var Entrada = {}
+    Entrada.Del = Del;
+    Entrada.Select = Select;
+    Entrada.ID = data.Id;
+    Entrada.bodegaId = data.bodegaid;
+    Entrada.cliente = 0;
+    Entrada.linea =0;
+    Entrada.total_tarimas = data.Qty;
+    Entrada.USER = datosSesion.ID;
+    Entrada.UnidadG =0;
+    Entrada.Status = 0;
+    Entrada.Total_Tarimas2 = data.Qty;
+
+
+    Entrada.fecha_llegada = "";
+    Entrada.Fecha_Descar = null;
+    Entrada.hora_llegada = "";
+
+
+    Entrada.control = data.Entry;
+    Entrada.bl = data.Bl;
+    Entrada.factura = data.Invoice;
+    Entrada.referencia_cliente = data["RB Reference"];
+    Entrada.entrada = data.Entry;
+    Entrada.caja = "";
+    Entrada.sellos = "";
+    Entrada.comentarios = "";
+    Entrada.gatepass = data["Gate Pass"];
+    Entrada.numero_orden = data.PO;
+    Entrada.po = data.PO;
+    Entrada.IniD = null;
+    Entrada.FinD = null;
+
+    Entrada.danada = 0;
+    Entrada.pl = 0;
+    Entrada.Directo = 0;
+    Entrada.CAPTURAFINALIZADA = 0;
+    Entrada.Transbordo =0;
+    Entrada.Ltl = 0;
+    Entrada.Detalle = [];
+    Entrada.PckList = [];
+    return Entrada;
 }
 function PrintLabelentry(row) {   
     var data = {
@@ -193,7 +284,7 @@ function formathtml(data) {
             JSON.stringify(dataj), false);
         if (DataIncs) {
             if (DataIncs.length > 0) {
-                htmlr += '<table id = "tblinfo' + data.Id + '"class="table w-100 cell-border  table-responsive  table-reflow table-condensed" >' +
+                htmlr += '<table id = "tblinfo' + data.Id + '"class="table w-100 cell-border  table-reflow table-condensed" >' +
                     '<thead id="encabezadoreporte' + data.Id + '">' +
                     '<tr>' +
                     '<th>Packlist</th>' +
@@ -214,7 +305,7 @@ function formathtml(data) {
                     htmlr += "<tr>" +
                         '<td>' + item.Packlist + '</td>' +
                         '<td>' + item.no_parte + '</td>' +
-                        '<td>' + item.Serie + '</td>' +
+                        '<td>' + item.Serial + '</td>' +
                         '<td>' + item.cantidad + '</td>' +    
                         '<td>' + item.u1 + '</td>' +  
                         '<td>' + item.cantidad_bulto + '</td>' +

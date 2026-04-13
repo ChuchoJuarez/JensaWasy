@@ -29,13 +29,32 @@ $(document).ready(function () {
             $('#txtPesoKG').val(($('#txtPeso').val() / 0.4536));
         }
     });
+    $('#ModalImpresiones').on('show.bs.modal', function () {
+        $('#currentEntryNumber').text($("#txtEntrada").val());
+    });
 
+    var btnaddaccier = document.getElementById('btnnewcarrier');
+    btnaddaccier.onclick = function () {
+        AddCarrier('dllcarrier');
+    };
 
     Tokeninfo = getParameterByName('token');
     var EntradaID = 0
     var Select = 1;
     if (Tokeninfo != undefined) {
-        var data = { Cadena: Tokeninfo, Opcion: 'DESC' };
+
+        EntraURl = Tokeninfo;
+        if (EntraURl != undefined) {
+            if (EntraURl != null) {
+                EntradaID = parseInt(EntraURl) > 0 ? parseInt(EntraURl) : 0;
+                $("#txtEntradaId").val(EntradaID);
+                if (EntradaID == 0) {
+                    Select = 0;
+                }
+                DataEntrada(Select);
+            }
+        }
+       /* var data = { Cadena: Tokeninfo, Opcion: 'DESC' };
         consumirAjax("POST", "../services/Jensa.asmx/ConverSh", JSON.stringify(data), (result) => {
             var result = JSON.parse(result);
             if (result[0].Exito === "1") {
@@ -53,7 +72,7 @@ $(document).ready(function () {
                 }
 
             }
-        });
+        });*/
 
     } else {
         $("#txtEntradaId").val(EntradaID);
@@ -214,11 +233,70 @@ function IniciarBtn() {
         CompartirEntrada();
     };
     BtnImpresiones.onclick = function () {
+
+
         if (TotalPallets == 0) {
             MensajeToast('Atention', 'Please add details to the entry', 'warning');
             return;
         }
-        $('#ModalImpresiones').modal('show');
+
+        var ResultCargos = AjaxCallSinMSJ('POST', '../services/Jensa.asmx/GetCharges', JSON.stringify({ Control: $("#txtEntrada").val() }), false, true);
+
+        console.log("Resultados de cargos:", ResultCargos); // Para depuración
+
+        if (ResultCargos) {
+            if (ResultCargos.length > 0) {
+                // Versión segura para mostrar el modal
+                setTimeout(function () {
+                    var modalElement = document.getElementById('ModalImpresiones');
+                    if (modalElement) {
+                        // Para Bootstrap 5:
+                        // new bootstrap.Modal(modalElement).show();
+
+                        // Para Bootstrap 3/4:
+                        $('#ModalImpresiones').modal('show');
+                    } else {
+                        console.error('Modal no encontrado en el DOM');
+                    }
+                }, 100);
+            } else {
+                Swal.fire({
+                    title: "Entry charges",
+                    text: 'There are no charges registered, do you want to register any to entry: ' + $("#txtEntrada").val() + '?',
+                    icon: 'question',
+                    showDenyButton: true,
+                    confirmButtonText: 'Yes',
+                    denyButtonText: 'No, i will be register they later.',
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        LoadCharges();
+                    } else {
+                        setTimeout(function () {
+                            $('#ModalImpresiones').modal('show');
+                        }, 100);
+                    }
+                });
+            }
+        } else {
+            Swal.fire({
+                title: "Entry charges",
+                text: 'There are no charges registered, do you want to register any to entry: ' + $("#txtEntrada").val() + '?',
+                icon: 'question',
+                showDenyButton: true,
+                confirmButtonText: 'Yes',
+                denyButtonText: 'No, i will be register they later.',
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    LoadCharges();
+                } else {
+                    setTimeout(function () {
+                        $('#ModalImpresiones').modal('show');
+                    }, 100);
+                }
+            });
+        }
+      
+       
     };
     BtnPNC.onclick = function () {
         $('#ModalNPC').modal('show');
@@ -259,7 +337,7 @@ function ValidarDetalle() {
             } else {
                 // Procesar múltiples registros (ciclo)
                 for (var i = 0; i < parseInt($("#txtCantidad").val()); i++) {
-                    var DetalleObj = CrearObjetoDetalle();
+                    var DetalleObj = CrearObjetoDetalle(0,0,(i+1));
 
                     var data = { datos: JSON.stringify(DetalleObj) };
                     consumirAjax("POST", "../services/Jensa.asmx/SaveDetalleEntrada", JSON.stringify(data), (result) => {
@@ -537,6 +615,7 @@ var removeByAttr = function (arr, attr, value) {
     return arr;
 }
 function EliminarDetalle(Row) {
+    console.log(Row);
     try {
         Swal.fire({
             title: "Delete",
@@ -547,8 +626,9 @@ function EliminarDetalle(Row) {
             showCloseButton: true
         }).then((result) => {
             if (result.isConfirmed) {
-                var DetalleObj = CrearObjetoDetalle(1);
 
+                var DetalleObj = CrearObjetoDetalle(1);
+                DetalleObj.ID = Row.ID
                 var data = { datos: JSON.stringify(DetalleObj) };
                 consumirAjax("POST", "../services/Jensa.asmx/SaveDetalleEntrada", JSON.stringify(data), (result) => {
                     if (result.status == 500) {
@@ -565,6 +645,7 @@ function EliminarDetalle(Row) {
 
                     removeByAttr(Detalle, 'Row', Row.Row);
                     document.getElementById("TrDet" + Row.Row).remove();
+                    console.log(Detalle);
                 });
 
             }
@@ -675,6 +756,7 @@ function CargaPalletPacking() {
     $('#ddlPallet').html('');
 
     var TipoReporte = $('#ddlReportes').val();
+
     if (TipoReporte === 'Series') {
         $('#divseries').css('display', '');
         $('#divbultos').css('display', 'none');
@@ -708,16 +790,9 @@ function EnviaNotificacionFinalizacion(registro) {
 
         consumirAjax("POST", "../services/Jensa.asmx/NotificarFinalizacion", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
-            console.log(respuesta);
             $('#btnNotificacion').css('background-color', 'red');
             $('#btnNotificacion').html('<i class="fas fa-paper-plane"></i> Re-send');
-            swal.fire({
-                title: "Success",
-                text: "Send Notification.",
-                icon: "success",
-                buttons: false,
-                timer: 1000
-            });
+            
         });
     } catch (error) {
         console.log({
@@ -725,6 +800,8 @@ function EnviaNotificacionFinalizacion(registro) {
             Stack: error.stack
         });
     }
+    window.location = "../app/Entrada.aspx?token=" + registro.ID;
+
 };
 function CargarPackingentry(ControlEntry) {
     var dat = {
@@ -819,7 +896,7 @@ function CrearEntradaObject(Del = 0, Select = 0) {
     Entrada.Directo = $("#txtdirecto").is(':checked');
     Entrada.CAPTURAFINALIZADA = $("#txtfinaliza").is(':checked');
     Entrada.Transbordo = $("#txttransbordo").is(':checked');
-
+    Entrada.Ltl = $("#txtltl").is(':checked');
     Entrada.Detalle = Detalle;
     Entrada.PckList = GetPcklis();
     return Entrada;
@@ -839,7 +916,7 @@ function CompartirEntrada() {
 function AgregarDetalle() {
 
 }
-function CrearObjetoDetalle(Del=0, Sel=0) {
+function CrearObjetoDetalle(Del=0, Sel=0, Consecutivo=1) {
     var inventariovivo = {}
     inventariovivo.Del = Del;
     inventariovivo.Select = Sel;
@@ -881,6 +958,7 @@ function CrearObjetoDetalle(Del=0, Sel=0) {
     inventariovivo.LOTE = $("#txtLote").val();
     inventariovivo.HAZMAT_CODE = $("#txtHazmatCode").val();
     inventariovivo.ParteID = parseInt($("#ParteId").val());
+    inventariovivo.Consecutivo = Consecutivo
     return inventariovivo;
 }
 function CrearObjetoDetalleBd(item) {
@@ -932,6 +1010,12 @@ function CrearObjetoDetalleBd(item) {
 function DataEntrada(Select, Del = 0) {
     if (Validacion("Gralentrada")) {
         var objsend = CrearEntradaObject(Del, Select);
+        if ($("#txtReferencia").val().trim().length == 0 && Select == 0 && Del == 0 && objsend.ID >0) {
+            MensajeToast("Atention", "RB Traffic is required", "warning");
+            $("#txtReferencia").focus();
+            return;
+        }
+      
         var data = { datos: JSON.stringify(objsend) };
         consumirAjax("POST", "../services/Jensa.asmx/AMBC_Entrada", JSON.stringify(data), (result) => {
             var respuesta = JSON.parse(result);
@@ -940,17 +1024,28 @@ function DataEntrada(Select, Del = 0) {
 
                     if (respuesta[0].Exito == "1") {
                         CRow = 0
-                        var CadenaEncrypt = "EID=" + respuesta[0].Descripcion.split('-')[0];
+                     /*   var CadenaEncrypt = "EID=" + respuesta[0].Descripcion.split('-')[0];
                         DataEncrypt = AjaxCallSinMSJ('POST', '../services/Jensa.asmx/ConverSh',
                             "{'Cadena':'" + CadenaEncrypt + "','Opcion':'CON' }", false);
                         if (DataEncrypt) {
                             if (DataEncrypt.length > 0) {
                                 if (DataEncrypt[0].Exito === "1") {
-                                    window.location = "../app/Entrada.aspx?token=" + DataEncrypt[0].Descripcion;
+                                    if (objsend.CAPTURAFINALIZADA) {
+                                        EnviaNotificacionFinalizacion(objsend);
+                                    } else {
+                                        window.location = "../app/Entrada.aspx?token=" + DataEncrypt[0].Descripcion;
+
+                                    }
                                 } else {
                                     MensajeToast("Error!", DataEncrypt[0].Descripcion, 'error');
                                 }
                             }
+                        }*/
+                        if (objsend.CAPTURAFINALIZADA) {
+                            EnviaNotificacionFinalizacion(objsend);
+                        } else {
+                            window.location = "../app/Entrada.aspx?token=" + respuesta[0].Descripcion.split('-')[0];
+
                         }
                     } else {
                         MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
@@ -985,6 +1080,7 @@ function SetDataEntrada(Entrada) {
     $('#txtdanada').prop('checked', Entrada.danada);
     $('#txtpl').prop('checked', Entrada.pl);
     $('#txtdirecto').prop('checked', Entrada.Directo);
+    $('#txtltl').prop('checked', Entrada.LTL);    
     $('#txtfinaliza').prop('checked', Entrada.CAPTURAFINALIZADA);
     $('#txttransbordo').prop('checked', Entrada.Transbordo);
     CargarPackingentry(Entrada.control);

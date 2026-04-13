@@ -40,7 +40,8 @@ WITH BaseData AS (
         isnull(inv.Subdivision,0) as Subdivision,
         inv. Cantidad_bulto_original,
         inv.Fecha_subdivision, 
-        isnull(inv.ID_Sub,0) as ID_Sub
+        isnull(inv.ID_Sub,0) as ID_Sub,
+        Inv.ConsecutivoEntrada
     FROM Entrada e
     LEFT JOIN inventariovivo inv ON e.[control] = inv.no_control
     LEFT JOIN Cliente c ON e.cliente = c.id
@@ -92,13 +93,14 @@ SELECT
     Mercancia,
     no_parte,
     packlist,
-    CAST(ROW_NUMBER() OVER (ORDER BY no_parte, n) AS VARCHAR) + ' / ' + 
+    CAST(ConsecutivoEntrada AS VARCHAR) + ' / ' + 
     CAST(TotalGeneral AS VARCHAR)  as Regs,
     Subdivision,
     Cantidad_bulto_original,
-    ID_Sub
+    ID_Sub,
+    ConsecutivoEntrada
 FROM ExpandedData
-ORDER BY no_parte, n;
+ORDER BY no_control,ConsecutivoEntrada, n;
  end
  else
  begin 

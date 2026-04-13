@@ -1,6 +1,6 @@
 ﻿var Seleccionados = [];
 $(document).ready(function () {
-    $('#pagename').html('Generate Invoice');
+    $('#pagename').html('Generate Pre-Invoice');
     IniciaFechas();
     $("#filterType").select2();
     ComboSelectAvanceV4("ddlcliente", "Select a customer", '-1', '../services/Jensa.asmx/CargarCatalogo', 'cliente', 'Id', 'nom', 'Activo', '1', '');
@@ -97,7 +97,7 @@ function renderOperationGroups(groups) {
     if (groups.ARRIVALS.length > 0) {
         container.append(`
       <div class="operation-type-header arrivals-header">
-        <h4><i class="fas fa-ship"></i> Arrivals (${groups.ARRIVALS.length})</h4>
+        <h4><i class="fas fa-ship"></i> Arrivals <b>IN</b> (${groups.ARRIVALS.length})</h4>
       </div>
       <div class="arrivals-group" id="arrivalsGroup"></div>
     `);
@@ -111,7 +111,7 @@ function renderOperationGroups(groups) {
     if (groups.DISPATCHES.length > 0) {
         container.append(`
       <div class="operation-type-header dispatches-header">
-        <h4><i class="fas fa-truck"></i> Dispatches (${groups.DISPATCHES.length})</h4>
+        <h4><i class="fas fa-truck"></i> Dispatches <b>OUT</b> (${groups.DISPATCHES.length})</h4>
       </div>
       <div class="dispatches-group" id="dispatchesGroup"></div>
     `);
@@ -238,6 +238,7 @@ function setupEventHandlers() {
         Factura.Del = 0;
         Factura.Cliente = $("#ddlcliente").val();
         Factura.Select = 0;
+        Factura.TipoUser = datosSesion.ID;
         Factura.Detalle = selectedItems;
         var data_Cliente = $('#ddlcliente').select2('data');
         var HtmlBody = generarHtmlConfirmacion(Factura.Detalle, totalFactura, data_Cliente[0].text);
@@ -263,8 +264,7 @@ function setupEventHandlers() {
                         if (respuesta.Success == false) {
                         } else {
                             $("#h4leyenda").css('display', 'none');
-                            loadBillingOperations();
-                            
+                            loadBillingOperations();                            
                             Seleccionados = [];
                             $("#selectedItems").html('0');
                             $("#totalAmount").html('0.0');

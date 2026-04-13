@@ -111,6 +111,5 @@
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="Scripts" runat="server">
     <script src='<%= ResolveUrl("../assets/libs/AjaxUtil-2.5.js") %>?v=<%= GetFileVersion("../assets/libs/AjaxUtil-2.5.js") %>'></script>
-    <script src="../assets/js/DstCamara.js"></script>
     <script src='<%= ResolveUrl("../assets/js/salidas.js") %>?v=<%= GetFileVersion("../assets/js/salidas.js") %>'></script>
 </asp:Content>

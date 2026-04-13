@@ -17,28 +17,28 @@ using System.Configuration;
 
 public class Llegada
 {
-    public string NumOperacion;
-    public string Caja;
-    public string NumVehiculoTrk;
+    public string NumOperacion { get; set; }
+    public string Caja { get; set; }
+    public string NumVehiculoTrk { get; set; }
     public int? TipoVehiculo { get; set; } = 0;
-    public int Linea;
-    public string Nombre_Chofer;
-    public int Pallets;
-    public int PatioID;
-    public int Dock;
-    public bool EsDirecto;
-    public bool Vacia;
-    public Guias[] Guias;
-    public string LicenciaChofer;
-    public string TelChofer;
-    public int Umc;
-    public int Motivo;
-    public string Placas_Caja;
-    public string Placas_truck;
-    public string Sello;
-    public Llegada_files[] FilesLlegada;
-    public string OC="";
-    public int User = 0;
-    public int Id = 0;
-    public int Del = 0;
+    public int Linea { get; set; }
+    public string Nombre_Chofer { get; set; }
+    public int Pallets { get; set; }
+    public int PatioID { get; set; }
+    public int Dock { get; set; }
+    public bool EsDirecto { get; set; }
+    public bool Vacia { get; set; }
+    public Guias[] Guias { get; set; }
+    public string LicenciaChofer { get; set; }
+    public string TelChofer { get; set; }
+    public int Umc { get; set; }
+    public int Motivo { get; set; }
+    public string Placas_Caja { get; set; }
+    public string Placas_truck { get; set; }
+    public string Sello { get; set; }
+    public Llegada_files[] FilesLlegada { get; set; }
+    public string OC { get; set; } = "";
+    public int User { get; set; } = 0;
+    public int Id { get; set; } =  0;
+    public int Del { get; set; } = 0;
 }

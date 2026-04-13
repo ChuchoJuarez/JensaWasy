@@ -50,7 +50,7 @@
         </div>
     </div>
     <div class="table-responsive">
-        <table id="tblpor" class="table cell-border  table-condensed  table-striped table-bordered fs-6 ">
+        <table id="tblpor" class="table  modern-table cell-border  table-condensed  table-striped table-bordered fs-6 ">
             <thead id="encabezadopor"></thead>
             <tbody></tbody>
         </table>

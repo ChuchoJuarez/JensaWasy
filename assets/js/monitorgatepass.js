@@ -1,7 +1,26 @@
 ﻿$(document).ready(function () {
     $('#pagename').html('Yard Monitor');
+    $('#comentariosModal').on('hidden.bs.modal', function () {
+        // Limpiar el backdrop si persiste
+        $('.modal-backdrop').remove();
+        // Restaurar el scroll del body
+        $('body').css({
+            'overflow': 'auto',
+            'padding-right': '0'
+        });
+    });
+
+    // Manejar la apertura del modal
+    $('#comentariosModal').on('show.bs.modal', function () {
+        // Asegurarse que solo hay un backdrop
+        $('.modal-backdrop').not(':first').remove();
+    });
+
+    // Asignar el evento de guardar comentario
+    $('#btnEnviarComentario').click(GuardarComentario);
     IniciaFechas();
     CargarListado();
+
 
 });
 function IniciaFechas() {
@@ -210,7 +229,7 @@ function CargarListado() {
             'data': null,
         },
         {
-            "targets": [1, 15, 16, 17, 20, 21, 22, 23, 8, 9, 10, 25, 27, 28, 29, 30, 31, 32, 33, 35, 36],
+            "targets": [1, 15, 16, 17, 20, 21, 22, 23, 25, 27, 28, 29, 30, 31, 32, 33, 35, 36, 38, 39, 40],
             "visible": false,
         },
         {
@@ -226,6 +245,38 @@ function CargarListado() {
                 }
             }
         },
+        {
+
+            "targets": [41,42,43],
+            "visible": true,
+            'className': 'text-center notexport',
+        },
+        {
+            "targets": [37], // Ajusta este índice según la posición real de tu columna
+            "className": 'text-center notexport',
+            "render": function (data, type, row, meta) {
+                return `<button class="btn btn-sm btn-primary" 
+                     onclick="ComentariosGT('${row.CommentPassIn}', '${row.CommentPassOut}', 
+                     ${row.Comments}, ${row.CommentExitId}, 'ALL')">
+                     <span class="fas fa-comments"></span>
+                   </button>`;
+            }
+        },
+        {
+            "targets": [44],
+            "className": 'text-center notexport',
+            "render": function (data, type, row, meta) {
+                if (row && row['Days in yard'] > 1) {  // ← Verifica que `row` y `Days in yard` existan
+                    return `<button class="btn btn-sm btn-warning" 
+                 onclick="NotificationOwner('${row.CommentPassIn || ''}',
+                 ${row.ID || 0}, 
+                 '${row.Carrier || ''}', ${row['Days in yard'] || 0},  '${row.Trailer || ''}')">
+                 <span class="fas fa-envelope"></span>
+               </button>`;
+                }
+                return ""; // ← Devuelve un string vacío si no cumple la condición
+            }
+        }
 
     ];
 
@@ -269,7 +320,7 @@ function DataGuias(ID) {
                         '   </div> '
                 } else {
                     htmstr = "<div class='table-responsive w-100'>"
-                    htmstr += "<table class='table cell-border w-100 table-bordered'>"
+                    htmstr += "<table class='table  modern-table cell-border w-100 table-bordered'>"
                     htmstr += "<thead>"
                     htmstr += "<tr>"
                     htmstr += "<th>Tracking</th>"
@@ -338,7 +389,7 @@ function DataDocs(ID) {
                         '   </div> '
                 } else {
                     htmstr = "<div class='table-responsive w-100'>"
-                    htmstr += "<table class='table cell-border w-100  table-striped table-bordered'>"
+                    htmstr += "<table class='table  modern-table cell-border w-100  table-striped table-bordered'>"
                     htmstr += "<thead>"
                     htmstr += "<tr>"
                     htmstr += "<th>Name</th>"
@@ -409,6 +460,49 @@ function AbriDocumento(ID) {
     }
     //
 }
+function NotificationOwner(FolioGt, GTId, CarrierName, Dias, Caja) {
+    try {
+        Swal.fire({
+            title: 'Empty trailer notification',
+            icon:'question',
+            html: '<b>' + datosSesion.Nombre + '</b>,, Trailer <i>' + Caja + '</i> has been empty in the yard for <b><u>' +
+                Dias + '</b></u> days. Do you want to notify the owner (<u>' + CarrierName +'</u>)?',
+            allowOutsideClick: false,
+            showCancelButton: true,
+            confirmButtonText: `Yes`,
+            showCloseButton: true
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var data = {
+                    GatePassID: GTId,
+                    Dias: Dias,
+                };
+                consumirAjax("POST", "../services/Jensa.asmx/NotificarCarrierOwner", JSON.stringify(data), (result) => {
+                    if (result.status == 500) {
+                        MensajeToast("ERROR", result.responseJSON.Message, 'error');
+                        return;
+                    }
+                    var respuesta = JSON.parse(result);
+                    if (respuesta.length > 0) {
+                        if (respuesta[0].Exito == 1) {
+                            MensajeToast("ERROR", respuesta[0].Descripcion, 'success');
+                        }
+                        else {
+                            MensajeToast("ERROR", respuesta[0].Descripcion, 'error');
+                        }
+                    }
+                });
+            }
+         
+        });
+    } catch (error) {
+        console.log({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+    }
+
+}
 function EditarGate(row) {
 
     try {
@@ -470,7 +564,7 @@ function formathtml(data) {
     if (data !== undefined) {
         var htmlr = '<div class="row"><div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12" >' +
             '<h3><span class="fas fa-truck"></span> Data IN</h3><div class="table-responsive w-100">';
-        htmlr += '<table id = "tblinfo' + data.Id + '"class="table w-100 cell-border" >' +
+        htmlr += '<table id = "tblinfo' + data.Id + '"class="table  modern-table w-100 cell-border" >' +
             '<thead id="encabezadoreporte' + data.Id + '">' +
             '<tr>' +
             '<th>Type</th>' +
@@ -482,6 +576,7 @@ function formathtml(data) {
             '<th>Print Gate Pass IN</th>' +
             '<th>Trackings</th>' +
             '<th>Docs</th>' +
+            '<th>Comments</th>' +
             '</tr>' +
             '</thead>' +
             '<tbody id="bodyinfo' + data.ID + '">';
@@ -495,13 +590,14 @@ function formathtml(data) {
             '<td class="text-center"><button type="button" class="btn btn-outline-primary" onclick="PrintCaratula(' + data.ID + ', 1);"><span class="text-primary"><i class="fas fa-print" style="font-size: 18px"></i></span></button></td>' +
             '<td class="text-center"><button type="button" class="btn btn-outline-dark" onclick="DataGuias(' + data.ID + ');"><span class="text-dark" ><i class="fas fa-clipboard-list" style="font-size: 18px"></i></span></button></td>' +
             '<td class="text-center"><button type="button" class="btn btn-outline-secondary" onclick="DataDocs(' + data.ID + ');"><span class="text-secondary" ><i class="fas fa-folder-open" ></td>' +
+            '<td class="text-center"><button class="btn btn-sm btn-primary" onclick="ComentariosGT(\'' + data.CommentPassIn + '\', \'' + data.CommentPassOut + '\', ' + data.Comments + ', ' + data.CommentExitId + ', \'GT\')"><span class="fas fa-comments"></span></button></td>' 
             "</tr>";
 
         htmlr += '</tbody></table>';
         htmlr += ' </div></div>';
         htmlr += '<div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">' +
             '<h3 class="text-left">Data OUT <span class="fas fa-shipping-fast"></span></h3><div class="table-responsive w-100">';
-        htmlr += '<table id = "tblinfo' + data.Id + '"class="table w-100 cell-border" >' +
+        htmlr += '<table id = "tblinfo' + data.Id + '"class="table  modern-table w-100 cell-border" >' +
             '<thead id="encabezadoreporte' + data.Id + '">' +
             '<tr>' +
             '<th>Carrier</th>' +
@@ -514,6 +610,7 @@ function formathtml(data) {
             '<th>Seals</th>' +
             '<th>Load Order</th>' +
             '<th>Print Gate Pass OUT</th>' +
+            '<th>Comments</th>' +
             '</tr>' +
             '</thead>' +
             '<tbody id="bodyinfo' + data.ID + '">';
@@ -530,14 +627,15 @@ function formathtml(data) {
         htmlr += "<tr>" +
             '<td class="text-center">' + data['Out Carrier'] + '</td>' +
             '<td class="text-center">' + str + '</td>' +
-            '<td class="text-center">' + data['Out Trailer'] + '</td>' +
-            '<td class="text-center">' + data['Out Trailer Plates'] + '</td>' +
             '<td class="text-center">' + data['Out Trailer Type'] + '</td>' +
+            '<td class="text-center">' + data['Out Trailer']  + '</td>' +
+            '<td class="text-center">' + data['Out Trailer Plates'] + '</td>' +
             '<td class="text-center">' + data['Out Truck'] + '</td>' +
             '<td class="text-center">' + data['Out Truck Plates'] + '</td>' +
             '<td class="text-center">' + data['Out Seal'] + '</td>' +
             '<td class="text-center">' + data['Load Order'] + '</td>' +
-            '<td class="text-center">' + btnsalida +'</td>' +
+            '<td class="text-center">' + btnsalida + '</td>' +
+            '<td class="text-center"><button class="btn btn-sm btn-primary" onclick="ComentariosGT(\'' + data.CommentPassIn + '\', \'' + data.CommentPassOut + '\', ' + data.Comments + ', ' + data.CommentExitId + ', \'OT\')"><span class="fas fa-comments"></span></button></td>'
             "</tr>";
 
         htmlr += '</tbody></table>';
@@ -547,4 +645,197 @@ function formathtml(data) {
     else {
         return "";
     }
+}
+function ComentariosGT(FolioGt, FolioOT, GTId, OUtID, Typo) {
+    try {
+        // Crear objeto con los datos del modal
+        const modalData = {
+            gtId: GTId,
+            outId: OUtID,
+            typo: Typo,
+            folioGt: FolioGt,
+            folioOt: FolioOT
+        };
+
+        // Guardar datos en el modal para uso posterior
+        $('#comentariosModal').data(modalData);
+
+        // Mostrar información en el modal
+        $('#folioHeader').text(Typo === 'OT' ? 'Comments Out Pass' : 'Comments - Gate Pass');
+        $('#folioGT').text(FolioGt || 'N/A');
+        $('#folioOT').text(FolioOT || 'N/A');
+
+        // Limpiar textarea
+        $('#nuevoComentario').val('');
+
+        // Cargar historial de comentarios
+        var data = {
+            Typo: Typo,
+            Id: (Typo === 'OT' ? OUtID : GTId).toString()
+        };
+
+        consumirAjax("POST", "../services/Jensa.asmx/ComentariosGTOT", JSON.stringify(data), (result) => {
+            var respuesta = JSON.parse(result);
+            if (respuesta.length > 0) {
+                // Pasar modalData como parámetro
+                mostrarComentarios(respuesta, modalData);
+            } else {
+                $('#historialComentarios').html('<div class="text-center text-muted py-3">There are no comments registered.</div>');
+            }
+
+            var modal = new bootstrap.Modal(document.getElementById('comentariosModal'));
+            modal.show();
+        }, function (error) {
+            console.error("Error AJAX:", error);
+            mostrarAlerta('Error to load coments', 'error');
+        });
+
+    } catch (error) {
+        console.error({
+            MensajeError: error.message,
+            Stack: error.stack
+        });
+        mostrarAlerta(error.message, 'error');
+    }
+}
+function mostrarComentarios(comentarios, modalData) {
+    // Agrupar comentarios
+    const comentariosGT = comentarios.filter(c => c.Tipo === 'GT');
+    const comentariosOT = comentarios.filter(c => c.Tipo === 'OT');
+
+    let html = '<div class="chat-history-container p-3">';
+
+    // Sección GT
+    if (comentariosGT.length > 0 || modalData.typo === 'GT') {
+        html += `
+        <div class="comment-group mb-4">
+            <div class="group-header d-flex align-items-center mb-3">
+                <div class="header-icon bg-primary p-2 rounded-circle me-2">
+                    <i class="fas fa-truck text-white"></i>
+                </div>
+                <h6 class="mb-0">Gate Pass: <strong>${modalData.folioGt || 'N/A'}</strong></h6>
+            </div>
+            <div class="group-comments">
+        `;
+
+        if (comentariosGT.length > 0) {
+            comentariosGT.forEach(c => html += crearBurbujaComentario(c));
+        } else {
+            html += '<div class="text-center text-muted py-3">No hay comentarios</div>';
+        }
+
+        html += '</div></div>';
+    }
+
+    // Sección OT
+    if (comentariosOT.length > 0 || modalData.typo === 'OT') {
+        html += `
+        <div class="comment-group mb-4">
+            <div class="group-header d-flex align-items-center mb-3">
+                <div class="header-icon bg-info p-2 rounded-circle me-2">
+                    <i class="fas fa-shipping-fast text-white"></i>
+                </div>
+                <h6 class="mb-0">Out Pass: <strong>${modalData.folioOt || 'N/A'}</strong></h6>
+            </div>
+            <div class="group-comments">
+        `;
+
+        if (comentariosOT.length > 0) {
+            comentariosOT.forEach(c => html += crearBurbujaComentario(c));
+        } else {
+            html += '<div class="text-center text-muted py-3">No comments</div>';
+        }
+
+        html += '</div></div>';
+    }
+
+    html += '</div>';
+    $('#historialComentarios').html(html);
+    $('.chat-history-container').scrollTop($('.chat-history-container')[0].scrollHeight);
+}
+// Función auxiliar para crear burbujas de comentario
+function crearBurbujaComentario(comentario) {
+    // Determinar si el comentario es del usuario actual
+    const esMio = comentario.EsMio; // Asegúrate que esto venga del backend
+
+    return `
+    <div class="d-flex mb-3 ${esMio ? 'justify-content-end' : 'justify-content-start'}">
+        <div class="chat-bubble ${esMio ? 'chat-bubble-right bg-primary' : 'chat-bubble-left bg-default'}">
+            <div class="chat-bubble-header">
+                <strong>${comentario.Nombre}</strong>
+                <small class="text-muted ms-2">${comentario.Fecha}</small>
+            </div>
+            <div class="chat-bubble-content">
+                ${comentario.Comentario}
+            </div>
+        </div>
+    </div>
+    `;
+}
+function GuardarComentario() {
+    const modalData = $('#comentariosModal').data();
+    const comentario = $('#nuevoComentario').val().trim();
+
+    if (!comentario) {
+        mostrarAlerta('Please entera a comment', 'warning');
+        return;
+    }
+
+    const datos = {
+        Id: 0,
+        GetId: modalData.gtId,
+        OutId: modalData.outId,
+        Coment: comentario,
+        Del: 0,
+        User_ADD: datosSesion.ID,
+        Typo: modalData.typo == "ALL" ? "GT" : modalData.typo,
+    };
+
+    const btn = $('#btnEnviarComentario');
+    btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-1"></i> Sending...');
+
+    fetch("../services/Jensa.asmx/ABMComentario", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ datos: JSON.stringify(datos) })
+    })
+        .then(response => response.json())
+        .then(result => {
+            const respuesta = JSON.parse(result.d);
+            if (respuesta[0].Exito === 1) {
+                // Cerrar completamente el modal actual
+                $('#comentariosModal').modal('hide');
+
+                // Limpiar el backdrop manualmente
+                $('.modal-backdrop').remove();
+
+                // Restaurar el scroll del body
+                $('body').css({
+                    'overflow': 'auto',
+                    'padding-right': '0'
+                });
+
+                // Volver a abrir el modal con los nuevos datos
+                setTimeout(() => {
+                    ComentariosGT(modalData.folioGt, modalData.folioOt, modalData.gtId, modalData.outId, modalData.typo);
+                }, 300);
+
+                $('#nuevoComentario').val('');
+                mostrarAlerta('Comment saved successfully', 'success');
+            } else {
+                mostrarAlerta(respuesta[0]?.Descripcion || 'Erro to save comment', 'error');
+            }
+        })
+        .catch(error => {
+            console.error("Error:", error);
+            mostrarAlerta('Error to save comment', 'error');
+        })
+        .finally(() => {
+            btn.prop('disabled', false).html('<i class="fas fa-paper-plane me-1"></i> Enviar');
+        });
+}
+function mostrarAlerta(mensaje, tipo) {
+    MensajeToast(tipo, mensaje, tipo);
 }

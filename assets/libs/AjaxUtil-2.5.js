@@ -21,7 +21,7 @@ function addZero(bulto) {
     }
     if (bbs < 100 && bbs >= 10) {
         rturn = "0" + bulto;
-    }    
+    }
     return rturn;
 }
 function ComboSelect2BasicolocalCargos(combo, placeolder, ValPlace) {
@@ -73,12 +73,13 @@ function localStoragefn(dt) {
     });
 };
 function OpenCatalogo(Config) {
-
+  
     $("#txturl").val(Config.Url);
     $("#actioncat").html(Config.ActionText);
     $("#CatalogoName").html(Config.Descripcion);
     $("#txtidcat").val(Config.Id);
-    $("#txtexpress").val(Config.Express);    
+    $("#txtexpress").val(Config.Express);
+    $("#txtcombo").val(Config.Combo);
     $("#modalcatexpress").modal('show');
 }
 
@@ -125,7 +126,7 @@ function CargarTablaGenericaV4FxOC(PostData, Tabla, Url, Configuracion,
                     dom: 'Bftlip',
                     columns: col,
                     data: DataResults,
-                    pageLength: 5,             
+                    pageLength: 5,
                     autoWidth: true,
                     cache: false,
                     lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
@@ -168,9 +169,21 @@ function CargarTablaGenericaV4FxOC(PostData, Tabla, Url, Configuracion,
                         $(".dataTables_length").addClass('collapse');
                     },
                     "createdRow": function (row, data, dataIndex) {
-                        console.log(data.Activa);
+                        console.log(data["Real Date"]);
                         if (!data.Activa) {
-                            $(row).addClass('salio');
+                            // Verificar primero si tiene Load con el icono de calendario
+
+                            // Verificar Real Date de manera más robusta
+                            if (data["Real Date"] && data["Real Date"].toString().trim() !== "") {
+                                $(row).addClass('salio');
+                            }
+                            else if (data.Load && data.Load.includes("fas fa-calendar-check text-success")) {
+                                $(row).addClass('cargada');
+                            }
+                            // Verificar Cancel Load Order
+                            else if (data["Cancel Load Order"] && data["Cancel Load Order"].toString().trim() !== "") {
+                                $(row).addClass('cancelada');
+                            }
                         }
                     }
                 });
@@ -250,7 +263,7 @@ function InitTablaStaticNested(Tabla) {
                 'orderable': false,
             },
             {
-                "targets": [0, 5, 6, 8,9],
+                "targets": [0, 5, 6, 8, 9],
                 'className': 'text-center',
                 'orderable': false,
             },
@@ -259,7 +272,7 @@ function InitTablaStaticNested(Tabla) {
                 "visible": false,
             },
         ],
-       // select: dataselection,
+        // select: dataselection,
         scrollCollapse: true,
         scrollX: true,
         scrollY: true,
@@ -1205,9 +1218,11 @@ function ComboSelectAvanceV2(combo, placeolder, url, datas) {
 }
 function ComboSelectAvanceV4(combo, placeolder, valplceholder, url, catalogo, valor, texto, campo, validacion,
     padre = '', agrupado = '', ands = '') {
-    FillComboHtmlv3(combo, url, catalogo, valor, texto, campo, validacion, agrupado, ands)
-    //console.log('inicializa ' + combo);
-    var sel = $("#" + combo).select2({
+
+    FillComboHtmlv3(combo, url, catalogo, valor, texto, campo, validacion, agrupado, ands);
+
+    var $select = $("#" + combo);
+    var config = {
         selectOnClose: true,
         allowClear: true,
         placeholder: {
@@ -1217,14 +1232,21 @@ function ComboSelectAvanceV4(combo, placeolder, valplceholder, url, catalogo, va
         },
         width: '100%',
         dropdownAutoWidth: true,
+    };
 
-    });
-    //console.log(padre.length);
-    if (padre.length > 0) {
-        sel.dropdownParent = $('#' + padre);
+    // Si no se especificó padre, buscar automáticamente si está dentro de un modal
+    if (!padre || padre.length === 0) {
+        var modalParent = $select.closest('.modal');
+        if (modalParent.length) {
+            config.dropdownParent = modalParent;
+            console.log('Auto-asignado dropdownParent para ' + combo + ' al modal:', modalParent.attr('id'));
+        }
+    } else {
+        config.dropdownParent = $('#' + padre);
     }
 
-    $("#" + combo).val(valplceholder).trigger("change");
+    var sel = $select.select2(config);
+    $select.val(valplceholder).trigger("change");
 }
 function ComboSelectAvanceVAg4(combo, placeolder, valplceholder, url, catalogo, valor, texto, agrupado) {
     FillComboHtmlv3Ag(combo, url, catalogo, valor, texto, agrupado)
@@ -1740,7 +1762,7 @@ function CargarTablaGenericaV4(PostData, Tabla, Url, Configuracion, Seleccion, A
                 pageLength: 10,
                 //ordering: true,
                 autoWidth: true,
-               // order: [[ordens, 'desc']],
+                // order: [[ordens, 'desc']],
                 cache: false,
                 lengthMenu: [[10, 20, 50, -1], [10, 10, 50, 'Todos']],
                 buttons: [
@@ -1931,8 +1953,7 @@ function CargarTablaGenericaV4FxGatePass(PostData, Tabla, Url, Configuracion,
                     "createdRow": function (row, data, dataIndex) {
                         if (data.Exit) {
                             $(row).addClass('table-success');
-                        } else if (data.Dock)
-                        {
+                        } else if (data.Dock) {
                             $(row).addClass('table-warning');
                         }
                     }
@@ -2025,24 +2046,19 @@ function CargarTablaGenericaV4FxGatePass(PostData, Tabla, Url, Configuracion,
     });
 
 }
-function CargarTablaGenericaV4Fx(PostData, Tabla, Url, Configuracion,
-    Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", multiselect ='os') {
+
+function CargarTablaGenericaV4FxDescargos(PostData, Tabla, Url, Configuracion,
+    Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", multiselect = 'os') {
 
     $('#' + Tabla + ' thead').empty();
     $('#' + Tabla + ' tbody').empty();
     $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
-    console.log(multiselect);
     var dataselection = false;
     if (Seleccion) {
         dataselection = {
             style: multiselect,
             selector: 'td:first-child'
         };
-       /* Configuracion.unshift({
-            orderable: false,
-            render: $.fn.dataTable.render.select(),
-            targets: 0
-        });*/
     }
     consumirAjax("POST", Url, PostData, (result) => {
         var DataResults = JSON.parse(result);
@@ -2112,10 +2128,21 @@ function CargarTablaGenericaV4Fx(PostData, Tabla, Url, Configuracion,
                     scrollX: true,
                     scrollY: true,
                     fixedHeader: true,
+                    "createdRow": function (row, data, dataIndex) {
+                      
+                        if (data['Finish User']) {
+                            $(row).addClass('table-success');
+                        } else {
+                            if (data['Start User'].length > 0) {
+                                $(row).addClass('table-warning');
+                            } 
+                        }
+                        
+                    }
                     // scrollY: 300
                 });
 
-                datatableVariable.columns.adjust().draw();              
+                datatableVariable.columns.adjust().draw();
                 if (Anidada) {
                     $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
                         var tr = $(this).closest('tr');
@@ -2191,7 +2218,194 @@ function CargarTablaGenericaV4Fx(PostData, Tabla, Url, Configuracion,
                             }
                         });
                     }
-                  
+
+                }
+            }
+        }
+        return
+    });
+
+}
+
+function CargarTablaGenericaV4FxOriginal(PostData, Tabla, Url, Configuracion,
+    Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", multiselect = 'os') {
+
+    $('#' + Tabla + ' thead').empty();
+    $('#' + Tabla + ' tbody').empty();
+    $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
+    console.log(multiselect);
+    var dataselection = false;
+    if (Seleccion) {
+        dataselection = {
+            style: multiselect,
+            selector: 'td:first-child'
+        };
+        /* Configuracion.unshift({
+             orderable: false,
+             render: $.fn.dataTable.render.select(),
+             targets: 0
+         });*/
+    }
+    consumirAjax("POST", Url, PostData, (result) => {
+        var DataResults = JSON.parse(result);
+        if (DataResults) {
+            if (DataResults.length > 0) {
+                DataSearch = undefined;
+                var col = [];
+                var keys = Object.keys(DataResults);
+                encabezado = "<tr>";
+                for (var i = 0; i < keys.length; i++) {
+                    var key = keys[i];
+                    if (i == 0) {
+                        var keys2 = Object.keys(DataResults[key]);
+                        for (var j = 0; j < keys2.length; j++) {
+                            var key2 = keys2[j];
+                            var colname = { 'data': key2 };
+                            encabezado += "<th>" + key2 + "</th>"
+                            col.push(colname)
+                        }
+                    }
+                }
+                encabezado += "</tr>";
+
+                $('#' + encabe).html(encabezado);
+                datatableVariable = $('#' + Tabla).DataTable({
+                    responsive: false,
+                    destroy: true,
+                    dom: 'Bftlip',
+                    columns: col,
+                    data: DataResults,
+                    pageLength: 5,
+                    //ordering: true,              
+                    autoWidth: true,
+                    //order: [[ordens, 'desc']],
+                    cache: false,
+                    //fixedColumns: fxnodo,
+                    lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
+                    buttons: [
+                        {
+                            extend: 'copyHtml5',
+                            text: '<span class="fa fa-clone"></span>',
+                            titleAttr: 'Copy',
+                            className: "Copy",
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<span class="fas fa-file-excel"></span>',
+                            titleAttr: "Export to Excel",
+                            message: "Export to Excel",
+                            title: "JensaReport",
+                            className: "btn-success",
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: '<span class="fas fa-file-pdf"></span>',
+                            titleAttr: "Export to PDF",
+                            message: "Export to PDF",
+                            title: "JensaReport",
+                            className: "btn-danger",
+                            orientation: 'landscape',
+                            pageSize: 'A10'
+                        },
+                    ],
+                    'initComplete': function () {                      
+                        $('#selectAll').on('change', function () {
+                            var isChecked = $(this).prop('checked');
+                            $('.row-checkbox').prop('checked', isChecked);
+                        });
+                    },
+                    'drawCallback': function () {
+                        $('#selectAll').off('change').on('change', function () {
+                            var isChecked = $(this).prop('checked');
+                            $('.row-checkbox').prop('checked', isChecked);
+                        });
+                    },
+                    columnDefs: Configuracion,
+                    select: dataselection,
+                    scrollCollapse: true,
+                    scrollX: true,
+                    scrollY: true,
+                    fixedHeader: true,
+                    // scrollY: 300
+                });
+
+                datatableVariable.columns.adjust().draw();
+                if (Anidada) {
+                    $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
+                        var tr = $(this).closest('tr');
+                        var row = datatableVariable.row(tr);
+
+                        if (row.child.isShown()) {
+                            // This row is already open - close it
+                            row.child.hide();
+                            tr.removeClass('shown');
+                        } else {
+                            // Open this row
+                            row.child(formathtml(row.data())).show();
+                            if (Funcs) {
+                                // IniciarTablaCove(row.data());
+                            }
+                            tr.addClass('shown');
+
+                        }
+                    });
+
+                    // Handle click on "Expand All" button
+                    $('#btn-show-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details collapsed
+                            if (!this.child.isShown()) {
+                                // Open this row
+                                this.child(formathtml(this.data())).show();
+                                $(this.node()).addClass('shown');
+                            }
+                        });
+                    });
+
+                    // Handle click on "Collapse All" button
+                    $('#btn-hide-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details expanded
+                            if (this.child.isShown()) {
+                                // Collapse row details
+                                this.child.hide();
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+                    });
+                }
+                if (Seleccion) {
+                    if (multiselect == 'os') {
+                        $('#' + Tabla + ' tbody').on('click', 'tr', function () {
+                            datas = [];
+                            if ($(this).hasClass('selected')) {
+                                $(this).removeClass('selected');
+                            }
+                            else {
+                                datas.push(datatableVariable.row($(this)).data());
+                                datatableVariable.$('tr.selected').removeClass('selected');
+                                $(this).addClass('selected');
+                                //console.log(datas);
+                                SetData(datatableVariable.row(this).data());
+                            }
+                        });
+                    } else {
+                        $('#' + Tabla + ' tbody').on('click', 'tr', function () {
+                            datas = [];
+                            if ($(this).hasClass('selected')) {
+                                $(this).removeClass('selected');
+                                DelData(datatableVariable.row(this).data());
+                            }
+                            else {
+                                datas.push(datatableVariable.row($(this)).data());
+                                $(this).addClass('selected');
+                                SetData(datatableVariable.row(this).data());
+                            }
+                        });
+                    }
+
                 }
                 DataSearch = DataResults;
             }
@@ -2200,6 +2414,574 @@ function CargarTablaGenericaV4Fx(PostData, Tabla, Url, Configuracion,
     });
 
 }
+
+
+function CargarTablaGenericaV4Fx(PostData, Tabla, Url, Configuracion,
+    Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", multiselect = 'os') {
+
+    $('#' + Tabla + ' thead').empty();
+    $('#' + Tabla + ' tbody').empty();
+    $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
+    console.log(multiselect);
+
+    var dataselection = false;
+    if (Seleccion) {
+        dataselection = {
+            style: multiselect,
+            selector: 'td:first-child'
+        };
+    }
+
+    consumirAjax("POST", Url, PostData, (result) => {
+        var DataResults = JSON.parse(result);
+        if (DataResults) {
+            if (DataResults.length > 0) {
+                DataSearch = undefined;
+                var col = [];
+                var keys = Object.keys(DataResults);
+                encabezado = "<tr>";
+
+                for (var i = 0; i < keys.length; i++) {
+                    var key = keys[i];
+                    if (i == 0) {
+                        var keys2 = Object.keys(DataResults[key]);
+                        for (var j = 0; j < keys2.length; j++) {
+                            var key2 = keys2[j];
+                            var colname = { 'data': key2 };
+                            encabezado += "<th>" + key2 + "</th>"
+                            col.push(colname)
+                        }
+                    }
+                }
+                encabezado += "</tr>";
+
+                $('#' + encabe).html(encabezado);
+
+                // Modificar los datos para agregar el checkbox en la primera columna
+              /*  if (Seleccion) {
+                    // Agregar campo vacío al inicio de cada fila para el checkbox
+                    DataResults = DataResults.map(row => {
+                        return { 'checkbox': '', ...row };
+                    });
+
+                    // Agregar columna de checkbox al inicio del array de columnas
+                    col.unshift({ 'data': 'checkbox' });
+                }*/
+
+                datatableVariable = $('#' + Tabla).DataTable({
+                    responsive: false,
+                    destroy: true,
+                    dom: 'Bftlip',
+                    columns: col,
+                    data: DataResults,
+                    pageLength: 5,
+                    autoWidth: true,
+                    cache: false,
+                    lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
+                    buttons: [
+                        {
+                            extend: 'copyHtml5',
+                            text: '<span class="fa fa-clone"></span>',
+                            titleAttr: 'Copy',
+                            className: "Copy",
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<span class="fas fa-file-excel"></span>',
+                            titleAttr: "Export to Excel",
+                            message: "Export to Excel",
+                            title: "JensaReport",
+                            className: "btn-success",
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: '<span class="fas fa-file-pdf"></span>',
+                            titleAttr: "Export to PDF",
+                            message: "Export to PDF",
+                            title: "JensaReport",
+                            className: "btn-danger",
+                            orientation: 'landscape',
+                            pageSize: 'A10'
+                        },
+                    ],
+                    'initComplete': function () {
+                        if (Seleccion) {
+                            // Usar setTimeout para asegurar que datatableVariable esté disponible
+                            setTimeout(function () {
+                                inicializarCheckboxes(Tabla, multiselect);
+                            }, 100);
+                        }
+                    },
+                    'drawCallback': function () {
+                        if (Seleccion) {
+                            // Verificar que datatableVariable existe antes de usarla
+                            if (typeof datatableVariable !== 'undefined' && datatableVariable) {
+                                inicializarCheckboxes(Tabla, multiselect);
+                            } else {
+                                // Si no existe, esperar un poco
+                                setTimeout(function () {
+                                    if (typeof datatableVariable !== 'undefined' && datatableVariable) {
+                                        inicializarCheckboxes(Tabla, multiselect);
+                                    }
+                                }, 200);
+                            }
+                        }
+                    },                  
+                    columnDefs: Configuracion,
+                    select: dataselection,
+                    scrollCollapse: true,
+                    scrollX: true,
+                    scrollY: true,
+                    fixedHeader: true,
+                    // Agregar createdRow para insertar el checkbox HTML
+                    createdRow: function (row, data, dataIndex) {
+                        if (Seleccion) {
+                            // Insertar checkbox en la primera celda
+                            $('td:eq(0)', row).html('<input type="checkbox" class="row-checkbox form-check-input" style="transform: scale(1.5);">');
+                        }
+                    }
+                });
+
+                datatableVariable.columns.adjust().draw();
+
+                // Resto del código para Anidada...
+                if (Anidada) {
+                    $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
+                        var tr = $(this).closest('tr');
+                        var row = datatableVariable.row(tr);
+
+                        if (row.child.isShown()) {
+                            row.child.hide();
+                            tr.removeClass('shown');
+                        } else {
+                            row.child(formathtml(row.data())).show();
+                            if (Funcs) {
+                                // IniciarTablaCove(row.data());
+                            }
+                            tr.addClass('shown');
+                        }
+                    });
+
+                    $('#btn-show-all-children').on('click', function () {
+                        datatableVariable.rows().every(function () {
+                            if (!this.child.isShown()) {
+                                this.child(formathtml(this.data())).show();
+                                $(this.node()).addClass('shown');
+                            }
+                        });
+                    });
+
+                    $('#btn-hide-all-children').on('click', function () {
+                        datatableVariable.rows().every(function () {
+                            if (this.child.isShown()) {
+                                this.child.hide();
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+                    });
+                }
+
+                DataSearch = DataResults;
+            }
+        }
+        return
+    });
+}
+function CargarTablaGenericaV4FxTl(PostData, Tabla, Url, Configuracion,
+    Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", multiselect = 'os') {
+
+    $('#' + Tabla + ' thead').empty();
+    $('#' + Tabla + ' tbody').empty();
+    $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
+    console.log(multiselect);
+
+    var dataselection = false;
+    if (Seleccion) {
+        dataselection = {
+            style: multiselect,
+            selector: 'td:first-child'
+        };
+    }
+
+    consumirAjax("POST", Url, PostData, (result) => {
+        var DataResults = JSON.parse(result);
+        if (DataResults) {
+            if (DataResults.length > 0) {
+                DataSearch = undefined;
+                var col = [];
+                var keys = Object.keys(DataResults);
+                encabezado = "<tr>";
+
+                for (var i = 0; i < keys.length; i++) {
+                    var key = keys[i];
+                    if (i == 0) {
+                        var keys2 = Object.keys(DataResults[key]);
+                        for (var j = 0; j < keys2.length; j++) {
+                            var key2 = keys2[j];
+                            var colname = { 'data': key2 };
+                            encabezado += "<th>" + key2 + "</th>"
+                            col.push(colname)
+                        }
+                    }
+                }
+                encabezado += "</tr>";
+
+                $('#' + encabe).html(encabezado);
+
+                // Modificar los datos para agregar el checkbox en la primera columna
+                /*  if (Seleccion) {
+                      // Agregar campo vacío al inicio de cada fila para el checkbox
+                      DataResults = DataResults.map(row => {
+                          return { 'checkbox': '', ...row };
+                      });
+  
+                      // Agregar columna de checkbox al inicio del array de columnas
+                      col.unshift({ 'data': 'checkbox' });
+                  }*/
+
+                datatableVariable = $('#' + Tabla).DataTable({
+                    responsive: false,
+                    destroy: true,
+                    dom: 'Bftlip',
+                    columns: col,
+                    data: DataResults,
+                    pageLength: 5,
+                    autoWidth: true,
+                    cache: false,
+                    lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
+                    buttons: [
+                        {
+                            extend: 'copyHtml5',
+                            text: '<span class="fa fa-clone"></span>',
+                            titleAttr: 'Copy',
+                            className: "Copy",
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<span class="fas fa-file-excel"></span>',
+                            titleAttr: "Export to Excel",
+                            message: "Export to Excel",
+                            title: "JensaReport",
+                            className: "btn-success",
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: '<span class="fas fa-file-pdf"></span>',
+                            titleAttr: "Export to PDF",
+                            message: "Export to PDF",
+                            title: "JensaReport",
+                            className: "btn-danger",
+                            orientation: 'landscape',
+                            pageSize: 'A10'
+                        },
+                    ],
+                    'initComplete': function () {
+                        if (Seleccion) {
+                            // Usar setTimeout para asegurar que datatableVariable esté disponible
+                            setTimeout(function () {
+                                inicializarCheckboxes(Tabla, multiselect);
+                            }, 100);
+                        }
+                    },
+                    'drawCallback': function () {
+                        if (Seleccion) {
+                            // Verificar que datatableVariable existe antes de usarla
+                            if (typeof datatableVariable !== 'undefined' && datatableVariable) {
+                                inicializarCheckboxes(Tabla, multiselect);
+                            } else {
+                                // Si no existe, esperar un poco
+                                setTimeout(function () {
+                                    if (typeof datatableVariable !== 'undefined' && datatableVariable) {
+                                        inicializarCheckboxes(Tabla, multiselect);
+                                    }
+                                }, 200);
+                            }
+                        }
+                    },
+                    "rowCallback": function (row, data, index) {
+                        if (data.Status == 2) {
+                            $(row).css('background-color', '#d4edda'); 
+                        }
+                        else if (data.Status == 3) {
+                            $(row).css('background-color', '#ede7d4'); 
+                        } 
+                        else {
+                            
+                        }
+                    },
+                    columnDefs: Configuracion,
+                    select: dataselection,
+                    scrollCollapse: true,
+                    scrollX: true,
+                    scrollY: true,
+                    fixedHeader: true,
+                    // Agregar createdRow para insertar el checkbox HTML
+                    createdRow: function (row, data, dataIndex) {
+                        if (Seleccion) {
+                            // Insertar checkbox en la primera celda
+                            $('td:eq(0)', row).html('<input type="checkbox" class="row-checkbox form-check-input" style="transform: scale(1.5);">');
+                        }
+                    }
+                });
+
+                datatableVariable.columns.adjust().draw();
+
+                // Resto del código para Anidada...
+                if (Anidada) {
+                    $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
+                        var tr = $(this).closest('tr');
+                        var row = datatableVariable.row(tr);
+
+                        if (row.child.isShown()) {
+                            row.child.hide();
+                            tr.removeClass('shown');
+                        } else {
+                            row.child(formathtml(row.data())).show();
+                            if (Funcs) {
+                                // IniciarTablaCove(row.data());
+                            }
+                            tr.addClass('shown');
+                        }
+                    });
+
+                    $('#btn-show-all-children').on('click', function () {
+                        datatableVariable.rows().every(function () {
+                            if (!this.child.isShown()) {
+                                this.child(formathtml(this.data())).show();
+                                $(this.node()).addClass('shown');
+                            }
+                        });
+                    });
+
+                    $('#btn-hide-all-children').on('click', function () {
+                        datatableVariable.rows().every(function () {
+                            if (this.child.isShown()) {
+                                this.child.hide();
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+                    });
+                }
+
+                DataSearch = DataResults;
+            }
+        }
+        return
+    });
+}
+
+// Función para inicializar los checkboxes - SOLO FILAS VISIBLES
+function inicializarCheckboxes(Tabla, multiselect) {
+    // Array global para datos seleccionados
+    window.selectedData = window.selectedData || [];
+
+    // Manejar "Seleccionar Todos" - SOLO FILAS VISIBLES
+    $('#selectAll').off('change').on('change', function () {
+        var isChecked = $(this).prop('checked');
+
+        // Obtener SOLO las filas visibles en la página actual
+        var visibleRows = datatableVariable.rows({ page: 'current' }).nodes();
+        var visibleData = datatableVariable.rows({ page: 'current' }).data().toArray();
+        var visibleCheckboxes = $(visibleRows).find('.row-checkbox');
+
+        // Actualizar checkboxes visualmente (solo los visibles)
+        visibleCheckboxes.prop('checked', isChecked);
+
+        if (isChecked) {
+            // SELECCIONAR SOLO FILAS VISIBLES
+            if (multiselect == 'os') {
+                // Single select: solo la primera fila visible
+                if (visibleData.length > 0) {
+                    // Deseleccionar todo primero
+                    $('.row-checkbox').prop('checked', false);
+                    $('tr.selected').removeClass('selected');
+
+                    // Seleccionar solo la primera fila visible
+                    $(visibleRows[0]).find('.row-checkbox').prop('checked', true);
+                    $(visibleRows[0]).addClass('selected');
+
+                    window.selectedData = [visibleData[0]];
+                    SetData(visibleData[0]);
+                }
+            } else {
+                // Multi select: seleccionar todas las filas visibles
+
+                // Opción 1: Reemplazar selección solo con las visibles
+                // window.selectedData = [...visibleData];
+
+                // Opción 2: Agregar las visibles a la selección existente (sin duplicados)
+                var newData = visibleData.filter(data =>
+                    !window.selectedData.some(item => compareObjects(item, data))
+                );
+
+                window.selectedData.push(...newData);
+
+                // Marcar filas como seleccionadas visualmente
+                $(visibleRows).addClass('selected');
+
+                // Llamar a SetData para cada nueva fila (o usar SetDataBulk)
+                newData.forEach(data => SetData(data));
+            }
+        } else {
+            // DESELECCIONAR SOLO FILAS VISIBLES
+            if (multiselect != 'os') {
+                // Quitar de selectedData solo las que están en la página actual
+                window.selectedData = window.selectedData.filter(item =>
+                    !visibleData.some(data => compareObjects(item, data))
+                );
+
+                // Quitar clase selected de filas visibles
+                $(visibleRows).removeClass('selected');
+
+                // Llamar a DelData para cada fila visible
+                visibleData.forEach(data => DelData(data));
+            } else {
+                // Single select: solo si la fila visible es la seleccionada
+                if (visibleData.some(data => compareObjects(data, window.selectedData[0]))) {
+                    window.selectedData = [];
+                    $(visibleRows).removeClass('selected');
+                    visibleData.forEach(data => DelData(data));
+                }
+            }
+        }
+
+        // Pequeña optimización: actualizar el estado del checkbox de "todos"
+        // después de cualquier cambio individual
+        setTimeout(() => actualizarSelectAllVisible(), 50);
+    });
+
+    // Manejar checkbox individual (sin cambios)
+    $('.row-checkbox').off('change').on('change', function (e) {
+        e.stopPropagation();
+        var row = datatableVariable.row($(this).closest('tr'));
+        var data = row.data();
+        var $tr = $(this).closest('tr');
+
+        if ($(this).prop('checked')) {
+            if (multiselect == 'os') {
+                $('.row-checkbox').prop('checked', false);
+                $('tr.selected').removeClass('selected');
+
+                $(this).prop('checked', true);
+                $tr.addClass('selected');
+
+                window.selectedData = [data];
+                SetData(data);
+            } else {
+                if (!isDataSelected(data)) {
+                    window.selectedData.push(data);
+                }
+                $tr.addClass('selected');
+                SetData(data);
+            }
+        } else {
+            if (multiselect != 'os') {
+                window.selectedData = window.selectedData.filter(item => !compareObjects(item, data));
+            }
+            $tr.removeClass('selected');
+            DelData(data);
+        }
+
+        actualizarSelectAllVisible();
+    });
+
+    // Sincronizar clic en fila
+    $('#' + Tabla + ' tbody').off('click', 'tr').on('click', 'tr', function (e) {
+        if ($(e.target).is('input:checkbox')) {
+            return;
+        }
+
+        var checkbox = $(this).find('.row-checkbox');
+        var data = datatableVariable.row(this).data();
+
+        if (checkbox.length) {
+            if (multiselect == 'os') {
+                if (!checkbox.prop('checked')) {
+                    $('.row-checkbox').prop('checked', false);
+                    $('tr.selected').removeClass('selected');
+
+                    checkbox.prop('checked', true);
+                    $(this).addClass('selected');
+
+                    window.selectedData = [data];
+                    SetData(data);
+                }
+            } else {
+                checkbox.prop('checked', !checkbox.prop('checked'));
+
+                if (checkbox.prop('checked')) {
+                    if (!isDataSelected(data)) {
+                        window.selectedData.push(data);
+                    }
+                    $(this).addClass('selected');
+                    SetData(data);
+                } else {
+                    window.selectedData = window.selectedData.filter(item => !compareObjects(item, data));
+                    $(this).removeClass('selected');
+                    DelData(data);
+                }
+
+                actualizarSelectAllVisible();
+            }
+        }
+    });
+
+    // Escuchar eventos de búsqueda y paginación
+    datatableVariable.on('search.dt page.dt', function () {
+        actualizarSelectAllVisible();
+    });
+}
+
+// Función actualizada para verificar "Seleccionar Todos" solo con filas visibles
+// Función para actualizar "Seleccionar Todos" solo con filas visibles
+function actualizarSelectAllVisible() {
+    // Verificar que datatableVariable existe
+    if (typeof datatableVariable === 'undefined' || !datatableVariable) {
+        return;
+    }
+
+    try {
+        // Obtener SOLO las filas visibles
+        var visibleRows = datatableVariable.rows({ page: 'current' }).nodes();
+        var visibleCheckboxes = $(visibleRows).find('.row-checkbox');
+
+        var totalVisibles = visibleCheckboxes.length;
+        var checkedVisibles = visibleCheckboxes.filter(':checked').length;
+
+        // Actualizar el checkbox de "Seleccionar Todos"
+        if (totalVisibles > 0) {
+            $('#selectAll').prop('checked', totalVisibles === checkedVisibles);
+            // CORREGIDO: checkedVisibles (con b), no checkedVisiles
+            $('#selectAll').prop('indeterminate', checkedVisibles > 0 && checkedVisibles < totalVisibles);
+        } else {
+            $('#selectAll').prop('checked', false);
+            $('#selectAll').prop('indeterminate', false);
+        }
+    } catch (error) {
+        console.error("Error actualizando select all:", error);
+    }
+}
+// También necesitas actualizar la función compareObjects si no existe
+function compareObjects(obj1, obj2) {
+    if (!obj1 || !obj2) return false;
+
+    // Intenta comparar por ID si existe
+    if (obj1.Id || obj1.id) {
+        return (obj1.Id || obj1.id) === (obj2.Id || obj2.id);
+    }
+
+    // Si no hay ID, compara por todas las propiedades
+    return JSON.stringify(obj1) === JSON.stringify(obj2);
+}
+
+// Función auxiliar para verificar si un dato está seleccionado
+function isDataSelected(data) {
+    return window.selectedData.some(item => compareObjects(item, data));
+}
+
+
+
+
 function CargarTablaGenericaV4FxFilesCliente(PostData, Tabla, Url, Configuracion,
     Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", ordens = 1, fxnodo) {
 
@@ -2425,7 +3207,7 @@ function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
                     pageLength: 5,
                     //ordering: true,              
                     autoWidth: true,
-                   // order: [[ordens, 'desc']],
+                    // order: [[ordens, 'desc']],
                     cache: false,
                     //fixedColumns: fxnodo,
                     lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
@@ -2457,8 +3239,7 @@ function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
                     ],
                     columnDefs: Configuracion,
                     select: dataselection,
-                    scrollCollapse: true,
-                    scrollX: true,
+                    scrollX: false,
                     scrollY: true,
                     fixedHeader: true,
                     orderCellsTop: true,
@@ -2466,7 +3247,7 @@ function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
                         //  console.log(index);
                         if (data['Statement Date'] == null) {
 
-                            
+
 
                             if (parseInt(data['Process and Closed']) <= 3) {
                                 $(row).find('td:eq(25)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
@@ -2474,7 +3255,7 @@ function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
                                 $(row).find('td:eq(25)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
                             } else {
                                 $(row).find('td:eq(25)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
-                            }                            
+                            }
                             if (parseInt(data['Process Payment Duty']) == 3) {
                                 $(row).find('td:eq(23)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
                             } else {
@@ -2486,7 +3267,7 @@ function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
                         } else if (parseInt(data['Process Billed']) == 2 && data['Invoice Number'].length == 0) {
                             $(row).find('td:eq(48)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
                         }
-                        else if (parseInt(data['Process Billed']) >= 3 && data['Invoice Number'].length==0) {
+                        else if (parseInt(data['Process Billed']) >= 3 && data['Invoice Number'].length == 0) {
                             $(row).find('td:eq(48)').css('background', '#FA5858').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
                         }
                         else if (data['Invoice Number'].length > 0) {
@@ -2568,27 +3349,7 @@ function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
                         }
                     });
                 }
-               /* $('#' + Tabla + ' thead tr').clone(true).appendTo('#' + Tabla + ' thead');
-                $('#' + Tabla + ' thead tr:eq(1) th').each(function (i) {
-                    var validas = [3, 7, 25, 36, 44, 47]
-                    if (validas.includes(i)) {
-                        var title = $(this).text();
-                        $(this).html('<input type="text" placeholder="Search ' + title + '" />');
 
-                        $('input', this).on('keyup change', function () {
-
-                            if (datatableVariable.column(i).search() !== this.value) {
-                                datatableVariable
-                                    .column(i)
-                                    .search(this.value)
-                                    .draw();
-                            }
-
-                        });
-                    }
-
-                });*/
-              
                 CargarGrafica(DataResults);
                 CargarCards(DataResults);
                 CargarGraficaEspacio(DataResults);
@@ -2600,6 +3361,213 @@ function CargarTablaGenericaV4FxMonitor(PostData, Tabla, Url, Configuracion,
     });
 
 }
+
+function CargarTablaGenericaV4FxMonitorv2(PostData, Tabla, Url, Configuracion,
+    Seleccion, Anidada, Funcs = false, encabe = "encabezadoreporte", ordens = 1, fxnodo) {
+
+    $('#' + Tabla + ' thead').empty();
+    $('#' + Tabla + ' tbody').empty();
+    $('#' + Tabla + ' tbody').attr("onclick", "").unbind("click");
+    var dataselection = [];
+    if (Seleccion) {
+        dataselection = [{
+            style: 'os',
+            selector: 'td:first-child'
+        }]
+    }
+    consumirAjax("POST", Url, PostData, (result) => {
+        var DataResults = JSON.parse(result);
+        console.log(DataResults.length);
+        if (DataResults) {
+            if (DataResults.length > 0) {
+                DataSearch = undefined;
+                var col = [];
+                var keys = Object.keys(DataResults);
+                encabezado = "<tr>";
+                for (var i = 0; i < keys.length; i++) {
+                    var key = keys[i];
+                    if (i == 0) {
+                        var keys2 = Object.keys(DataResults[key]);
+                        for (var j = 0; j < keys2.length; j++) {
+                            var key2 = keys2[j];
+                            var colname = { 'data': key2 };
+                            encabezado += "<th style='white-space: nowrap; overflow: visible;'>" + key2 + "</th>"
+                            col.push(colname)
+                        }
+                    }
+                }
+                encabezado += "</tr>";
+
+                $('#' + encabe).html(encabezado);
+                datatableVariable = $('#' + Tabla).DataTable({
+                    responsive: false,
+                    destroy: true,
+                    dom: 'Bftlip',
+                    columns: col,
+                    data: DataResults,
+                    pageLength: 5,
+                    //ordering: true,              
+                    autoWidth: true,
+                    // order: [[ordens, 'desc']],
+                    cache: false,
+                    //fixedColumns: fxnodo,
+                    lengthMenu: [[5, 10, 20, 50, -1], [5, 10, 20, 50, 'All']],
+                    buttons: [
+                        {
+                            extend: 'copyHtml5',
+                            text: '<span class="fa fa-clone"></span>',
+                            titleAttr: 'Copy',
+                            className: "Copy",
+                        },
+                        {
+                            extend: 'excelHtml5',
+                            text: '<span class="fas fa-file-excel"></span>',
+                            titleAttr: "Export to Excel",
+                            message: "Export to Excel",
+                            title: "JensaReport",
+                            className: "btn-success",
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: '<span class="fas fa-file-pdf"></span>',
+                            titleAttr: "Export to PDF",
+                            message: "Export to PDF",
+                            title: "JensaReport",
+                            className: "btn-danger",
+                            orientation: 'landscape',
+                            pageSize: 'A10'
+                        },
+                    ],
+                    columnDefs: Configuracion,
+                    select: dataselection,
+                    scrollX: true,
+                    scrollY: false,
+                    fixedHeader: {
+                        header: true,
+                        footer: false
+                    },
+                    scrollY: "300px", // Altura fija para el cuerpo
+                    paging: false,
+                    orderCellsTop: true,
+                    rowCallback: function (row, data, index) {
+                        //  console.log(index);
+                        if (data['Statement Date'] == null) {
+
+
+
+                            if (parseInt(data['Process and Closed']) <= 3) {
+                                $(row).find('td:eq(25)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else if (parseInt(data['Process Payment and Closed']) > 3 && parseInt(data['Process Payment and Closed']) < 8) {
+                                $(row).find('td:eq(25)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(25)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+                            if (parseInt(data['Process Payment Duty']) == 3) {
+                                $(row).find('td:eq(23)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            } else {
+                                $(row).find('td:eq(23)').css('background', '#FA5858').addClass('text-white').addClass('fw-bold').addClass('h4').addClass('text-center');
+                            }
+                        }
+                        if (parseInt(data['Process Billed']) <= 1 && data['Invoice Number'].length == 0) {
+                            $(row).find('td:eq(48)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        } else if (parseInt(data['Process Billed']) == 2 && data['Invoice Number'].length == 0) {
+                            $(row).find('td:eq(48)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        }
+                        else if (parseInt(data['Process Billed']) >= 3 && data['Invoice Number'].length == 0) {
+                            $(row).find('td:eq(48)').css('background', '#FA5858').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        }
+                        else if (data['Invoice Number'].length > 0) {
+                            $(row).find('td:eq(48)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        }
+                        else {
+                            $(row).find('td:eq(48)').css('background', '#FA5858').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        }
+                        if (parseInt(data['Process Due/Pre-File']) <= 4 && data['Notice Arrival'] == null) {
+                            $(row).find('td:eq(10)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        } else if (parseInt(data['Process Due/Pre-File']) >= 5 && parseInt(data['Process Due/Pre-File']) < 8 && data['Notice Arrival'] == null) {
+                            $(row).find('td:eq(10)').css('background', '#F4FA58').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        } else {
+                            $(row).find('td:eq(10)').css('background', '#80FF00').addClass('text-dark').addClass('fw-bold').addClass('h4').addClass('text-center');
+                        }
+                    },
+                    // scrollY: 300
+                });
+
+                datatableVariable.columns.adjust().draw();
+                if (Anidada) {
+                    $('#' + Tabla + ' tbody').on('click', 'td.details-control', function () {
+                        var tr = $(this).closest('tr');
+                        var row = datatableVariable.row(tr);
+
+                        if (row.child.isShown()) {
+                            // This row is already open - close it
+                            row.child.hide();
+                            tr.removeClass('shown');
+                        } else {
+                            // Open this row
+                            row.child(formathtml(row.data())).show();
+                            if (Funcs) {
+                                // IniciarTablaCove(row.data());
+                            }
+                            tr.addClass('shown');
+
+                        }
+                    });
+
+                    // Handle click on "Expand All" button
+                    $('#btn-show-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details collapsed
+                            if (!this.child.isShown()) {
+                                // Open this row
+                                this.child(formathtml(this.data())).show();
+                                $(this.node()).addClass('shown');
+                            }
+                        });
+                    });
+
+                    // Handle click on "Collapse All" button
+                    $('#btn-hide-all-children').on('click', function () {
+                        // Enumerate all rows
+                        datatableVariable.rows().every(function () {
+                            // If row has details expanded
+                            if (this.child.isShown()) {
+                                // Collapse row details
+                                this.child.hide();
+                                $(this.node()).removeClass('shown');
+                            }
+                        });
+                    });
+                }
+                if (Seleccion) {
+                    $('#' + Tabla + ' tbody').on('click', 'tr', function () {
+                        datas = [];
+                        if ($(this).hasClass('selected')) {
+                            $(this).removeClass('selected');
+                        }
+                        else {
+                            datas.push(datatableVariable.row($(this)).data());
+                            datatableVariable.$('tr.selected').removeClass('selected');
+                            $(this).addClass('selected');
+                            //console.log(datas);
+                            SetData(datatableVariable.row(this).data());
+                        }
+                    });
+                }
+
+                CargarGrafica(DataResults);
+                CargarCards(DataResults);
+                CargarGraficaEspacio(DataResults);
+
+
+            }
+        }
+        return
+    });
+
+}
+
 
 function OnlyDecimal(txt) {
     $("input[id*='" + txt + "']").keydown(function (event) {
@@ -3040,14 +4008,14 @@ function CargarTablaGenericaAgrupadaConHeaders(PostData, Tabla, Url, Configuraci
             // Generar el string del encabezado
             keys.forEach(key => {
                 var colname = { 'data': key };
-               
-                if (key !== "TypeControl" ) {
+
+                if (key !== "TypeControl") {
                     if (key !== "Control") {
                         encabezado += "<th>" + key + "</th>";
                     }
                 }
                 col.push(colname);
-              
+
             });
             encabezado = "<tr>" + encabezado + "</tr>";
 
@@ -3109,10 +4077,10 @@ function CargarTablaGenericaAgrupadaConHeaders(PostData, Tabla, Url, Configuraci
                         if (lastGroup1 !== currentGroup1) {
                             // Insertar header del grupo principal
                             $(rows).eq(i).before(
-                                '<tr class="group-level1"><td colspan="' + (col.length-2) + '">' +
+                                '<tr class="group-level1"><td colspan="' + (col.length - 2) + '">' +
                                 '<table class="subtable-header" width="100%"><thead>' + encabezado + '</thead></table>' +
                                 '</td></tr>' +
-                                '<tr class="group-level1-title"><td colspan="' + (col.length-2) + '" class="headerGrupoNivel1">' +
+                                '<tr class="group-level1-title"><td colspan="' + (col.length - 2) + '" class="headerGrupoNivel1">' +
                                 '<b>' + currentGroup1 + '</b></td></tr>'
                             );
                             lastGroup1 = currentGroup1;
@@ -3486,7 +4454,7 @@ function CargarTablaMisGlosas(PostData, Tabla, Url, Configuracion, Seleccion, An
                 pageLength: 10,
                 //ordering: true,
                 autoWidth: false,
-               // order: [[ordens, 'desc']],
+                // order: [[ordens, 'desc']],
                 cache: false,
                 lengthMenu: [[10, 20, 50, -1], [10, 10, 50, 'Todos']],
                 buttons: [
@@ -3700,7 +4668,7 @@ function CargarTablaGenericaV4Picking(PostData, Tabla, Url, Configuracion,
                 columns: col,
                 data: DataResults,
                 select: dataselection,
-              
+
 
             });
             datatableVariable.columns.adjust().draw();

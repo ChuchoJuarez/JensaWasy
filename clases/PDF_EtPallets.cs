@@ -22,12 +22,12 @@ namespace TrazabilidadJansa.clases
             document.Open();
 
             // Fuentes optimizadas para el espacio
-            Font fontHeader = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 8, BaseColor.DARK_GRAY);
-            Font fontTitle = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 10, BaseColor.BLUE);
-            Font fontNormal = FontFactory.GetFont(FontFactory.HELVETICA, 9, BaseColor.BLACK);
-            Font fontHighlight = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 9, BaseColor.RED);
-            Font fontSmall = FontFactory.GetFont(FontFactory.HELVETICA, 8, BaseColor.BLACK);
-            Font fontTiny = FontFactory.GetFont(FontFactory.HELVETICA, 7, BaseColor.BLACK);
+            Font fontHeader = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 14, BaseColor.DARK_GRAY);
+            Font fontTitle = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12, BaseColor.BLUE);
+            Font fontNormal = FontFactory.GetFont(FontFactory.HELVETICA, 10, BaseColor.BLACK);
+            Font fontHighlight = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12, BaseColor.RED);
+            Font fontSmall = FontFactory.GetFont(FontFactory.HELVETICA, 9, BaseColor.BLACK);
+            Font fontTiny = FontFactory.GetFont(FontFactory.HELVETICA, 8, BaseColor.BLACK);
 
             // Obtener información de la bodega
             SQLDBConn.Crearconexion("ConectJensa");
@@ -91,8 +91,8 @@ namespace TrazabilidadJansa.clases
                 }
 
                 // Información principal compacta
-                AddCompactFormattedCell(mainTable, "ENTRY", dr["no_control"].ToString(), fontTitle, fontHighlight);
-                AddCompactFormattedCell(mainTable, "INV", dr["factura"].ToString(), fontNormal, fontNormal);
+                AddCompactFormattedCell(mainTable, "ENTRY", dr["no_control"].ToString(), fontTitle, fontTitle);
+                AddCompactFormattedCell(mainTable, "RB REFERENCE", dr["referencia_cliente"].ToString(), fontHighlight, fontTitle);
                 AddCompactFormattedCell(mainTable, "ORDER", dr["numero_orden"].ToString(), fontNormal, fontNormal);
                 AddCompactFormattedCell(mainTable, "ARRIVAL", FormatDate(dr["fecha_llegada"].ToString()), fontNormal, fontNormal);
                 AddCompactFormattedCell(mainTable, "CUSTOMER", ShortenText(dr["Nom"].ToString(), 20), fontNormal, fontNormal);
@@ -103,18 +103,18 @@ namespace TrazabilidadJansa.clases
                 string Subdivision = dr["Subdivision"].ToString() =="0" ? "": "-"+dr["Subdivision"].ToString();
 
                 string PalletNo = dr["no_control"].ToString() +
-                    AddZero(i.ToString()) +
+                    AddZero(dr["ConsecutivoEntrada"].ToString()) +
                     AddZero(dt.Rows.Count.ToString())+ Subdivision;
                 BarcodeQRCode qrCode = new BarcodeQRCode(PalletNo,
-                    80, 80, null);
+                    100, 100, null);
                 Image imgQr = qrCode.GetImage();
-                imgQr.ScaleAbsolute(70, 70); // QR más pequeño
+                imgQr.ScaleAbsolute(100, 100); // QR más pequeño
 
                 PdfPCell qrCell = new PdfPCell(imgQr);
                 qrCell.Border = Rectangle.NO_BORDER;
                 qrCell.HorizontalAlignment = Element.ALIGN_CENTER;
-                qrCell.PaddingTop = 2;
-                qrCell.PaddingBottom = 2;
+                qrCell.PaddingTop = 1;
+                qrCell.PaddingBottom = 1;
                 mainTable.AddCell(qrCell);
 
                 // Información del producto compacta

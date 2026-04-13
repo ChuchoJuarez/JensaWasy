@@ -17,7 +17,7 @@
     <div class="row border border-1" id="rowusers">
         <div class="col-12 col-sm-12 col-md-5 col-lg-5 col-xl-5">
             <div class="table-responsive">
-                <table id="tblusecliente" class="table cell-border  table-condensed  table-striped table-bordered fs-6 ">
+                <table id="tblusecliente" class="table  modern-table cell-border  table-condensed  table-striped table-bordered fs-6 ">
                     <thead id="encabezadousecliente"></thead>
                     <tbody></tbody>
                 </table>
@@ -140,7 +140,7 @@
                     <div class="row p-1">
                         <div class="col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12">
                             <div class="table-responsive">
-                                <table id="tblusefiles" class="table cell-border  table-condensed  table-striped table-bordered fs-6 ">
+                                <table id="tblusefiles" class="table  modern-table cell-border  table-condensed  table-striped table-bordered fs-6 ">
                                     <thead id="encabezadousefiles"></thead>
                                     <tbody id="bodycl"></tbody>
                                 </table>

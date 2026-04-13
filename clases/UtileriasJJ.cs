@@ -38,12 +38,12 @@ namespace TrazabilidadJansa.clases
         {
             string MailList = "";
             SQLDBConn.Crearconexion("ConectJensa");
-            DataTable listaContactos = SQLDBConn.DevolverTabla("Select Usuemail from tblUsua where " + Tipo + " = 1");
+            DataTable listaContactos = SQLDBConn.DevolverTabla("Select Email from Usuarios_General where " + Tipo + " = 1");
             if (listaContactos.Rows.Count > 0)
             {
                 foreach (DataRow Dr in listaContactos.Rows)
                 {
-                    MailList += Dr["Usuemail"].ToString() + ";";
+                    MailList += Dr["Email"].ToString() + ";";
                 }
             }
             return MailList.Remove(MailList.Length - 1, 1);
@@ -94,7 +94,7 @@ namespace TrazabilidadJansa.clases
 
         public static string RegresarCatalogoAgrupado(string tabla, string value, string text, string agrupado)
         {
-            var CadenaConexion = "ConecDelMar";
+            var CadenaConexion = "ConectJensa";
             SQLDBConn.Crearconexion(CadenaConexion);
             string Result = string.Empty;
             string Where = "where ";
@@ -151,7 +151,7 @@ namespace TrazabilidadJansa.clases
                     clearText = Convert.ToBase64String(ms.ToArray());
                 }
             }
-            return clearText;
+            return HttpUtility.UrlEncode(clearText);
         }
 
 
@@ -159,9 +159,9 @@ namespace TrazabilidadJansa.clases
 
         public static string Decrypt(string cipherText)
         {
-            cipherText = cipherText.Replace(" ", "+");
 
             string EncryptionKey = "MAKV2SPBNI99212";
+            cipherText = HttpUtility.UrlDecode(cipherText);
             cipherText = cipherText.Replace(" ", "+");
             byte[] cipherBytes = Convert.FromBase64String(cipherText);
             using (Aes encryptor = Aes.Create())
@@ -211,9 +211,33 @@ namespace TrazabilidadJansa.clases
             }
             return Result;
         }
+
+        public static string ComboBasicoCajasVacias(string Tabla, string Value, string Text,
+       string Conexion)
+        {
+            var CadenaConexion = Conexion;
+            SQLDBConn.Crearconexion(CadenaConexion);
+            string Result = string.Empty;
+            string wht = "where Vacia = 1";
+            string Ands = "";
+           
+            DataTable table = SQLDBConn.DevolverTabla("select distinct " +
+                Value + " AS ID," +
+                Text + " as Nombre " +
+                " from " + Tabla + " " + wht + Ands + " order by " + Value);
+
+            if (table.Rows.Count > 0)
+            {
+                Result = "";
+
+                foreach (DataRow dr in table.Rows)
+                    Result = Result + "<option value='" + dr["ID"].ToString() + "'>" + dr["Nombre"].ToString() + "</option>";
+            }
+            return Result;
+        }
         public static string DllhtmlSelect2(string Catalogo, string Value, string Text, string Validacion, string Validacionfield)
         {
-            var CadenaConexion = "ConecDelMar";
+            var CadenaConexion = "ConectJensa";
             ConexionMySQL.Crearconexion(CadenaConexion);
             string Where = "";
             if ((Validacion != ""))

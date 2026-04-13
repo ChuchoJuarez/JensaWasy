@@ -16,7 +16,7 @@
         </div>
     </div>
     <div class="table-responsive">
-        <table id="tblmonen" class="table cell-border  table-condensed  table-striped table-bordered fs-6 ">
+        <table id="tblmonen" class="table  modern-table cell-border  table-condensed  table-striped table-bordered fs-6 ">
             <thead id="encabezadomonen"></thead>
             <tbody></tbody>
         </table>

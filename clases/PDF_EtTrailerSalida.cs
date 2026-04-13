@@ -1,14 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Web;
+using System.Data;
+using System.IO;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
-using Newtonsoft.Json;
-using TrazabilidadJansa.clases;
-using System.Data;
-using System.Data.SqlClient;
-using System.IO;
 
 namespace TrazabilidadJansa.clases
 {
@@ -16,65 +10,89 @@ namespace TrazabilidadJansa.clases
     {
         public static string GenerarReporte(string nomarch, DataTable dt)
         {
-            var pgSize = new Rectangle(216, 288);
-            Document document = new Document(pgSize, 2, 2, 6, 2);
-            var mem = new MemoryStream();            
+            // Configurar tamaño de página CARTA (8.5 x 11 pulgadas)
+            var pgSize = PageSize.LETTER;
+            Document document = new Document(pgSize, 40f, 40f, 60f, 40f); // Márgenes ajustados
+            var mem = new MemoryStream();
             PdfWriter writer = PdfWriter.GetInstance(document, mem);
             document.Open();
-            document.NewPage();
-            Font _standardFont = new Font(Font.FontFamily.COURIER, 8, Font.NORMAL, BaseColor.BLACK);
-            PdfPTable table;
-            PdfPCell cell;
+
+            // Fuentes personalizadas
+            Font titleFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 24, Font.BOLD);
+            Font headerFont = FontFactory.GetFont(FontFactory.HELVETICA_BOLD, 12, Font.BOLD);
+            Font infoFont = FontFactory.GetFont(FontFactory.HELVETICA, 12, Font.NORMAL);
+            Font smallFont = FontFactory.GetFont(FontFactory.HELVETICA, 10, Font.NORMAL);
 
             foreach (DataRow dr in dt.Rows)
             {
-                Paragraph p = new Paragraph("");
-                document.Add(p);
-                table = new PdfPTable(1);
-                table.TotalWidth = document.PageSize.Width - 25;
-                table.LockedWidth = true;
-                float[] widthIs = { 50f };
-                table.SetWidthPercentage(widthIs, document.PageSize);
-                table.DefaultCell.Border = Rectangle.RECTANGLE;
-                Header_Etiqueta EmpresaData = new Header_Etiqueta();
-                document.Add(EmpresaData.HeaderEmpresa(dr["Bodega"].ToString(), document));
-                cell = new PdfPCell();
+                // 1. Encabezado de la empresa
+                Header_Etiqueta empresaData = new Header_Etiqueta();
+                document.Add(empresaData.HeaderEmpresa(dr["Bodega"].ToString(), document));
 
-                cell = new PdfPCell(new Paragraph(dr["Folio"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 20, Font.BOLD)));
+                // 2. Espacio antes del contenido principal
+                document.Add(new Paragraph(" "));
+
+                // 3. Crear tabla principal para organizar el contenido
+                PdfPTable mainTable = new PdfPTable(1);
+                mainTable.WidthPercentage = 80; // 80% del ancho de página
+                mainTable.HorizontalAlignment = Element.ALIGN_CENTER;
+                mainTable.DefaultCell.Border = Rectangle.NO_BORDER;
+
+                // 4. Folio (centrado y grande)
+                PdfPCell cell = new PdfPCell(new Paragraph(dr["Folio"].ToString(), titleFont));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                table.AddCell(cell);
+                cell.PaddingBottom = 20f;
+                mainTable.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph("Carrier: " + dr["Carrier"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                // 5. Información del carrier y trailer
+                cell = new PdfPCell(new Paragraph("CARRIER: " + dr["Carrier"].ToString().ToUpper(), headerFont));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                table.AddCell(cell);
+                cell.PaddingBottom = 10f;
+                mainTable.AddCell(cell);
 
-                cell = new PdfPCell(new Paragraph("Trailer: " + dr["Caja"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 10, Font.NORMAL)));
+                cell = new PdfPCell(new Paragraph("TRAILER: " + dr["Caja"].ToString().ToUpper(), headerFont));
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_LEFT;
-                table.AddCell(cell);
+                cell.PaddingBottom = 30f;
+                mainTable.AddCell(cell);
 
+                // 6. Generar código QR grande (300x300 puntos)
+                string qrContent = $"{dr["Folio"].ToString()}\n" +
+                                   $"CARRIER: {dr["Carrier"].ToString().ToUpper()}\n" +
+                                   $"TRAILER: {dr["Caja"].ToString().ToUpper()}";
 
-                BarcodeQRCode qrCode = new BarcodeQRCode(dt.Rows[0]["caja"].ToString().ToUpper(), 100, 100, null);
+                BarcodeQRCode qrCode = new BarcodeQRCode(qrContent, 300, 300, null);
                 Image imgQr = qrCode.GetImage();
-                imgQr.ScaleAbsolute(80f, 80f); // Tamaño ajustado para QR
+                imgQr.ScaleAbsolute(300f, 300f); // QR grande (300x300 puntos)
+
+                // Centrar el QR en la página
+                PdfPTable qrTable = new PdfPTable(1);
+                qrTable.WidthPercentage = 100;
+                qrTable.DefaultCell.Border = Rectangle.NO_BORDER;
+                qrTable.DefaultCell.HorizontalAlignment = Element.ALIGN_CENTER;
+
                 cell = new PdfPCell(imgQr);
                 cell.Border = Rectangle.NO_BORDER;
                 cell.HorizontalAlignment = Element.ALIGN_CENTER;
-                table.AddCell(cell);
+                qrTable.AddCell(cell);
 
-                Paragraph p2 = new Paragraph("");
-                document.Add(p2);
-                document.Add(table);
+                mainTable.AddCell(qrTable);
+
+                // 7. Agregar tabla principal al documento
+                document.Add(mainTable);
+
+                // 8. Espacio al final y posible pie de página
+                document.Add(new Paragraph(" "));
             }
-            
+
             document.Close();
             writer.Close();
 
-            var pdf = mem.ToArray();
-            return Convert.ToBase64String(pdf);
+            return Convert.ToBase64String(mem.ToArray());
         }
+
         private static string AddZero(string Bulto)
         {
             string Rturn = Bulto;

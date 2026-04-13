@@ -18,17 +18,17 @@
         </div>
     </div>
     <div class="table-responsive">
-        <table id="tblmonen" class="table cell-border  table-condensed  table-striped table-bordered fs-6 ">
+        <table id="tblmonen" class="table  modern-table cell-border  table-condensed  table-striped table-bordered fs-6 ">
             <thead id="encabezadomonen"></thead>
             <tbody></tbody>
         </table>
     </div>
-    <div class="modal fade" id="ModalCierrePick" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="ModalCierrePick"  data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"  aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="staticBackdropLabel">Generate Pickin Order &nbsp; </h5>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <button type="button" class="close" id="btncierra1" data-bs-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
@@ -120,19 +120,19 @@
                         </div>
                         <div class="col-12 col-sm-12 col-md-7 col-lg-7 col-xl-7">
                             <div class="table-responsive">
-                                <table id="tblMerchandise" class="table cell-border  table-sm table-reflow table-condensed" style="width: 100%;">
+                                <table id="tblMerchandise" class="table  modern-table cell-border  table-sm table-reflow table-condensed" style="width: 100%;">
                                     <thead id="encabezadoreporte">
                                         <tr>
-                                            <th><label id="txtheaderc"></label></th>
-                                            <th>Inventory Consecutive</th>
-                                            <th>Entry</th>
-                                            <th>Pack List</th>
-                                            <th>Part No</th>
-                                            <th>Description</th>
-                                            <th>Serie</th>
-                                            <th>Qty Available</th>
-                                            <th>Unit</th>
-                                            <th><label id="subdivision"></label></th>
+                                            <th class='text-center' id="txtheaderc"></th>
+                                            <th class='text-center'>Inventory Consecutive</th>
+                                            <th class='text-center'>Entry</th>
+                                            <th class='text-center'>Pack List</th>
+                                            <th class='text-center'>Part No</th>
+                                            <th class='text-center'>Description</th>
+                                            <th class='text-center'>Serie</th>
+                                            <th class='text-center'>Qty Available</th>
+                                            <th class='text-center'>Unit</th>
+                                            <th class='text-center'><label id="subdivision"></label></th>
                                         </tr>
                                     </thead>
                                     <tbody id="tbodymercancia"></tbody>
@@ -144,7 +144,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" id="btncierra2" data-bs-dismiss="modal">Cancel</button>
                     <button type="button" class="btn appFondo" id="btnGuardar" onclick="GenerarPick()" data-toggle="tooltip" data-placement="top" title="Save" style="background-color: #0a58ca; color: #fff;">
                         <i class="fas fa-save"></i>&nbsp;Save
                     </button>

@@ -1,26 +1,35 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Linq;
-using System.Web;
-using System.Web.Services;
-using TrazabilidadJansa.clases;
+﻿using MongoDB.Driver.Builders;
+using MySqlX.XDevAPI.Common;
 using Newtonsoft.Json;
-using System.Configuration;
-using System.Text;
-using System.IO;
-using System.Data.SqlClient;
-using TrazabilidadJansa.app;
-using OfficeOpenXml.FormulaParsing.Excel.Functions.DateTime;
-using MongoDB.Driver.Builders;
-using Org.BouncyCastle.Asn1.Crmf;
-using System.Web.Script.Serialization;
 using Newtonsoft.Json.Linq;
-using System.Web.DynamicData;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.DateTime;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.Logical;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.Numeric;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.Text;
+using Org.BouncyCastle.Asn1.Crmf;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.SqlClient;
 using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Web;
+using System.Web.DynamicData;
+using System.Web.Script.Serialization;
+using System.Web.Services;
+using System.Web.UI;
+using TrazabilidadJansa.app;
+using TrazabilidadJansa.clases;
 using ZXing;
 using ZXing.Common;
 using ZXing.PDF417;
+using JsonException = System.Text.Json.JsonException;
 
 namespace TrazabilidadJansa.services
 {
@@ -46,6 +55,30 @@ namespace TrazabilidadJansa.services
         {
             return UtileriasJJ.GetVersion(Modulo);
         }
+        [WebMethod]
+        public string ValidarUserDirect(string ClaveValida)
+        {
+            DataTable TableRespuesta = UtileriasJJ.TablaResponse();
+            try
+            {
+                String UserDirectPassword = System.Configuration.ConfigurationManager.AppSettings["UserDirects"];
+                if (ClaveValida == UserDirectPassword)
+                {
+                    TableRespuesta.Rows.Add("1", "Clave valida!");
+                }
+                else
+                {
+                    TableRespuesta.Rows.Add("0", "Invalid password!");
+                }
+
+            }
+            catch (Exception ex)
+            {
+                TableRespuesta.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(TableRespuesta);
+        }
+
         [WebMethod]
         public string buscaNomCIA()
         {
@@ -103,6 +136,14 @@ namespace TrazabilidadJansa.services
             }
 
         }
+
+        [WebMethod]
+        public string CargarCajasVacias()
+        {
+            return UtileriasJJ.ComboBasicoCajasVacias("Llegadas_registro", "Id", "NumVehiculo", "ConectJensa");
+
+        }
+
         [WebMethod]
         public string AbmCharges(string datos)
         {
@@ -188,7 +229,8 @@ namespace TrazabilidadJansa.services
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -292,6 +334,54 @@ namespace TrazabilidadJansa.services
             }
             return UtileriasJJ.tablaserializada(Resp);
         }
+
+        [WebMethod]
+        public string Transload(string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<Transbordo>(datos);
+                ServiceSQL data = new ServiceSQL("SpiU_Transbordos", true);
+                data.SetParameters("@ID", parametros.ID);
+                data.SetParameters("@EntradaID", parametros.EntradaID);
+                data.SetParameters("@Linea", parametros.Linea);
+                data.SetParameters("@Caja", parametros.Caja);
+                data.SetParameters("@Sellos", parametros.Sellos);
+                data.SetParameters("@Comentarios", parametros.Comentarios);
+                data.SetParameters("@Placas", parametros.Placas);
+                data.SetParameters("@Especial_instrucciones", parametros.Especial_instrucciones);
+                data.SetParameters("@UserID", parametros.UserID);
+                data.SetParameters("@Delete", parametros.Delete);
+                data.SetParameters("@EndTransbordo", parametros.EndTransbordo);
+                data.SetParameters("@CancelTransbordo", parametros.CancelTransbordo);
+                Resp = data.GetDataTable();
+
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+
+        [WebMethod]
+        public string CajasVacias(int CajaID)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                ServiceSQL data = new ServiceSQL("spS_CajasVacias", true);
+                data.SetParameters("@RegID", CajaID);
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+
         [WebMethod]
         public string ABM_UsuariosCliente(string datos)
         {
@@ -430,6 +520,48 @@ namespace TrazabilidadJansa.services
             {
                 var parametros = JsonConvert.DeserializeObject<List<Parametros>>(datos);
                 ServiceSQL data = new ServiceSQL("SPS_Monitorentradas", true);
+                data.SetParameters("@fechaInicio", parametros[0].StrFechaInicio);
+                data.SetParameters("@fechaFinal", parametros[0].StrFechaFinal);
+                data.SetParameters("@ClienteID", parametros[0].ClienteID);
+                data.SetParameters("@Opcion", parametros[0].TipoOpcion);
+                data.SetParameters("@Control", parametros[0].StrReferencia);
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+        [WebMethod]
+        public string MonitorEntrysDirects(string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<List<Parametros>>(datos);
+                ServiceSQL data = new ServiceSQL("SPS_MonitorentradasDirectas", true);
+                data.SetParameters("@fechaInicio", parametros[0].StrFechaInicio);
+                data.SetParameters("@fechaFinal", parametros[0].StrFechaFinal);
+                data.SetParameters("@ClienteID", parametros[0].ClienteID);
+                data.SetParameters("@Opcion", parametros[0].TipoOpcion);
+                data.SetParameters("@Control", parametros[0].StrReferencia);
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+        [WebMethod]
+        public string MonitorEntrysTransbordo(string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<List<Parametros>>(datos);
+                ServiceSQL data = new ServiceSQL("SPS_MonitorentradasTransbordo", true);
                 data.SetParameters("@fechaInicio", parametros[0].StrFechaInicio);
                 data.SetParameters("@fechaFinal", parametros[0].StrFechaFinal);
                 data.SetParameters("@ClienteID", parametros[0].ClienteID);
@@ -646,6 +778,32 @@ namespace TrazabilidadJansa.services
                                 DataTable AuxFile = dataf.GetDataTable();
                             }
                         }
+                        if (parametros.Motivo == 6)
+                        {
+                            var SalidaPaqueteria = new Llegada()
+                            {
+                                NumOperacion = parametros.NumOperacion,
+                                Caja = parametros.Caja,
+                                NumVehiculoTrk = parametros.NumVehiculoTrk,
+                                Motivo = parametros.Motivo,
+                                Linea = parametros.Linea,
+                                TipoVehiculo = parametros.TipoVehiculo,
+                                OC = parametros.OC,
+                                User = parametros.User,
+                                Vacia = parametros.Vacia,
+                                Placas_truck = parametros.Placas_truck,
+                                Placas_Caja = parametros.Placas_Caja,
+                                Sello = parametros.Sello,
+                            };
+
+                            var options = new JsonSerializerOptions
+                            {
+                                WriteIndented = true, // Opcional: para formato legible
+                                                      // Otras configuraciones si las necesitas
+                            };
+                            string json = System.Text.Json.JsonSerializer.Serialize(SalidaPaqueteria, options);
+                            SaveDespacho(json);
+                        }
                     }
 
                 }
@@ -738,6 +896,7 @@ namespace TrazabilidadJansa.services
                 dataginv.SetParameters("@LOTE", Det.LOTE);
                 dataginv.SetParameters("@HAZMAT_CODE", Det.HAZMAT_CODE);
                 dataginv.SetParameters("@ParteID", Det.ParteID);
+                dataginv.SetParameters("@ConsecutivoEntrada", Det.Consecutivo);
                 Resp = dataginv.GetDataTable();
             }
             catch (Exception ex)
@@ -781,7 +940,7 @@ namespace TrazabilidadJansa.services
                 string Accion = ValidaAccion(parametros.ID, parametros.Del, parametros.Select);
                 if (Accion == "INSERT")
                 {
-                    string Prefijo = "OT" + DateTime.Now.ToString("yyMMdd");
+                    string Prefijo = "PK" + DateTime.Now.ToString("yyMMdd");
                     parametros.no_control = Prefijo + MetodosDB.GetLastOperationNum(Prefijo, "Salida");
                 }
                 List<string> PalletsLst = new List<string>();
@@ -817,6 +976,7 @@ namespace TrazabilidadJansa.services
                         if (parametros.Detalle.Length > 0)
                         {
                             string ControlS = Resp.Rows[0]["Descripcion"].ToString().Split('-')[1];
+                            List<string> EntradasEnSalida = new List<string>();
                             foreach (inventarioDesalida Det in parametros.Detalle)
                             {
                                 ServiceSQL dataRinv = new ServiceSQL("SP_UI_InventariovivoActualiza", true);
@@ -829,6 +989,8 @@ namespace TrazabilidadJansa.services
                                 dataRinv.SetParameters("@controlS", ControlS);
                                 dataRinv.SetParameters("@usuario", Det.UserAdd);
                                 dataRinv.GetExecuteNonQueryR();
+
+
 
                                 SQLDBConn.Crearconexion("ConectJensa");
                                 DataTable InformacionInventario = SQLDBConn.DevolverTabla("Select * from inventariovivo" +
@@ -880,7 +1042,7 @@ namespace TrazabilidadJansa.services
                                                     }
 
                                                     PalletNo = InformacionInventario.Rows[0]["no_control"].ToString() +
-                                                        PDF_EtPallets.AddZero(Det.ConsecutivoOC) + PDF_EtPallets.AddZero(TotalBultosEntry);
+                                                        PDF_EtPallets.AddZero(InformacionInventario.Rows[0]["consecutivoentrada"].ToString()) + PDF_EtPallets.AddZero(TotalBultosEntry);
                                                 }
                                                 Pallets PalletDirecta = new Pallets
                                                 {
@@ -924,6 +1086,11 @@ namespace TrazabilidadJansa.services
                                                 continue;
                                             }
                                         }
+                                        if (!EntradasEnSalida.Contains(InformacionInventario.Rows[0]["no_control"].ToString()))
+                                        {
+                                            EntradasEnSalida.Add(InformacionInventario.Rows[0]["no_control"].ToString());
+                                        }
+
                                         SQLDBConn.Crearconexion("ConectJensa");
                                         SQLDBConn.Ejecutar($"UPDATE Salidas set " +
                                             $" date_end_validateSNP = GETDATE()," +
@@ -931,30 +1098,7 @@ namespace TrazabilidadJansa.services
                                             $" fecha_fin=getdate(), " +
                                             $" user_validateSNP = {parametros.USER_ADD}" +
                                             $" WHERE no_control = '{ControlS}'");
-                                        if (PalletsLst.Count > 0)
-                                        {
-                                            string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["ConectJensa"].ConnectionString;
-                                            SqlConnection SqlConnection = new SqlConnection(connectionString);
-                                            SqlCommand cmd = new SqlCommand("spUI_OrdenDeCarga", SqlConnection);
-                                            cmd.CommandType = System.Data.CommandType.StoredProcedure;
-                                            cmd.Parameters.AddWithValue("@Pallet", PalletsLst[0]);
-                                            cmd.Parameters.AddWithValue("@ControlS", ControlS);
-                                            cmd.Parameters.AddWithValue("@Carrier", parametros.linea);
-                                            cmd.Parameters.AddWithValue("@Caja", parametros.caja);
-                                            cmd.Parameters.AddWithValue("@Cliente", parametros.cliente);
-                                            cmd.Parameters.AddWithValue("@User", parametros.USER_ADD);
-                                            cmd.Parameters.AddWithValue("@Cierre", 0);
-                                            cmd.Parameters.AddWithValue("@OCID", 0);
-                                            cmd.Parameters.AddWithValue("@bodega", parametros.bodega);
-                                            cmd.Parameters.Add("@Result", SqlDbType.Int);
-                                            cmd.Parameters.Add("@ResultMsj", SqlDbType.VarChar, 255);
-                                            cmd.Parameters["@Result"].Direction = System.Data.ParameterDirection.Output;
-                                            cmd.Parameters["@ResultMsj"].Direction = System.Data.ParameterDirection.Output;
-                                            cmd.CommandTimeout = 60;
-                                            SqlConnection.Open();
-                                            cmd.ExecuteNonQuery();
-                                            SqlConnection.Close();
-                                        }
+
 
                                     }
                                     else
@@ -987,6 +1131,36 @@ namespace TrazabilidadJansa.services
 
                                 }
                             }
+                            if (PalletsLst.Count > 0 && parametros.Directa)
+                            {
+                                int CerrarDirect = parametros.Edirecta ? 1 : 0;
+                                string connectionString = System.Configuration.ConfigurationManager.ConnectionStrings["ConectJensa"].ConnectionString;
+                                SqlConnection SqlConnection = new SqlConnection(connectionString);
+                                SqlCommand cmd = new SqlCommand("spUI_OrdenDeCarga", SqlConnection);
+                                cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                                cmd.Parameters.AddWithValue("@Pallet", PalletsLst[0]);
+                                cmd.Parameters.AddWithValue("@ControlS", ControlS);
+                                cmd.Parameters.AddWithValue("@Carrier", parametros.linea);
+                                cmd.Parameters.AddWithValue("@Caja", parametros.caja);
+                                cmd.Parameters.AddWithValue("@Cliente", parametros.cliente);
+                                cmd.Parameters.AddWithValue("@User", parametros.USER_ADD);
+                                cmd.Parameters.AddWithValue("@Cierre", 0);
+                                cmd.Parameters.AddWithValue("@OCID", 0);
+                                cmd.Parameters.AddWithValue("@Edirecta", CerrarDirect);
+                                cmd.Parameters.AddWithValue("@bodega", parametros.bodega);
+                                cmd.Parameters.Add("@Result", SqlDbType.Int);
+                                cmd.Parameters.Add("@ResultMsj", SqlDbType.VarChar, 255);
+                                cmd.Parameters["@Result"].Direction = System.Data.ParameterDirection.Output;
+                                cmd.Parameters["@ResultMsj"].Direction = System.Data.ParameterDirection.Output;
+                                cmd.CommandTimeout = 60;
+                                SqlConnection.Open();
+                                cmd.ExecuteNonQuery();
+                                SqlConnection.Close();
+                                if (EntradasEnSalida.Count > 0)
+                                {
+                                    GenerarSubdivisionesEntrada(EntradasEnSalida);
+                                }
+                            }
                         }
                     }
 
@@ -1003,6 +1177,199 @@ namespace TrazabilidadJansa.services
             }
             return UtileriasJJ.tablaserializada(Resp);
         }
+        private void GenerarSubdivisionesEntrada(List<string> Entradas)
+        {
+            SQLDBConn.Crearconexion("ConectJensa");
+
+
+            foreach (string item in Entradas)
+            {
+                DataTable InformacionInventario = SQLDBConn.DevolverTabla("Select * from inventariovivo" +
+               " where no_control = '" + item + "'");
+
+                DataTable InformacionInventarioDeSalida = SQLDBConn.DevolverTabla("Select * from inventarioDesalida" +
+            " where no_controle = '" + item + "'");
+
+                int EntradaCompleta = InformacionInventario.Rows.Count;
+                int SalidaCompleta = InformacionInventarioDeSalida.Rows.Count;
+
+                if (EntradaCompleta == SalidaCompleta)
+                {
+                    continue;
+                    // La entrada se fue completa
+                }
+                else if (EntradaCompleta > SalidaCompleta)
+                {
+                    DataTable cabeceraOriginal = SQLDBConn.DevolverTabla("SELECT * FROM Entrada WHERE control = '" + item + "'");
+                    if (cabeceraOriginal.Rows.Count == 0) continue;
+
+                    DataRow cabecera = cabeceraOriginal.Rows[0];
+                    HashSet<int> idsConSalida = new HashSet<int>();
+                    foreach (DataRow rowSalida in InformacionInventarioDeSalida.Rows)
+                    {
+                        // El campo ID_INV en inventarioDesalida corresponde al ID en inventariovivo
+                        if (rowSalida["ID_INV"] != DBNull.Value)
+                        {
+                            int idInv = Convert.ToInt32(rowSalida["ID_INV"]);
+                            idsConSalida.Add(idInv);
+                        }
+                    }
+                    List<DataRow> itemsPendientes = new List<DataRow>();
+                    foreach (DataRow rowInv in InformacionInventario.Rows)
+                    {
+                        int idInv = Convert.ToInt32(rowInv["ID"]);
+                        if (!idsConSalida.Contains(idInv))
+                        {
+                            itemsPendientes.Add(rowInv);
+                        }
+                    }
+
+                    // Si no hay items pendientes, continuamos
+                    if (itemsPendientes.Count == 0) continue;
+                    EntradaBodega nuevaEntrada = new EntradaBodega();
+                    string nuevoControl = GenerarNuevoControlSubdividido(item);
+                    // Copiar datos de la cabecera original
+                    nuevaEntrada.ID = 0; // Para INSERT
+                    nuevaEntrada.Del = 0;
+                    nuevaEntrada.Select = 0;
+                    nuevaEntrada.Subdividida = true;
+                    nuevaEntrada.control = nuevoControl; // Se generará uno nuevo
+                    nuevaEntrada.bodegaId = Convert.ToInt32(cabecera["bodegaId"]);
+                    nuevaEntrada.fecha_llegada = cabecera["fecha_llegada"].ToString();
+                    nuevaEntrada.hora_llegada = cabecera["hora_llegada"].ToString();
+                    nuevaEntrada.cliente = int.Parse(cabecera["cliente"].ToString());
+                    nuevaEntrada.bl = cabecera["bl"].ToString();
+                    nuevaEntrada.factura = cabecera["factura"].ToString();
+                    nuevaEntrada.referencia_cliente = "";
+                    nuevaEntrada.entrada = cabecera["entrada"].ToString();
+                    nuevaEntrada.linea = int.Parse(cabecera["linea"].ToString());
+                    nuevaEntrada.caja = cabecera["caja"].ToString();
+                    nuevaEntrada.sellos = cabecera["sellos"].ToString();
+                    nuevaEntrada.comentarios = cabecera["comentarios"].ToString();
+                    nuevaEntrada.total_tarimas = itemsPendientes.Count; // Actualizar con el número real de tarimas pendientes
+                    nuevaEntrada.USER = int.Parse(cabecera["USER_ADD"].ToString());
+                    nuevaEntrada.numero_orden = cabecera["numero_orden"].ToString();
+                    nuevaEntrada.gatepass = cabecera["gate_pass"].ToString();
+                    nuevaEntrada.po = cabecera["po"].ToString();
+                    nuevaEntrada.danada = Convert.ToBoolean(cabecera["danada"]);
+                    nuevaEntrada.pl = Convert.ToBoolean(cabecera["pl"]);
+                    nuevaEntrada.UnidadG = int.Parse(cabecera["UnidadG"].ToString());
+                    nuevaEntrada.Status = int.Parse(cabecera["Status"].ToString());
+                    nuevaEntrada.Directo = Convert.ToBoolean(cabecera["Directo"]);
+                    nuevaEntrada.Fecha_Descar = cabecera["Fecha_Descargo"].ToString();
+                    nuevaEntrada.IniD = cabecera["IniD"].ToString();
+                    nuevaEntrada.FinD = cabecera["FinD"].ToString();
+                    nuevaEntrada.CAPTURAFINALIZADA = false;
+                    nuevaEntrada.Transbordo = false;
+                    nuevaEntrada.Ltl = Convert.ToBoolean(cabecera["LTL"]);
+
+                    // Inicializar arreglos necesarios (aunque no se usen directamente)
+                    nuevaEntrada.PckList = new string[0];
+                    nuevaEntrada.Detalle = new inventariovivo[0];
+
+                    // PASO 5: Guardar el encabezado de la nueva entrada
+                    string datosNuevaEntradaJson = JsonConvert.SerializeObject(nuevaEntrada);
+                    string resultadoEncabezado = AMBC_Entrada(datosNuevaEntradaJson);
+
+                    // Deserializar la respuesta
+                    DataTable resultadoDT = JsonConvert.DeserializeObject<DataTable>(resultadoEncabezado);
+                    if (resultadoDT.Rows.Count > 0 && resultadoDT.Rows[0]["Exito"].ToString() == "1")
+                    {
+                        // PASO 6: Obtener el nuevo número de control generado
+                        // Como AMBC_Entrada no devuelve el control, necesitamos obtenerlo de otra forma
+                  
+
+                        if (!string.IsNullOrEmpty(nuevoControl))
+                        {
+                            // PASO 7: Guardar cada item pendiente como detalle de la nueva entrada
+                            foreach (DataRow itemPendiente in itemsPendientes)
+                            {
+                                inventariovivo nuevoDetalle = new inventariovivo();
+
+                                // Mapear todos los campos del inventariovivo original
+                            
+                                nuevoDetalle.ID = 0; // Para INSERT
+                                nuevoDetalle.no_control = nuevoControl;
+                                nuevoDetalle.bodega = int.Parse(itemPendiente["bodega"].ToString());
+                                nuevoDetalle.serie = itemPendiente["serie"].ToString();
+                                nuevoDetalle.no_parte = itemPendiente["no_parte"].ToString();
+                                nuevoDetalle.descripcion = itemPendiente["descripcion"].ToString();
+                                nuevoDetalle.numero_referencia = itemPendiente["numero_referencia"].ToString();
+                                nuevoDetalle.cantidad = double.Parse(itemPendiente["cantidad"].ToString());
+                                nuevoDetalle.cantidad_disponible = double.Parse((itemPendiente["cantidad_disponible"].ToString()));
+                                nuevoDetalle.unidad = int.Parse(itemPendiente["unidad"].ToString());
+                                nuevoDetalle.peso = double.Parse((itemPendiente["peso"].ToString()));
+                                nuevoDetalle.seccion = int.Parse(itemPendiente["seccion"].ToString());
+                                nuevoDetalle.rack = int.Parse(itemPendiente["rack"].ToString());
+                                nuevoDetalle.no_controlS = itemPendiente["no_controlS"].ToString();
+                                nuevoDetalle.cantidad_salida = double.Parse((itemPendiente["cantidad_salida"].ToString()));
+                                nuevoDetalle.USER = int.Parse(itemPendiente["USER_ADD"].ToString()); // USER_ADD en lugar de USER
+                                nuevoDetalle.no_pallet = itemPendiente["no_pallet"].ToString();
+                                nuevoDetalle.no_parte_c = itemPendiente["no_parte_c"].ToString();
+                                nuevoDetalle.rma = itemPendiente["rma"].ToString();
+                                nuevoDetalle.Packlist = itemPendiente["Packlist"].ToString();
+                                nuevoDetalle.Cliente = int.Parse(itemPendiente["Cliente"].ToString());
+                                nuevoDetalle.cantidad_bulto = double.Parse((itemPendiente["cantidad_bulto"].ToString()));
+                                nuevoDetalle.unidad_bulto = int.Parse(itemPendiente["unidad_bulto"].ToString());
+                                nuevoDetalle.Damage = Convert.ToBoolean(itemPendiente["Damage"]);
+                                nuevoDetalle.HAZMAT = Convert.ToBoolean(itemPendiente["HAZMAT"]);
+                                nuevoDetalle.STATUS = itemPendiente["STATUS"].ToString();
+                                nuevoDetalle.EXPIRATIONDATE = itemPendiente["EXPIRATIONDATE"].ToString();
+                                nuevoDetalle.cantidad_retencion = int.Parse((itemPendiente["cantidad_retencion"].ToString()));
+                                nuevoDetalle.codigo_retencion = itemPendiente["codigo_retencion"].ToString();
+                                nuevoDetalle.lote_tarima = itemPendiente["lote_tarima"].ToString();
+                                nuevoDetalle.temperature = itemPendiente["temperature"].ToString();
+                                nuevoDetalle.lote_cliente = itemPendiente["lote_cliente"].ToString();
+                                nuevoDetalle.CANTIDAD_RENTENCION = int.Parse(itemPendiente["CANTIDAD_RENTENCION"].ToString());
+                                nuevoDetalle.LOTE = itemPendiente["LOTE"].ToString();
+                                nuevoDetalle.HAZMAT_CODE = itemPendiente["HAZMAT_CODE"].ToString();
+                                nuevoDetalle.ParteID = Convert.ToInt32(itemPendiente["ParteId"]);
+                                nuevoDetalle.Consecutivo = itemPendiente["ConsecutivoEntrada"] != DBNull.Value ?
+                                                          Convert.ToInt32(itemPendiente["ConsecutivoEntrada"]) : 0;
+
+                                // Guardar el detalle
+                                string datosDetalleJson = JsonConvert.SerializeObject(nuevoDetalle);
+                                string resultadoDetalle = SaveDetalleEntrada(datosDetalleJson);
+
+                                // Aquí podrías verificar el resultado si es necesario
+                                DataTable detalleResult = JsonConvert.DeserializeObject<DataTable>(resultadoDetalle);
+                                if (detalleResult.Rows.Count == 0 || detalleResult.Rows[0]["Exito"].ToString() != "1")
+                                {
+                                    // Log del error, pero continuamos con los demás
+                                    string error = detalleResult.Rows[0]["Mensaje"].ToString();
+                                    // Podrías guardar el error en algún log
+                                }
+                            }
+
+                            // PASO 8: Marcar la entrada original como subdividida (opcional)
+                            // Esto ayudaría a saber que esta entrada ya fue procesada
+                        }
+                    }
+                    else
+                    {
+                        // Error al crear la nueva entrada
+                        string error = resultadoDT.Rows[0]["Mensaje"].ToString();
+                        // Loguear el error
+                    }
+                }
+            }
+        }
+        private string GenerarNuevoControlSubdividido(string controlOriginal)
+        {
+            int maxSubdivision = 0;
+
+            if (controlOriginal.Contains('-'))
+            {
+                string[] partes = controlOriginal.Split('-');
+                if (partes.Length > 1 && int.TryParse(partes[1], out int num))
+                {
+                    maxSubdivision = num;
+                }   
+            }
+            int nuevaSubdivision = maxSubdivision + 1;
+
+            return $"{controlOriginal}-{nuevaSubdivision}";
+        }
         [WebMethod]
         public string AMBC_Entrada(string datos)
         {
@@ -1012,7 +1379,7 @@ namespace TrazabilidadJansa.services
                 var parametros = JsonConvert.DeserializeObject<EntradaBodega>(datos);
                 ServiceSQL data = new ServiceSQL("SP_UI_Entrada", true);
                 string Accion = ValidaAccion(parametros.ID, parametros.Del, parametros.Select);
-                if (Accion == "INSERT")
+                if (Accion == "INSERT" && !parametros.Subdividida)
                 {
                     string Prefijo = "IN" + DateTime.Now.ToString("yyMMdd");
                     parametros.control = Prefijo + MetodosDB.GetLastOperationNum(Prefijo, "Entrada");
@@ -1048,6 +1415,7 @@ namespace TrazabilidadJansa.services
                 data.SetParameters("@FinD", parametros.FinD);
                 data.SetParameters("@CAPTURAFINALIZADA", parametros.CAPTURAFINALIZADA);
                 data.SetParameters("@Transbordo", parametros.Transbordo);
+                data.SetParameters("@LTL", parametros.Ltl);
                 Resp = data.GetDataTable();
                 if (Resp.Rows.Count > 0)
                 {
@@ -1060,7 +1428,7 @@ namespace TrazabilidadJansa.services
                                 ServiceSQL datac = new ServiceSQL("SpiU_ChargesWms", true);
                                 datac.SetParameters("@ID", 0);
                                 datac.SetParameters("@Control", parametros.control);
-                                datac.SetParameters("@Concepto", 84);
+                                datac.SetParameters("@Concepto", 42);
                                 datac.SetParameters("@Cantidad", 1);
                                 datac.SetParameters("@Para", "CUSTOMER");
                                 datac.SetParameters("@Responsable", 1);
@@ -1072,6 +1440,7 @@ namespace TrazabilidadJansa.services
                                 datac.SetParameters("@ClienteID", parametros.cliente);
                                 datac.GetExecuteNonQueryR();
                             }
+
                             /*if (parametros.Detalle.Length > 0)
                             {  
                                 if (Accion == "DELETE" || Accion == "UPDATE")
@@ -1204,7 +1573,8 @@ namespace TrazabilidadJansa.services
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
             }
@@ -1245,7 +1615,8 @@ namespace TrazabilidadJansa.services
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
@@ -1282,7 +1653,8 @@ namespace TrazabilidadJansa.services
                 {
                     resp.Response = "";
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -1339,7 +1711,8 @@ namespace TrazabilidadJansa.services
                 {
                     resp.Response = "";
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -1375,7 +1748,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -1415,7 +1789,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
             }
@@ -1455,7 +1830,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
             }
@@ -1666,6 +2042,42 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
+        }
+        [WebMethod]
+        public string MonitorDescargos(string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<List<Parametros>>(datos);
+                ServiceSQL data = new ServiceSQL("SPS_MonitorDescargos", true);
+                data.SetParameters("@fechaInicio", parametros[0].StrFechaInicio);
+                data.SetParameters("@fechaFinal", parametros[0].StrFechaFinal);
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+        [WebMethod]
+        public string Descargos(int GatePass_id, int UserId, int Tipo)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                ServiceSQL data = new ServiceSQL("SP_I_Descargos", true);
+                data.SetParameters("@GatePass_id", GatePass_id);
+                data.SetParameters("@User_id", UserId);
+                data.SetParameters("@Tipo", Tipo);
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
         }
 
         [WebMethod]
@@ -2952,6 +3364,111 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
             }
         }
         [WebMethod]
+        public string ObtieneComentarios(string datos)
+        {
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<inventariovivo>(datos);
+                ServiceSQL data = new ServiceSQL("SP_UI_Comentarios", true);
+                data.SetParameters("@numParte", parametros.no_parte);
+                data.SetParameters("@clienteID", parametros.Cliente);
+                resp.Response = data.GetDataTable();
+                resp.Success = true;
+                return JsonConvert.SerializeObject(resp, Formatting.None);
+
+            }
+            catch (Exception ex)
+            {
+                StandardResponse resp = new StandardResponse
+                {
+                    Success = false,
+                    ErrorMessage = ex.ToString()
+                };
+
+                return JsonConvert.SerializeObject(resp, Formatting.None);
+            }
+        }
+        [WebMethod]
+        public string ABMComentario(string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<Comentario>(datos);
+                ServiceSQL data = new ServiceSQL("SP_UI_Comentarios", true);
+                data.SetParameters("@Id", parametros.Id);
+                data.SetParameters("@GtID", parametros.GetId);
+                data.SetParameters("@OtID", parametros.OutId);
+                data.SetParameters("@Coment", parametros.Coment);
+                data.SetParameters("@Del", parametros.Del);
+                data.SetParameters("@User", parametros.User_ADD);
+                data.SetParameters("@Typo", parametros.Typo);
+
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+        [WebMethod]
+        public string ABMFotoOC(string datos)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                var parametros = JsonConvert.DeserializeObject<FotoOC>(datos);
+                ServiceSQL data = new ServiceSQL("SP_UI_FotosOC", true);
+                data.SetParameters("@Id", parametros.Id);
+                data.SetParameters("@OcID", parametros.OcId);
+                data.SetParameters("@Foto", parametros.Foto);
+                data.SetParameters("@Comentario", parametros.Comentario);
+                data.SetParameters("@Del", parametros.Del);
+                data.SetParameters("@User", parametros.User_ADD);
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+        [WebMethod]
+        public string ComentariosGTOT(string Typo, string Id)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                ServiceSQL data = new ServiceSQL("Sps_DataComentariosGTOT", true);
+                data.SetParameters("@IDb", int.Parse(Id));
+                data.SetParameters("@Tipo", Typo);
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+        [WebMethod]
+        public string FotosOC(string OcId)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                ServiceSQL data = new ServiceSQL("Sps_FotosOC", true);
+                data.SetParameters("@OcId", int.Parse(OcId));
+                Resp = data.GetDataTable();
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+
+        [WebMethod]
         public string DatosOC(string OCID)
         {
             DataTable TableResponese = UtileriasJJ.TablaResponse();
@@ -3241,27 +3758,28 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
         }
 
         [WebMethod]
-        public string EnviaNotificacionRecibo(string datos)
+        public string NotificarFinalizacion(string datos)
         {
             try
             {
+                SQLDBConn.Crearconexion("ConectJensa");
                 var parametros = JsonConvert.DeserializeObject<EntradaBodega>(datos);
                 string envia = SQLDBConn.DevolverValor("" +
-                     "select ISNULL(NotificaArribo,0) as Envio from Clientes where Cliente_id  = (select cliente from dst_entrada where no_control ='" + parametros.control + "')");
+                     "select ISNULL(NotificaArribo,0) as Envio from Cliente where id  = (select cliente from entrada where control ='" + parametros.control + "')");
 
                 string ListaEmail = UtileriasJJ.ListaMailsInternosNotificacion("NotificaArribo");
                 string cc = "";
                 if (envia == "True")
                 {
-                    cc = System.Configuration.ConfigurationManager.AppSettings["DistribucionCliente"];
+                    // cc = System.Configuration.ConfigurationManager.AppSettings["DistribucionCliente"];
 
-                    string emailcliente = SQLDBConn.DevolverValor("SELECT EMAIL FROM CLIENTES WHERE Cliente_id=(select top 1 cliente from dst_entrada where no_control='" + parametros.control + "')");
+                    string emailcliente = SQLDBConn.DevolverValor("SELECT EMAIL FROM CLIENTE WHERE id=(select top 1 cliente from entrada where control='" + parametros.control + "')");
 
                     ListaEmail += ";" + emailcliente;
 
                 }
 
-                ServiceSQL data = new ServiceSQL("Dst_spR_EntryBL", true);
+                ServiceSQL data = new ServiceSQL("sp_not_recibo_det", true);
                 data.SetParameters("@noControl", parametros.control);
                 data.SetParameters("@bodega", parametros.bodegaId);
                 data.SetParameters("@Notificado", 1);
@@ -3273,27 +3791,27 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
 
                     List<Archivo> ListaArchivos = new List<Archivo>();
 
-                    ServiceSQL dataNoti = new ServiceSQL("Dst_sp_NotificacionRecibo", true);
+                    ServiceSQL dataNoti = new ServiceSQL("sp_not_recibo", true);
                     dataNoti.SetParameters("@control", parametros.control);
                     dataNoti.SetParameters("@bodega", parametros.bodegaId);
                     DataTable dtNoti = dataNoti.GetDataTable();
 
                     string Detalle = dtNoti.Rows[0]["DETALLE"].ToString() +
-                        "<tr><td>Link Digital: <a href=" + linkcorreo + ">" + parametros.control + "</a></td></tr>" +
+
                         "</tbody></table>";
 
                     var docBL = JsonConvert.DeserializeObject<StandardResponse>(GenerarReporte(datos));
-                    EnviosMail.SendMail("",
+                    EnviosMail.SendMail(Detalle,
                     dtNoti.Rows[0]["SUBJECT"].ToString(),
-                     "",
-                     ListaEmail,
+                    "",
+                     ListaEmail.Remove(ListaEmail.Length - 1, 1),
                      false,
                     "",
                      false, ListaArchivos,
-                     "Notificacion_Generica.html",
-                     "Arrival Notice",
+                     "Notificacion_Robot.html",
+                     "Arrival Notification",
                      "",
-                     "Arrival Notice");
+                     "Arrival Notification");
 
 
                     resp.ErrorMessage = "Mail send succesfully!";
@@ -3320,6 +3838,67 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
 
 
         [WebMethod]
+        public string NotificarCarrierOwner(int GatePassID, int Dias)
+        {
+            DataTable Resp = UtileriasJJ.TablaResponse();
+            try
+            {
+                SQLDBConn.Crearconexion("ConectJensa");
+                string ListaEmail = UtileriasJJ.ListaMailsInternosNotificacion("NotificaDiasBodega");
+
+                DataTable DataGatePass = SQLDBConn.DevolverTabla("Exec SPS_MonitorLlegadas '' , '', 7, '" + GatePassID.ToString() + "' ");
+                if (DataGatePass.Rows.Count > 0)
+                {
+                    string emailcliente = SQLDBConn.DevolverValor("SELECT isnull(traemail,'') FROM Transfer WHERE traClave=" + DataGatePass.Rows[0]["LineaID"].ToString() + "");
+                    string Nlista = ListaEmail;
+                    if (emailcliente.Trim().Length > 0)
+                    {
+                        ListaEmail += ";" + emailcliente;
+                        Nlista = ListaEmail.Remove(ListaEmail.Length - 1, 1);
+                    }
+
+
+                    List<Archivo> ListaArchivos = new List<Archivo>();
+                    execpcion Esad = EnviosMail.SendMail("" +
+                        "<p>" +
+                        "Dear <u><b>" + DataGatePass.Rows[0]["Carrier"].ToString() + "</b></u>," +
+                        " hereby we inform you" +
+                        " the trailer <b>" + DataGatePass.Rows[0]["Trailer"].ToString() + "</b>" +
+                        " with license plate number <b>" + DataGatePass.Rows[0]["Trailer Plates"].ToString() + "</b>" +
+                        " has been in the Jensa yard for <b>" + Dias.ToString() + "</b> days,</p>" +
+                        "<p>Please contact us as soon as possible." +
+                        "</p>",
+                   "***Trailer #" + DataGatePass.Rows[0]["Trailer"].ToString() + " in Jensa Yard****",
+                     "",
+                      Nlista,
+                      false,
+                     "",
+                      false, ListaArchivos,
+                      "Notificacion_Robot.html",
+                      "Days in Jensa Yard Notification",
+                    "",
+                      "Days in Jensa Yard Notification");
+                    if (!Esad.Result)
+                    {
+                        Resp.Rows.Add("0", " Cant send mail! " + Esad.Desc);
+                    }
+                }
+                else
+                {
+                    Resp.Rows.Add("0", "No Data Gate Pass");
+                }
+
+
+            }
+            catch (Exception ex)
+            {
+                Resp.Rows.Add("0", ex.Message);
+            }
+            return UtileriasJJ.tablaserializada(Resp);
+        }
+
+
+        [WebMethod]
         public string GenerarReportePackingSlip(string datos)
         {
             try
@@ -3340,7 +3919,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
             catch (Exception ex)
@@ -3376,7 +3956,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
@@ -3491,7 +4072,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
@@ -3529,7 +4111,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
@@ -3565,7 +4148,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
             catch (Exception ex)
@@ -3650,7 +4234,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = "";
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -3686,7 +4271,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = "";
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -3723,7 +4309,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -3796,7 +4383,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -3836,7 +4424,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
@@ -3877,7 +4466,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
                 //return nomarch;
@@ -3921,7 +4511,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
                 //return nomarch;
@@ -3964,7 +4555,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
                 //return nomarch;
@@ -4008,7 +4600,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
                 //return nomarch;
@@ -4051,7 +4644,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
                 //return nomarch;
@@ -4092,7 +4686,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -4979,7 +5574,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
             }
@@ -5038,7 +5634,8 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
                 {
                     resp.Response = nomarch;
                     resp.Success = false;
-                };
+                }
+                ;
 
                 return JsonConvert.SerializeObject(resp, Formatting.None);
 
@@ -5412,6 +6009,7 @@ TipoImpresion, string EntradaID, string BodegaID, string Desde, string Hasta, st
 
             return scac;
         }
+
 
     }
 }

@@ -102,6 +102,8 @@ namespace TrazabilidadJansa.clases
         public int Del { get; set; }
         public int Select { get; set; }
 
+        public string TipoUser { get; set; } = "0";
+
     }
         public class SubdivisionsBodega
     {
@@ -295,6 +297,9 @@ namespace TrazabilidadJansa.clases
         public string FinD { get; set; }
         public bool CAPTURAFINALIZADA { get; set; }
         public bool Transbordo { get; set; }
+
+        public bool Subdividida { get; set; } = false;
+        public bool Ltl { get; set; }
         public inventariovivo[] Detalle;
         public string[] PckList { get; set; }
     }
@@ -428,6 +433,8 @@ namespace TrazabilidadJansa.clases
         public string REFERENCIAS { get; set; }
         public inventarioDesalida[] Detalle;
         public bool Directa { get; set; }
+
+        public bool Edirecta { get; set; } = false;
     }
     public class Tarifas
     {
@@ -456,6 +463,28 @@ namespace TrazabilidadJansa.clases
         public string Date_add { get; set; }
         public int User_Update { get; set; }
         public string Date_Update { get; set; }
+    }
+    public class Comentario
+    {
+        public int Del { get; set; }
+        public int Select { get; set; }
+        public int Id { get; set; }
+        public int GetId { get; set; }
+        public int OutId { get; set; }
+        public string Coment { get; set; }
+        public int User_ADD { get; set; }
+        public string Typo { get; set; }
+    }
+    public class FotoOC
+    {
+        public int Del { get; set; }
+        public int Select { get; set; }
+        public int Id { get; set; }
+        public int OcId { get; set; }
+        public string Foto { get; set; }
+
+        public string Comentario { get; set; }
+        public int User_ADD { get; set; }
     }
     public class Fleteras
     {
@@ -533,5 +562,7 @@ namespace TrazabilidadJansa.clases
 
         public int Row { get; set; }
         public int ParteID { get; set; }
+
+        public int Consecutivo { get; set; }
     }
 }

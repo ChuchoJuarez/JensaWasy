@@ -47,7 +47,9 @@ S.id as SalidaID,
 	MAX(S.PO) as PO,
 	'' AS FacturaEnviadaLCS,
 	MAX(S.OrderNumber) as 'OrderNumber',
-	MAX(S.referencias) as 'Reference'
+	MAX(S.referencias) as 'Reference',
+	(select referencia_cliente from entrada where control = 
+  (select top 1 no_control from inventariovivo where  no_controlS = S.no_control)) as 'RB Reference'
 	FROM Salidas S
 	LEFT JOIN CLIENTE C ON S.cliente =c.ID
 	LEFT JOIN [Transfer] T ON T.traClave = S.linea	

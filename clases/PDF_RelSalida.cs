@@ -37,10 +37,10 @@ namespace TrazabilidadJansa.clases
             PdfPCell cell = new PdfPCell();
 
 
-            BarcodeQRCode qrCode = new BarcodeQRCode(dt.Rows[0]["folio"].ToString().ToUpper(), 100, 100, null);
+            BarcodeQRCode qrCode = new BarcodeQRCode(dt.Rows[0]["caja"].ToString().ToUpper(), 100, 100, null);
             Image imgQr = qrCode.GetImage();
-            imgQr.ScaleAbsolute(50f, 50f); // Tamaño ajustado para QR
-            imgQr.SetAbsolutePosition(document.PageSize.Width - 50f - 72f, document.PageSize.Height - 70f);
+            imgQr.ScaleAbsolute(75f, 75f); // Tamaño ajustado para QR
+            imgQr.SetAbsolutePosition(document.PageSize.Width - 70f - 70f, document.PageSize.Height - 110f);
             document.Add(imgQr);
 
 
@@ -431,14 +431,21 @@ namespace TrazabilidadJansa.clases
                     cell.HorizontalAlignment = Element.ALIGN_CENTER;
                     table.AddCell(cell);
 
+                    /*
+                                        BarcodeQRCode qrCodes = new BarcodeQRCode(dr["no_pallet"].ToString().ToUpper().ToUpper(), 100, 100, null);
+                                        Image imgQrs = qrCodes.GetImage();
+                                        imgQrs.ScaleAbsolute(50f, 50f); // Tamaño ajustado para QR
 
-                    BarcodeQRCode qrCodes = new BarcodeQRCode(dr["no_pallet"].ToString().ToUpper().ToUpper(), 100, 100, null);
-                    Image imgQrs = qrCodes.GetImage();
-                    imgQrs.ScaleAbsolute(50f, 50f); // Tamaño ajustado para QR
-                  
-                    cell = new PdfPCell(imgQrs);
-                    cell.Border = Rectangle.RIGHT_BORDER | Rectangle.LEFT_BORDER;
+                                        cell = new PdfPCell(imgQrs);
+                                        cell.Border = Rectangle.RIGHT_BORDER | Rectangle.LEFT_BORDER;
+                    */
 
+                    // Fix for CS1503: Argumento 1: no se puede convertir de 'string' a 'iTextSharp.text.Phrase'
+                    // The issue is that PdfPCell expects a Phrase object, not a string. 
+                    // We need to wrap the string in a Phrase or Paragraph object.
+
+                    cell = new PdfPCell(new Phrase(dr["no_pallet"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 8, Font.BOLD, BaseColor.BLACK)));
+                    cell = new PdfPCell(new Paragraph(dr["no_pallet"].ToString(), FontFactory.GetFont(FontFactory.COURIER, 8, Font.BOLD, BaseColor.BLACK)));
                     if (kuser == "ABD")
                         cell.Colspan = 6;
                     else if (kuser == "LAREDO")

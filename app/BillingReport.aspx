@@ -1,9 +1,10 @@
 ﻿<%@ Page Title="" Language="C#" MasterPageFile="~/app/Jensa.Master" AutoEventWireup="true" CodeBehind="BillingReport.aspx.cs" Inherits="TrazabilidadJansa.app.BillingReport" %>
+
 <asp:Content ID="Content1" ContentPlaceHolderID="head" runat="server">
 </asp:Content>
 <asp:Content ID="Content2" ContentPlaceHolderID="ContentPlaceHolder1" runat="server">
-        <div class="row p-1">
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
+    <div class="row p-1">
+        <div class="col-12 col-sm-12 col-md-2 col-lg-3 col-xl-3">
             <div class="col-auto">
                 <div class="input-group menubar mb-2 mr-sm-2">
                     <span class="input-group-text bg-light">From</span>
@@ -14,7 +15,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-12 col-md-2 col-lg-2 col-xl-2">
+        <div class="col-12 col-sm-12 col-md-2 col-lg-3 col-xl-3">
             <div class="col-auto">
                 <div class="input-group menubar mb-2 mr-sm-2">
                     <span class="input-group-text bg-light">To</span>
@@ -29,14 +30,21 @@
             <div class="col-auto">
                 <select id="ddlcliente" class="form-control"></select>
             </div>
-        </div></div>
-       <div class="table-responsive">
-       <table id="tblpo" class="table cell-border  table-striped table-bordered fs-6 ">
-           <thead id="encabezadopo"></thead>
-           <tbody></tbody>
-       </table>
-   </div>
+        </div>
+        <div class="col-12 col-sm-12 col-md-1 col-lg-1 col-xl-1">
+            <div class="col-auto">
+                <button id="btnBuscar" class="btn btn-md btn-primary " data-placement="top" data-toggle="tooltip" title="Search/Refresh"><i class="fas fa-search"></i>&nbsp;</button>
+            </div>
+        </div>
+
+    </div>
+    <div class="table-responsive">
+        <table id="tblpo" class="table  modern-table cell-border  table-striped table-bordered fs-6 ">
+            <thead id="encabezadopo"></thead>
+            <tbody></tbody>
+        </table>
+    </div>
 </asp:Content>
 <asp:Content ID="Content3" ContentPlaceHolderID="Scripts" runat="server">
-     <script src="../assets/js/billingreport.js"></script>
+    <script src="../assets/js/billingreport.js"></script>
 </asp:Content>

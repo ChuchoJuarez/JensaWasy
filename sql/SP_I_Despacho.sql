@@ -60,7 +60,7 @@ DECLARE @ID BIGINT
 				UPDATE Llegadas_registro set Fecha_salida= getdate(), salio=1, salida = @ID where NumOperacion = @GatePass
 				if len(TRIM(@Caja)) > 0
 				begin 
-				 update [Patio_anden] set ocupado = 0 where id = (select dock from Llegadas_registro where numvehiculo = @Caja and isnull(salio,0)=0)
+				 update [Patio_anden] set ocupado = 0 where id = (select dock from Llegadas_registro where NumOperacion = @GatePass and isnull(salio,0)=0)
 				end 
 				if len(TRIM(@Oc)) > 0
 				begin 
